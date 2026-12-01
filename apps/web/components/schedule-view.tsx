@@ -82,21 +82,21 @@ function chipsFor(v: VisibleDay): Chip[] {
 function WeekDay({ day, shown, mineOnly, venueSlug }: { day: ScheduleDay; shown: Shown; mineOnly: boolean; venueSlug: string }) {
   const v = filterDay(day, shown, mineOnly)
   const { weekday, day: dayNumber } = heading(day.date)
-  const item = "min-w-0 @3xl:w-72 @3xl:max-w-full @5xl:w-auto"
+  const item = "min-w-0 @3xl:w-72 @3xl:max-w-full @[60rem]:w-auto"
   return (
     <div
-      className={`flex min-w-0 flex-col gap-2 rounded-lg border p-2 @3xl:flex-row @3xl:gap-3 @5xl:flex-col @5xl:gap-0 ${
+      className={`flex min-w-0 flex-col gap-2 rounded-lg border p-2 @3xl:flex-row @3xl:gap-3 @[60rem]:flex-col @[60rem]:gap-0 ${
         day.today ? "border-[var(--xiv-blue)] bg-[rgba(0,180,255,0.04)]" : "border-[var(--blue-015)]"
       }`}
     >
-      <div className="flex items-baseline gap-1.5 @3xl:w-14 @3xl:shrink-0 @5xl:mb-2 @5xl:w-auto">
+      <div className="flex items-baseline gap-1.5 @3xl:w-14 @3xl:shrink-0 @[60rem]:mb-2 @[60rem]:w-auto">
         <span className={`text-[0.7rem] uppercase tracking-wide ${day.today ? "text-[var(--xiv-blue)]" : "text-muted-foreground"}`}>
           {weekday}
         </span>
         <span className={`text-sm font-semibold ${day.today ? "text-[var(--xiv-blue)]" : ""}`}>{dayNumber}</span>
       </div>
 
-      <div className="flex min-w-0 flex-1 flex-col gap-1.5 @3xl:flex-row @3xl:flex-wrap @3xl:items-start @5xl:flex-col @5xl:items-stretch">
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5 @3xl:flex-row @3xl:flex-wrap @3xl:items-start @[60rem]:flex-col @[60rem]:items-stretch">
         {v.events.map((event) => (
           <div key={event.key} className={item}>
             <EventCard event={event} venueSlug={venueSlug} showShifts={shown.shifts} mineOnly={mineOnly} />
@@ -328,7 +328,7 @@ export function ScheduleView({
       </div>
 
       {mode === "week" ? (
-        <div className="grid gap-2 @5xl:grid-cols-7">
+        <div className="grid gap-2 @[60rem]:grid-cols-7">
           {days.map((day) => (
             <WeekDay key={day.key} day={day} shown={shown} mineOnly={mineOnly} venueSlug={venueSlug} />
           ))}

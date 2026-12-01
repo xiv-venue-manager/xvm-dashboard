@@ -1,17 +1,56 @@
 "use client"
 
-import { useState } from "react"
+import { createContext, useContext, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
 import { OpenShiftChip } from "@/components/open-shift-chip"
-import { formatRange, type ScheduleEvent, type ScheduleShift, type ScheduleTask } from "@/lib/schedule"
+import { formatRange, formatViewerRange, type ScheduleEvent, type ScheduleShift, type ScheduleTask } from "@/lib/schedule"
 
-export function range(startIso: string, endIso: string, timeZone: string): string {
-  return formatRange(startIso, endIso, timeZone)
+export type TimeMode = "venue" | "mine"
+
+export const TimeContext = createContext<{ viewerTz: string | null; mode: TimeMode }>({ viewerTz: null, mode: "venue" })
+
+export function TimeText({
+  start,
+  end,
+  timeZone,
+  dayKey,
+  showHint,
+}: {
+  start: string
+  end: string
+  timeZone: string
+  dayKey: string
+  showHint: boolean
+}) {
+  const { viewerTz, mode } = useContext(TimeContext)
+  const venueText = formatRange(start, end, timeZone)
+  if (!viewerTz) return <>{venueText}</>
+  const viewerText = formatViewerRange(start, end, viewerTz, dayKey)
+  if (viewerText === venueText) return <>{venueText}</>
+  const mine = mode === "mine"
+  const primary = mine ? viewerText : venueText
+  const other = mine ? `${venueText} venue time` : `${viewerText} your time`
+  return (
+    <>
+      {primary}
+      {(mine || showHint) && <span className="text-muted-foreground/70"> · {other}</span>}
+    </>
+  )
 }
 
-export function ShiftLine({ shift, venueSlug, timeZone }: { shift: ScheduleShift; venueSlug: string; timeZone: string }) {
+export function ShiftLine({
+  shift,
+  venueSlug,
+  timeZone,
+  dayKey,
+}: {
+  shift: ScheduleShift
+  venueSlug: string
+  timeZone: string
+  dayKey: string
+}) {
   if (shift.who === null) {
     const label = `${shift.role ?? "Shift"} · open${shift.seats > 1 ? ` ×${shift.seats}` : ""}`
     if (shift.eventShiftId === null) {
@@ -33,7 +72,10 @@ export function ShiftLine({ shift, venueSlug, timeZone }: { shift: ScheduleShift
       >
         {shift.who}
         {shift.role ? ` · ${shift.role}` : ""}
-        <span className="text-muted-foreground"> · {range(shift.start, shift.end, timeZone)}</span>
+        <span className="text-muted-foreground">
+          {" · "}
+          <TimeText start={shift.start} end={shift.end} timeZone={timeZone} dayKey={dayKey} showHint={shift.mine} />
+        </span>
       </Link>
     </li>
   )
@@ -43,12 +85,14 @@ export function EventCard({
   event,
   venueSlug,
   timeZone,
+  dayKey,
   showShifts,
   mineOnly,
 }: {
   event: ScheduleEvent
   venueSlug: string
   timeZone: string
+  dayKey: string
   showShifts: boolean
   mineOnly: boolean
 }) {
@@ -71,7 +115,9 @@ export function EventCard({
         {event.title}
       </Link>
       <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
-        <span className="text-[0.7rem] text-muted-foreground">{range(event.start, event.end, timeZone)}</span>
+        <span className="text-[0.7rem] text-muted-foreground">
+          <TimeText start={event.start} end={event.end} timeZone={timeZone} dayKey={dayKey} showHint />
+        </span>
         {event.state === "draft" && <span className="text-[0.65rem] text-amber-400">Draft</span>}
         {event.state === "cancelled" && <span className="text-[0.65rem] text-red-400">Cancelled</span>}
         {event.state !== "cancelled" && event.total > 0 && (
@@ -83,7 +129,7 @@ export function EventCard({
       {showShifts && shifts.length > 0 && (
         <ul className="mt-1.5 space-y-1">
           {shifts.map((s) => (
-            <ShiftLine key={s.key} shift={s} venueSlug={venueSlug} timeZone={timeZone} />
+            <ShiftLine key={s.key} shift={s} venueSlug={venueSlug} timeZone={timeZone} dayKey={dayKey} />
           ))}
         </ul>
       )}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { buildDays, buildWeek, filterDay, formatRange, monthRange, todayIn, weekStartOf } from "@/lib/schedule"
+import { buildDays, buildWeek, filterDay, formatRange, formatViewerRange, monthRange, todayIn, weekStartOf } from "@/lib/schedule"
 import type { BoardShift, EventItem, ShiftRow, TaskRow } from "@/lib/api/xvm-api"
 
 const MONDAY = new Date("2026-11-23T00:00:00Z")
@@ -241,6 +241,25 @@ describe("formatRange", () => {
 
   it("does not mark a range that stays on one local day even when UTC crosses midnight", () => {
     expect(formatRange("2026-12-05T20:00:00Z", "2026-12-06T03:00:00Z", "America/Los_Angeles")).toBe("12PM–7PM")
+  })
+})
+
+describe("formatViewerRange", () => {
+  it("reads the viewer's clock for an event on the same day", () => {
+    expect(formatViewerRange("2026-12-02T19:00:00Z", "2026-12-02T22:00:00Z", "Europe/Paris", "2026-12-02")).toBe("8PM–11PM")
+  })
+
+  it("names the weekday when the viewer's day differs from the column's day", () => {
+    expect(formatViewerRange("2026-11-29T02:00:00Z", "2026-11-29T05:00:00Z", "Asia/Tokyo", "2026-11-28")).toBe("Sun 11AM–2PM")
+  })
+
+  it("marks an end on a later viewer day", () => {
+    expect(formatViewerRange("2026-12-05T20:00:00Z", "2026-12-06T03:00:00Z", "UTC", "2026-12-05")).toBe("8PM–3AM +1")
+  })
+
+  it("matches the venue range when the viewer is in the same timezone", () => {
+    const venue = formatRange("2026-12-02T19:00:00Z", "2026-12-02T22:00:00Z", "America/New_York")
+    expect(formatViewerRange("2026-12-02T19:00:00Z", "2026-12-02T22:00:00Z", "America/Toronto", "2026-12-02")).toBe(venue)
   })
 })
 

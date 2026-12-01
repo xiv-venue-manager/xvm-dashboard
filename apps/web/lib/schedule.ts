@@ -92,6 +92,12 @@ export function todayIn(now: Date, timeZone: string): Date {
   return dateFromKey(localDayKey(now, timeZone))
 }
 
+export function formatViewerRange(startIso: string, endIso: string, viewerZone: string, columnKey: string): string {
+  const startKey = localDayKey(startIso, viewerZone)
+  const prefix = startKey === columnKey ? "" : `${dateFromKey(startKey).toLocaleString("en-GB", { timeZone: "UTC", weekday: "short" })} `
+  return `${prefix}${formatRange(startIso, endIso, viewerZone)}`
+}
+
 export function formatRange(startIso: string, endIso: string, timeZone: string): string {
   const days = Math.round(
     (dateFromKey(localDayKey(endIso, timeZone)).getTime() - dateFromKey(localDayKey(startIso, timeZone)).getTime()) / DAY_MS

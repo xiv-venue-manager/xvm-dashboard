@@ -3,9 +3,10 @@
 import { useState } from "react"
 import Link from "next/link"
 import { ChevronLeft, ChevronRight, Plus } from "lucide-react"
-import { localHourLabel } from "@/lib/local-day"
+import { browserTimeZone, localHourLabel } from "@/lib/local-day"
+import { useMounted } from "@/lib/use-mounted"
 import { filterDay, type ScheduleDay, type Shown, type VisibleDay } from "@/lib/schedule"
-import { EventCard, ShiftLine, TaskLine } from "@/components/schedule-parts"
+import { EventCard, ShiftLine, TaskLine, TimeContext, type TimeMode } from "@/components/schedule-parts"
 
 interface ScheduleViewProps {
   mode: "week" | "month"
@@ -112,7 +113,7 @@ function WeekDay({
       <div className="flex min-w-0 flex-1 flex-col gap-1.5 @3xl:flex-row @3xl:flex-wrap @3xl:items-start @[60rem]:flex-col @[60rem]:items-stretch">
         {v.events.map((event) => (
           <div key={event.key} className={item}>
-            <EventCard event={event} venueSlug={venueSlug} timeZone={timeZone} showShifts={shown.shifts} mineOnly={mineOnly} />
+            <EventCard event={event} venueSlug={venueSlug} timeZone={timeZone} dayKey={day.key} showShifts={shown.shifts} mineOnly={mineOnly} />
           </div>
         ))}
 
@@ -123,7 +124,7 @@ function WeekDay({
             </Link>
             <ul className="mt-1 space-y-1">
               {(mineOnly ? event.shifts.filter((s) => s.mine) : event.shifts).map((s) => (
-                <ShiftLine key={s.key} shift={s} venueSlug={venueSlug} timeZone={timeZone} />
+                <ShiftLine key={s.key} shift={s} venueSlug={venueSlug} timeZone={timeZone} dayKey={day.key} />
               ))}
             </ul>
           </div>
@@ -134,7 +135,7 @@ function WeekDay({
             <p className="text-[0.75rem] font-semibold">Opening · {localHourLabel(v.openings[0].start, timeZone)}–?</p>
             <ul className="mt-1 space-y-1">
               {v.openings.map((s) => (
-                <ShiftLine key={s.key} shift={s} venueSlug={venueSlug} timeZone={timeZone} />
+                <ShiftLine key={s.key} shift={s} venueSlug={venueSlug} timeZone={timeZone} dayKey={day.key} />
               ))}
             </ul>
           </div>
@@ -257,6 +258,11 @@ export function ScheduleView({
 }: ScheduleViewProps) {
   const [shown, setShown] = useState<Shown>({ events: true, shifts: true, tasks: true })
   const [mineOnly, setMineOnly] = useState(false)
+  const [timeMode, setTimeMode] = useState<TimeMode>("venue")
+  const mounted = useMounted()
+  const viewerZone = mounted ? browserTimeZone() : null
+  const differs =
+    viewerZone !== null && localHourLabel(new Date(), viewerZone) !== localHourLabel(new Date(), timeZone)
 
   const toggle = (id: Filter) => setShown((s) => ({ ...s, [id]: !s[id] }))
   const tab = "px-3 py-1.5"
@@ -264,6 +270,7 @@ export function ScheduleView({
   const tabOff = `${tab} text-muted-foreground hover:bg-[var(--blue-007)]`
 
   return (
+    <TimeContext.Provider value={{ viewerTz: differs ? viewerZone : null, mode: timeMode }}>
     <div className="@container space-y-4">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <div className="flex items-center gap-1">
@@ -303,6 +310,27 @@ export function ScheduleView({
             My shifts
           </button>
         </div>
+
+        {differs && (
+          <div className="flex items-center overflow-hidden rounded-md border border-[var(--blue-015)] text-xs" role="group" aria-label="Which time to show first">
+            <button
+              type="button"
+              onClick={() => setTimeMode("venue")}
+              aria-pressed={timeMode === "venue"}
+              className={timeMode === "venue" ? tabOn : tabOff}
+            >
+              Venue time
+            </button>
+            <button
+              type="button"
+              onClick={() => setTimeMode("mine")}
+              aria-pressed={timeMode === "mine"}
+              className={`${timeMode === "mine" ? tabOn : tabOff} border-l border-[var(--blue-015)]`}
+            >
+              My time
+            </button>
+          </div>
+        )}
 
         <div className="flex flex-wrap items-center gap-1.5">
           {FILTERS.map((f) => (
@@ -351,5 +379,6 @@ export function ScheduleView({
         <MonthGrid days={days} shown={shown} mineOnly={mineOnly} />
       )}
     </div>
+    </TimeContext.Provider>
   )
 }

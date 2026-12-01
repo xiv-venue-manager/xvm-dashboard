@@ -318,6 +318,7 @@ export async function getGuildChannels(guildId: string): Promise<DiscordFetchRes
 export interface DiscordChannelInfo {
   guildId: string | null
   type: number
+  name: string | null
 }
 
 // PUBLIC_THREAD (11), PRIVATE_THREAD (12) and ANNOUNCEMENT_THREAD (10). GET /guilds/{id}/channels
@@ -329,9 +330,12 @@ export function isThreadChannelType(type: number): boolean {
 }
 
 export async function getChannelInfo(channelId: string): Promise<DiscordFetchResult<DiscordChannelInfo>> {
-  const result = await discordFetchJson<{ guild_id?: string; type: number }>(`/channels/${channelId}`)
+  const result = await discordFetchJson<{ guild_id?: string; type: number; name?: string }>(`/channels/${channelId}`)
   if (!result.ok) return result
-  return { ok: true, data: { guildId: result.data.guild_id ?? null, type: result.data.type } }
+  return {
+    ok: true,
+    data: { guildId: result.data.guild_id ?? null, type: result.data.type, name: result.data.name ?? null },
+  }
 }
 
 export async function getGuildEmojis(guildId: string): Promise<DiscordFetchResult<DiscordEmojiOption[]>> {

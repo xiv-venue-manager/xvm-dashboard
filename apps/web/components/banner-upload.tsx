@@ -4,6 +4,7 @@ import { useRef, useState } from "react"
 import { ImageIcon, Trash2, Upload } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
+import { ImageCropper } from "@/components/image-cropper"
 import { ApiError, apiFetch, apiRoute } from "@/lib/api-fetch"
 
 interface BannerUploadProps {
@@ -15,18 +16,36 @@ interface BannerUploadProps {
 export function BannerUpload({ venueSlug, initialUrl, onUpdate }: BannerUploadProps) {
   const [url, setUrl] = useState<string | null>(initialUrl)
   const [uploading, setUploading] = useState(false)
+  const [source, setSource] = useState<string | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
 
-  const upload = async (file: File) => {
+  const pick = (file: File) => {
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      toast.error("JPEG, PNG or WebP only")
+      return
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      toast.error("Max 10 MB")
+      return
+    }
+    const reader = new FileReader()
+    reader.onload = (e) => {
+      if (typeof e.target?.result === "string") setSource(e.target.result)
+    }
+    reader.onerror = () => toast.error("Failed to read file")
+    reader.readAsDataURL(file)
+  }
+
+  const upload = async (blob: Blob) => {
     setUploading(true)
     try {
       const { uploadUrl, storedUrl } = await apiRoute<{ uploadUrl: string; storedUrl: string }>("/api/upload", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ filename: file.name, contentType: file.type, size: file.size }),
+        body: JSON.stringify({ filename: "banner.jpg", contentType: "image/jpeg", size: blob.size }),
       })
 
-      await apiFetch(uploadUrl, { method: "PUT", body: file, headers: { "Content-Type": file.type } })
+      await apiFetch(uploadUrl, { method: "PUT", body: blob, headers: { "Content-Type": "image/jpeg" } })
 
       await apiRoute("/api/venues/[venueId]", {
         params: { venueId: venueSlug },
@@ -37,12 +56,12 @@ export function BannerUpload({ venueSlug, initialUrl, onUpdate }: BannerUploadPr
 
       setUrl(storedUrl)
       onUpdate(storedUrl)
+      setSource(null)
       toast.success("Banner updated")
     } catch (e: unknown) {
       toast.error(e instanceof ApiError ? e.message : "Failed to upload banner. Please try again.")
     } finally {
       setUploading(false)
-      if (inputRef.current) inputRef.current.value = ""
     }
   }
 
@@ -63,6 +82,22 @@ export function BannerUpload({ venueSlug, initialUrl, onUpdate }: BannerUploadPr
     } finally {
       setUploading(false)
     }
+  }
+
+  if (source) {
+    return (
+      <ImageCropper
+        src={source}
+        frameWidth={360}
+        aspect={1200 / 630}
+        outputWidth={1200}
+        outputHeight={630}
+        previewWidth={120}
+        saving={uploading}
+        onConfirm={upload}
+        onCancel={() => setSource(null)}
+      />
+    )
   }
 
   return (
@@ -102,7 +137,7 @@ export function BannerUpload({ venueSlug, initialUrl, onUpdate }: BannerUploadPr
           <div className="text-sm">
             <span className="font-medium text-[var(--xiv-blue)]">Upload a banner image</span>
           </div>
-          <p className="text-xs opacity-60">Recommended: 1200 × 630 px · JPEG, PNG or WebP · max 10 MB</p>
+          <p className="text-xs opacity-60">Any size. You position and zoom it to 1200 × 630 · JPEG, PNG or WebP · max 10 MB</p>
           <p className="text-xs opacity-50">
             Used as the preview image when sharing your venue link on Discord or social media.
           </p>
@@ -118,7 +153,8 @@ export function BannerUpload({ venueSlug, initialUrl, onUpdate }: BannerUploadPr
         className="hidden"
         onChange={(e) => {
           const f = e.target.files?.[0]
-          if (f) upload(f)
+          e.target.value = ""
+          if (f) pick(f)
         }}
       />
     </div>

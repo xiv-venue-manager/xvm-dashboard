@@ -9,6 +9,7 @@ All notable changes to the XIV Venue Manager dashboard are listed here, newest f
 - The venue banner can now be positioned and zoomed before it saves. It is saved at 1200 × 630, and transparent areas become the dark page colour.
 
 ### Fixed
+- Announcements on the website show a Discord channel mention as a clickable channel name instead of raw `<#…>` text.
 - The logo position window no longer shows an empty box in Brave, and no longer crashes the page when you let go of the image. (#415)
 
 ## [2026-11-24]

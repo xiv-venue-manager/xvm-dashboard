@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { X, ExternalLink } from "lucide-react"
+import { splitChannelMentions, type ChannelRef } from "@/lib/announcement-channels"
 
 type Announcement = {
   id: string
@@ -11,7 +12,13 @@ type Announcement = {
   linkLabel: string | null
 }
 
-export function AnnouncementBanner({ announcements }: { announcements: Announcement[] }) {
+export function AnnouncementBanner({
+  announcements,
+  channels = {},
+}: {
+  announcements: Announcement[]
+  channels?: Record<string, ChannelRef>
+}) {
   const [dismissed, setDismissed] = useState<Set<string>>(new Set())
 
   const visible = announcements.filter((a) => !dismissed.has(a.id))
@@ -57,7 +64,22 @@ export function AnnouncementBanner({ announcements }: { announcements: Announcem
             <div className="text-sm text-muted-foreground leading-relaxed space-y-2 pl-[18px]">
               {a.message.split("\n\n").map((para, i) => (
                 <p key={i} style={{ whiteSpace: "pre-wrap" }}>
-                  {para}
+                  {splitChannelMentions(para).map((part, j) => {
+                    if (part.kind === "text") return part.text
+                    const ref = channels[part.id]
+                    if (!ref) return <span key={j}>#channel</span>
+                    return (
+                      <a
+                        key={j}
+                        href={ref.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-[var(--xiv-blue)] hover:underline"
+                      >
+                        #{ref.name}
+                      </a>
+                    )
+                  })}
                 </p>
               ))}
             </div>

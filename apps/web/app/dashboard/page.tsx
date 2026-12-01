@@ -16,6 +16,7 @@ import {
   type MyCharacterRow,
 } from "@/lib/api/xvm-api"
 import { toAnnouncementShape } from "@/lib/api/announcement-shape"
+import { resolveChannelMentions } from "@/lib/announcement-channel-names"
 import { CharacterLinkNudge } from "@/components/character-link-nudge"
 
 type VenueCard = { description: string | null; staffCount: number | null }
@@ -37,6 +38,7 @@ export default async function DashboardPage() {
   const announcements = (await readPerson("dashboard announcements", [] as AnnouncementRow[], (t) => listMyAnnouncements(t))).map(
     toAnnouncementShape
   )
+  const announcementChannels = await resolveChannelMentions(announcements.map((a) => a.message))
 
   const hasLinkedCharacter = (await readPerson("dashboard characters", [] as MyCharacterRow[], (t) => listMyCharacters(t))).length > 0
 
@@ -53,7 +55,7 @@ export default async function DashboardPage() {
 
   return (
     <div className="page-inner">
-      <AnnouncementBanner announcements={announcements} />
+      <AnnouncementBanner announcements={announcements} channels={announcementChannels} />
       {!hasLinkedCharacter && <CharacterLinkNudge />}
       <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-4 mb-8">
         <div>

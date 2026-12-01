@@ -22,6 +22,7 @@ import {
 } from "@/lib/api/xvm-api"
 import { listAllPatronLogs } from "@/lib/api/patron-logs"
 import { toAnnouncementShape } from "@/lib/api/announcement-shape"
+import { resolveChannelMentions } from "@/lib/announcement-channel-names"
 import { minorUnitsToGil } from "@/lib/api/position-convert"
 import { intToPriority } from "@/lib/api/task-convert"
 import { VenueLayout } from "@/components/venue-layout"
@@ -188,6 +189,7 @@ export default async function VenueDashboardPage({ params }: { params: Promise<{
   const announcements = (await readPerson("overview announcements", [] as AnnouncementRow[], (t) => listMyAnnouncements(t))).map(
     toAnnouncementShape
   )
+  const announcementChannels = await resolveChannelMentions(announcements.map((a) => a.message))
 
   const hasLinkedCharacter = (await readPerson("overview characters", [] as MyCharacterRow[], (t) => listMyCharacters(t))).length > 0
 
@@ -216,7 +218,7 @@ export default async function VenueDashboardPage({ params }: { params: Promise<{
   return (
     <VenueLayout venueSlug={venue.slug} venueName={venue.name} userRole={userRole}>
       <div className="page-inner space-y-6">
-        <AnnouncementBanner announcements={announcements} />
+        <AnnouncementBanner announcements={announcements} channels={announcementChannels} />
         {!hasLinkedCharacter && <CharacterLinkNudge />}
 
         {/* Page header */}

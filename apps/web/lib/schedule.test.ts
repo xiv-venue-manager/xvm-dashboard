@@ -239,6 +239,19 @@ describe("formatRange", () => {
     expect(formatRange("2026-12-05T20:00:00Z", "2026-12-07T01:00:00Z", "UTC")).toBe("8PM–1AM +2")
   })
 
+  it("does not mark a range that ends exactly at midnight, because that closes the same day", () => {
+    expect(formatRange("2026-12-03T21:00:00Z", "2026-12-04T00:00:00Z", "UTC")).toBe("9PM–12AM")
+    expect(formatRange("2026-12-03T02:00:00Z", "2026-12-03T05:00:00Z", "America/New_York")).toBe("9PM–12AM")
+  })
+
+  it("still marks a range that runs past midnight", () => {
+    expect(formatRange("2026-12-03T21:00:00Z", "2026-12-04T00:30:00Z", "UTC")).toBe("9PM–12:30AM +1")
+  })
+
+  it("shows a midnight end the same way for the viewer", () => {
+    expect(formatViewerRange("2026-12-03T21:00:00Z", "2026-12-04T00:00:00Z", "Europe/London", "2026-12-03")).toBe("9PM–12AM")
+  })
+
   it("does not mark a range that stays on one local day even when UTC crosses midnight", () => {
     expect(formatRange("2026-12-05T20:00:00Z", "2026-12-06T03:00:00Z", "America/Los_Angeles")).toBe("12PM–7PM")
   })

@@ -99,8 +99,12 @@ export function formatViewerRange(startIso: string, endIso: string, viewerZone: 
 }
 
 export function formatRange(startIso: string, endIso: string, timeZone: string): string {
-  const days = Math.round(
-    (dateFromKey(localDayKey(endIso, timeZone)).getTime() - dateFromKey(localDayKey(startIso, timeZone)).getTime()) / DAY_MS
+  const closingMoment = new Date(new Date(endIso).getTime() - 1)
+  const days = Math.max(
+    0,
+    Math.round(
+      (dateFromKey(localDayKey(closingMoment, timeZone)).getTime() - dateFromKey(localDayKey(startIso, timeZone)).getTime()) / DAY_MS
+    )
   )
   return `${localHourLabel(startIso, timeZone)}–${localHourLabel(endIso, timeZone)}${days > 0 ? ` +${days}` : ""}`
 }

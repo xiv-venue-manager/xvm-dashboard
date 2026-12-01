@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { X, ExternalLink } from "lucide-react"
-import { splitChannelMentions, type ChannelRef } from "@/lib/announcement-channels"
+import { splitBold, splitChannelMentions, type ChannelRef } from "@/lib/announcement-channels"
 
 type Announcement = {
   id: string
@@ -65,7 +65,17 @@ export function AnnouncementBanner({
               {a.message.split("\n\n").map((para, i) => (
                 <p key={i} style={{ whiteSpace: "pre-wrap" }}>
                   {splitChannelMentions(para).map((part, j) => {
-                    if (part.kind === "text") return part.text
+                    if (part.kind === "text") {
+                      return splitBold(part.text).map((inline, k) =>
+                        inline.kind === "bold" ? (
+                          <strong key={`${j}-${k}`} className="font-semibold text-foreground">
+                            {inline.text}
+                          </strong>
+                        ) : (
+                          inline.text
+                        ),
+                      )
+                    }
                     const ref = channels[part.id]
                     if (!ref) return <span key={j}>#channel</span>
                     return (

@@ -10,6 +10,7 @@ All notable changes to the XIV Venue Manager dashboard are listed here, newest f
 - Managers can copy a series roster into its later occurrences that have none. A confirmation comes first, and the result says how many occurrences were filled and how many already had a roster. (#380)
 - A zoom slider and mouse-wheel zoom when you position a venue logo. (#416)
 - The venue banner can now be positioned and zoomed before it saves. It is saved at 1200 × 630, and transparent areas become the dark page colour. (#416)
+- Announcements on the website show text between double asterisks as bold, the way Discord does.
 
 ### Changed
 - Delete shows on every event that is not already deleted, and its confirmation says the event's transactions, attendance and history are kept. A deleted event opened by link shows a Deleted badge and none of the edit actions, and its pot payout, if any, stays visible. (#402)

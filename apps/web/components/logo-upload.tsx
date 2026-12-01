@@ -109,10 +109,11 @@ export function LogoUpload({ venueSlug, initialUrl, galleryImages, onUpdate }: L
   }
 
   const onMouseMove = useCallback((e: MouseEvent) => {
-    if (!dragRef.current) return
-    const dx = e.clientX - dragRef.current.startX
-    const dy = e.clientY - dragRef.current.startY
-    const { renderedW, renderedH } = dragRef.current
+    const drag = dragRef.current
+    if (!drag) return
+    const dx = e.clientX - drag.startX
+    const dy = e.clientY - drag.startY
+    const { renderedW, renderedH } = drag
     const minX = FRAME_LEFT + FRAME_SIZE - renderedW
     const maxX = FRAME_LEFT
     const minY = FRAME_TOP + FRAME_SIZE - renderedH
@@ -121,8 +122,8 @@ export function LogoUpload({ venueSlug, initialUrl, galleryImages, onUpdate }: L
       c
         ? {
             ...c,
-            imgX: clamp(dragRef.current!.origImgX + dx, minX, maxX),
-            imgY: clamp(dragRef.current!.origImgY + dy, minY, maxY),
+            imgX: clamp(drag.origImgX + dx, minX, maxX),
+            imgY: clamp(drag.origImgY + dy, minY, maxY),
           }
         : c
     )
@@ -135,7 +136,7 @@ export function LogoUpload({ venueSlug, initialUrl, galleryImages, onUpdate }: L
   // Redraw crop canvas whenever position changes
   useEffect(() => {
     if (!crop || !canvasRef.current) return
-    const ctx = canvasRef.current.getContext("2d")
+    const ctx = canvasRef.current.getContext("2d", { willReadFrequently: true })
     if (!ctx) return
     ctx.clearRect(0, 0, CONTAINER_W, CONTAINER_H)
     ctx.drawImage(crop.imgEl, crop.imgX, crop.imgY, crop.renderedW, crop.renderedH)
@@ -166,7 +167,7 @@ export function LogoUpload({ venueSlug, initialUrl, galleryImages, onUpdate }: L
       const canvas = document.createElement("canvas")
       canvas.width = OUTPUT_SIZE
       canvas.height = OUTPUT_SIZE
-      const ctx = canvas.getContext("2d")!
+      const ctx = canvas.getContext("2d", { willReadFrequently: true })!
       const scaleToNatural = crop.imgEl.naturalWidth / crop.renderedW
       const srcX = (FRAME_LEFT - crop.imgX) * scaleToNatural
       const srcY = (FRAME_TOP - crop.imgY) * scaleToNatural

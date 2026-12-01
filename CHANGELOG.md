@@ -4,6 +4,9 @@ All notable changes to the XIV Venue Manager dashboard are listed here, newest f
 
 ## [Unreleased]
 
+### Fixed
+- The logo position window no longer shows an empty box in Brave, and no longer crashes the page when you let go of the image. (#415)
+
 ## [2026-11-24]
 
 ### Added

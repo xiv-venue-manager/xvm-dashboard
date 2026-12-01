@@ -14,7 +14,7 @@ import {
   listShifts,
   listTasks,
 } from "@/lib/api/xvm-api"
-import { buildDays, monthRange, weekStartOf } from "@/lib/schedule"
+import { buildDays, monthRange, todayIn, weekStartOf } from "@/lib/schedule"
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
@@ -59,7 +59,9 @@ export default async function SchedulePage({
 
   const now = new Date()
   const base = `/dashboard/${venue.slug}`
-  const valid = (d: Date) => (Number.isNaN(d.getTime()) ? now : d)
+  const timeZone = venue.timezone
+  const today = todayIn(now, timeZone)
+  const valid = (d: Date) => (Number.isNaN(d.getTime()) ? today : d)
 
   let start: Date
   let count: number
@@ -70,7 +72,7 @@ export default async function SchedulePage({
   let todayHref: string | null
 
   if (mode === "month") {
-    const anchor = valid(m && /^\d{4}-\d{2}$/.test(m) ? new Date(`${m}-01T00:00:00Z`) : now)
+    const anchor = valid(m && /^\d{4}-\d{2}$/.test(m) ? new Date(`${m}-01T00:00:00Z`) : today)
     const grid = monthRange(anchor)
     start = grid.start
     count = grid.count
@@ -81,21 +83,21 @@ export default async function SchedulePage({
     rangeLabel = first.toLocaleString("en-GB", { timeZone: "UTC", month: "long", year: "numeric" })
     prevHref = `${base}/schedule?view=month&m=${monthKey(before)}`
     nextHref = `${base}/schedule?view=month&m=${monthKey(after)}`
-    todayHref = monthKey(first) === monthKey(now) ? null : `${base}/schedule?view=month`
+    todayHref = monthKey(first) === monthKey(today) ? null : `${base}/schedule?view=month`
   } else {
-    const requested = valid(w && /^\d{4}-\d{2}-\d{2}$/.test(w) ? new Date(`${w}T00:00:00Z`) : now)
+    const requested = valid(w && /^\d{4}-\d{2}-\d{2}$/.test(w) ? new Date(`${w}T00:00:00Z`) : today)
     start = weekStartOf(requested)
     count = 7
     const end = new Date(start.getTime() + 7 * DAY_MS)
     rangeLabel = `${shortDate(start)} – ${shortDate(new Date(end.getTime() - DAY_MS))}`
     prevHref = `${base}/schedule?w=${dayKey(new Date(start.getTime() - 7 * DAY_MS))}`
     nextHref = `${base}/schedule?w=${dayKey(end)}`
-    todayHref = dayKey(start) === dayKey(weekStartOf(now)) ? null : `${base}/schedule`
+    todayHref = dayKey(start) === dayKey(weekStartOf(today)) ? null : `${base}/schedule`
   }
 
   const window = {
     from: new Date(start.getTime() - DAY_MS).toISOString(),
-    to: new Date(start.getTime() + count * DAY_MS).toISOString(),
+    to: new Date(start.getTime() + (count + 1) * DAY_MS).toISOString(),
   }
   const [events, shifts, board, tasks] = await Promise.all([
     listEvents(token, venue.id, { ...window, includeCancelled: true }),
@@ -110,6 +112,7 @@ export default async function SchedulePage({
     month,
     now,
     base,
+    timeZone,
     events,
     shifts,
     board,
@@ -121,7 +124,7 @@ export default async function SchedulePage({
 
   const inView = new Date(start.getTime() + (mode === "month" ? 10 : 3) * DAY_MS)
   const weekHref =
-    mode === "month" && monthKey(inView) !== monthKey(now) ? `${base}/schedule?w=${dayKey(start)}` : `${base}/schedule`
+    mode === "month" && monthKey(inView) !== monthKey(today) ? `${base}/schedule?w=${dayKey(start)}` : `${base}/schedule`
   const monthHref = `${base}/schedule?view=month&m=${monthKey(inView)}`
   const canCreate = venue.role === "OWNER" || venue.role === "MANAGER"
 
@@ -138,7 +141,7 @@ export default async function SchedulePage({
           <h1 className="page-h1">Schedule</h1>
           <p className="text-[0.95rem] text-muted-foreground mt-[10px] max-w-[620px] leading-[1.6]">
             Events, shifts and tasks on one calendar. This is a prototype of a proposed layout, so you can compare it with the Events,
-            Shifts and Tasks pages. Times are Server Time.
+            Shifts and Tasks pages. {timeZone === "UTC" ? "Times are in Server Time (UTC), because this venue has no timezone set." : `Times are in the venue's timezone, ${timeZone.replaceAll("_", " ")}.`}
           </p>
         </div>
 
@@ -152,6 +155,7 @@ export default async function SchedulePage({
           weekHref={weekHref}
           monthHref={monthHref}
           venueSlug={venue.slug}
+          timeZone={timeZone}
           canCreate={canCreate}
           newEventHref={`${base}/events/new`}
           newTaskHref={`${base}/tasks`}

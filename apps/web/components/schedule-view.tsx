@@ -3,7 +3,7 @@
 import { useState } from "react"
 import Link from "next/link"
 import { ChevronLeft, ChevronRight, Plus } from "lucide-react"
-import { fmtHour } from "@/lib/shift-format"
+import { localHourLabel } from "@/lib/local-day"
 import { filterDay, type ScheduleDay, type Shown, type VisibleDay } from "@/lib/schedule"
 import { EventCard, ShiftLine, TaskLine } from "@/components/schedule-parts"
 
@@ -17,6 +17,7 @@ interface ScheduleViewProps {
   weekHref: string
   monthHref: string
   venueSlug: string
+  timeZone: string
   canCreate: boolean
   newEventHref: string
   newTaskHref: string
@@ -79,7 +80,19 @@ function chipsFor(v: VisibleDay): Chip[] {
   return chips
 }
 
-function WeekDay({ day, shown, mineOnly, venueSlug }: { day: ScheduleDay; shown: Shown; mineOnly: boolean; venueSlug: string }) {
+function WeekDay({
+  day,
+  shown,
+  mineOnly,
+  venueSlug,
+  timeZone,
+}: {
+  day: ScheduleDay
+  shown: Shown
+  mineOnly: boolean
+  venueSlug: string
+  timeZone: string
+}) {
   const v = filterDay(day, shown, mineOnly)
   const { weekday, day: dayNumber } = heading(day.date)
   const item = "min-w-0 @3xl:w-72 @3xl:max-w-full @[60rem]:w-auto"
@@ -99,7 +112,7 @@ function WeekDay({ day, shown, mineOnly, venueSlug }: { day: ScheduleDay; shown:
       <div className="flex min-w-0 flex-1 flex-col gap-1.5 @3xl:flex-row @3xl:flex-wrap @3xl:items-start @[60rem]:flex-col @[60rem]:items-stretch">
         {v.events.map((event) => (
           <div key={event.key} className={item}>
-            <EventCard event={event} venueSlug={venueSlug} showShifts={shown.shifts} mineOnly={mineOnly} />
+            <EventCard event={event} venueSlug={venueSlug} timeZone={timeZone} showShifts={shown.shifts} mineOnly={mineOnly} />
           </div>
         ))}
 
@@ -110,7 +123,7 @@ function WeekDay({ day, shown, mineOnly, venueSlug }: { day: ScheduleDay; shown:
             </Link>
             <ul className="mt-1 space-y-1">
               {(mineOnly ? event.shifts.filter((s) => s.mine) : event.shifts).map((s) => (
-                <ShiftLine key={s.key} shift={s} venueSlug={venueSlug} />
+                <ShiftLine key={s.key} shift={s} venueSlug={venueSlug} timeZone={timeZone} />
               ))}
             </ul>
           </div>
@@ -118,10 +131,10 @@ function WeekDay({ day, shown, mineOnly, venueSlug }: { day: ScheduleDay; shown:
 
         {v.openings.length > 0 && (
           <div className={`${item} rounded-md border border-emerald-500/25 bg-emerald-500/5 px-2 py-1.5`}>
-            <p className="text-[0.75rem] font-semibold">Opening · {fmtHour(v.openings[0].start)}–?</p>
+            <p className="text-[0.75rem] font-semibold">Opening · {localHourLabel(v.openings[0].start, timeZone)}–?</p>
             <ul className="mt-1 space-y-1">
               {v.openings.map((s) => (
-                <ShiftLine key={s.key} shift={s} venueSlug={venueSlug} />
+                <ShiftLine key={s.key} shift={s} venueSlug={venueSlug} timeZone={timeZone} />
               ))}
             </ul>
           </div>
@@ -237,6 +250,7 @@ export function ScheduleView({
   weekHref,
   monthHref,
   venueSlug,
+  timeZone,
   canCreate,
   newEventHref,
   newTaskHref,
@@ -330,7 +344,7 @@ export function ScheduleView({
       {mode === "week" ? (
         <div className="grid gap-2 @[60rem]:grid-cols-7">
           {days.map((day) => (
-            <WeekDay key={day.key} day={day} shown={shown} mineOnly={mineOnly} venueSlug={venueSlug} />
+            <WeekDay key={day.key} day={day} shown={shown} mineOnly={mineOnly} venueSlug={venueSlug} timeZone={timeZone} />
           ))}
         </div>
       ) : (

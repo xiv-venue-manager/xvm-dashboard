@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { buildDays, buildWeek, filterDay, monthRange, weekStartOf } from "@/lib/schedule"
+import { buildDays, buildWeek, filterDay, monthRange, todayIn, weekStartOf } from "@/lib/schedule"
 import type { BoardShift, EventItem, ShiftRow, TaskRow } from "@/lib/api/xvm-api"
 
 const MONDAY = new Date("2026-11-23T00:00:00Z")
@@ -91,6 +91,7 @@ const base = {
   weekStart: MONDAY,
   now: NOW,
   base: "/dashboard/v",
+  timeZone: "UTC",
   events: [] as EventItem[],
   shifts: [] as ShiftRow[],
   board: [] as BoardShift[],
@@ -152,6 +153,78 @@ describe("links", () => {
     const days = withEverything()
     expect(days[0].href).toBe("/dashboard/v/schedule?w=2026-11-23")
     expect(days[6].href).toBe("/dashboard/v/schedule?w=2026-11-23")
+  })
+})
+
+describe("in a venue timezone", () => {
+  const NY = "America/New_York"
+  const keysWithEvents = (days: ReturnType<typeof buildWeek>) => days.filter((d) => d.events.length > 0).map((d) => d.key)
+
+  it("keeps a New York evening event on its own day, not the next UTC day", () => {
+    const days = buildWeek({
+      ...base,
+      timeZone: NY,
+      events: [event({ id: 1, starts_at: "2026-11-29T02:00:00Z", ends_at: "2026-11-29T05:00:00Z" })],
+    })
+    expect(keysWithEvents(days)).toEqual(["2026-11-28"])
+    expect(keysWithEvents(buildWeek({ ...base, events: [event({ id: 1, starts_at: "2026-11-29T02:00:00Z" })] }))).toEqual(["2026-11-29"])
+  })
+
+  it("puts a Tokyo early morning on the local day, which is later than the UTC day", () => {
+    const days = buildWeek({
+      ...base,
+      timeZone: "Asia/Tokyo",
+      events: [event({ id: 1, starts_at: "2026-11-24T16:00:00Z" })],
+    })
+    expect(keysWithEvents(days)).toEqual(["2026-11-25"])
+  })
+
+  it("follows the daylight saving change in New York", () => {
+    const days = buildDays({
+      ...base,
+      timeZone: NY,
+      start: new Date("2026-10-26T00:00:00Z"),
+      count: 14,
+      events: [
+        event({ id: 1, starts_at: "2026-11-01T03:30:00Z" }),
+        event({ id: 2, starts_at: "2026-11-02T01:30:00Z" }),
+      ],
+    })
+    expect(keysWithEvents(days)).toEqual(["2026-10-31", "2026-11-01"])
+  })
+
+  it("marks today by the venue's date, not UTC's", () => {
+    const days = buildWeek({ ...base, timeZone: NY, now: new Date("2026-11-30T02:00:00Z") })
+    expect(days.filter((d) => d.today).map((d) => d.key)).toEqual(["2026-11-29"])
+  })
+
+  it("finds the venue's today and its week", () => {
+    const today = todayIn(new Date("2026-11-30T02:00:00Z"), NY)
+    expect(today.toISOString()).toBe("2026-11-29T00:00:00.000Z")
+    expect(weekStartOf(today).toISOString()).toBe("2026-11-23T00:00:00.000Z")
+  })
+
+  it("puts a task due late in the evening on the venue's day", () => {
+    const days = buildWeek({
+      ...base,
+      timeZone: NY,
+      tasks: [task({ id: 1, due_at: "2026-11-25T03:00:00Z" })],
+    })
+    expect(days[1].tasks).toHaveLength(1)
+    expect(days[2].tasks).toHaveLength(0)
+  })
+
+  it("links a late-evening walk-in to the week of its venue date", () => {
+    const days = buildWeek({
+      ...base,
+      timeZone: NY,
+      shifts: [
+        shift({ id: 1, scheduled_start: null, actual_start: "2026-11-30T03:00:00Z", actual_end: "2026-11-30T05:00:00Z", scheduled_end: null }),
+      ],
+    })
+    const sunday = days[6]
+    expect(sunday.key).toBe("2026-11-29")
+    expect(sunday.openings[0].href).toBe("/dashboard/v/shifts?w=2026-11-23")
   })
 })
 

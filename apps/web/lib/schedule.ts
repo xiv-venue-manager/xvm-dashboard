@@ -1,4 +1,5 @@
 import type { BoardShift, EventItem, ShiftRow, TaskRow } from "@/lib/api/xvm-api"
+import { localDayKey } from "@/lib/local-day"
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
@@ -53,6 +54,7 @@ export interface BuildDaysInput {
   month?: number
   now: Date
   base: string
+  timeZone: string
   events: EventItem[]
   shifts: ShiftRow[]
   board: BoardShift[]
@@ -82,13 +84,22 @@ function keyOf(value: string | Date): string {
   return (typeof value === "string" ? new Date(value) : value).toISOString().slice(0, 10)
 }
 
+export function dateFromKey(key: string): Date {
+  return new Date(`${key}T00:00:00Z`)
+}
+
+export function todayIn(now: Date, timeZone: string): Date {
+  return dateFromKey(localDayKey(now, timeZone))
+}
+
 function byStart<T extends { start: string }>(a: T, b: T): number {
   return new Date(a.start).getTime() - new Date(b.start).getTime()
 }
 
 export function buildDays(input: BuildDaysInput): ScheduleDay[] {
-  const { start, count, month, now, base, events, shifts, board, tasks, names, roles, currentMembershipId } = input
-  const todayKey = keyOf(now)
+  const { start, count, month, now, base, timeZone, events, shifts, board, tasks, names, roles, currentMembershipId } = input
+  const todayKey = localDayKey(now, timeZone)
+  const dayIn = (value: string) => localDayKey(value, timeZone)
   const days: ScheduleDay[] = Array.from({ length: count }, (_, i) => {
     const date = new Date(start.getTime() + i * DAY_MS)
     return {
@@ -106,7 +117,7 @@ export function buildDays(input: BuildDaysInput): ScheduleDay[] {
   const eventById = new Map<number, ScheduleEvent>()
 
   for (const e of events) {
-    const day = dayOf.get(keyOf(e.starts_at))
+    const day = dayOf.get(dayIn(e.starts_at))
     if (!day) continue
     const entry: ScheduleEvent = {
       key: `e-${e.id ?? e.scheduled_at ?? e.starts_at}`,
@@ -137,14 +148,14 @@ export function buildDays(input: BuildDaysInput): ScheduleDay[] {
       mine: s.membership_id === currentMembershipId,
       seats: 1,
       eventShiftId: null,
-      href: event ? event.href : `${base}/shifts?w=${keyOf(weekStartOf(new Date(shiftStart)))}`,
+      href: event ? event.href : `${base}/shifts?w=${keyOf(weekStartOf(dateFromKey(dayIn(shiftStart))))}`,
     }
     if (event) {
       event.shifts.push(entry)
       event.filled += 1
       continue
     }
-    dayOf.get(keyOf(shiftStart))?.openings.push(entry)
+    dayOf.get(dayIn(shiftStart))?.openings.push(entry)
   }
 
   for (const b of board) {
@@ -166,7 +177,7 @@ export function buildDays(input: BuildDaysInput): ScheduleDay[] {
 
   for (const t of tasks) {
     if (t.cancelled_at || !t.due_at) continue
-    dayOf.get(keyOf(t.due_at))?.tasks.push({
+    dayOf.get(dayIn(t.due_at))?.tasks.push({
       id: t.id,
       title: t.title,
       done: t.completed_at !== null,

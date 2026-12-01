@@ -21,6 +21,7 @@ interface ImageCropperProps {
 interface Drag {
   pointerX: number
   pointerY: number
+  ratio: number
   crop: Crop
 }
 
@@ -99,13 +100,14 @@ export function ImageCropper({
   const onPointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (!crop || dragRef.current) return
     e.currentTarget.setPointerCapture(e.pointerId)
-    dragRef.current = { pointerX: e.clientX, pointerY: e.clientY, crop }
+    const rect = e.currentTarget.getBoundingClientRect()
+    dragRef.current = { pointerX: e.clientX, pointerY: e.clientY, ratio: canvasW / rect.width, crop }
   }
 
   const onPointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const drag = dragRef.current
     if (!drag) return
-    setCrop(moveBy(drag.crop, e.clientX - drag.pointerX, e.clientY - drag.pointerY, frame))
+    setCrop(moveBy(drag.crop, (e.clientX - drag.pointerX) * drag.ratio, (e.clientY - drag.pointerY) * drag.ratio, frame))
   }
 
   const onPointerUp = () => {
@@ -181,7 +183,7 @@ export function ImageCropper({
           width={canvasW}
           height={canvasH}
           aria-label="Crop area"
-          className="rounded-lg border border-[var(--blue-015)] cursor-grab active:cursor-grabbing flex-shrink-0 touch-none"
+          className="rounded-lg border border-[var(--blue-015)] cursor-grab active:cursor-grabbing flex-shrink-0 touch-none max-w-full h-auto"
           style={{ background: "#070b14" }}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
@@ -230,7 +232,7 @@ export function ImageCropper({
           disabled={saving}
           className="text-xs bg-[var(--xiv-blue)] text-[#070b14] hover:opacity-90"
         >
-          Save
+          {saving ? "Saving…" : "Save"}
         </Button>
         <Button size="sm" variant="outline" onClick={onCancel} disabled={saving} className="text-xs border-[var(--blue-020)]">
           Cancel

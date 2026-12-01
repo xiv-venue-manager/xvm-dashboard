@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { buildWeek, weekStartOf } from "@/lib/schedule"
+import { buildDays, buildWeek, filterDay, monthRange, weekStartOf } from "@/lib/schedule"
 import type { BoardShift, EventItem, ShiftRow, TaskRow } from "@/lib/api/xvm-api"
 
 const MONDAY = new Date("2026-11-23T00:00:00Z")
@@ -90,6 +90,7 @@ function task(over: Partial<TaskRow> & { id: number }): TaskRow {
 const base = {
   weekStart: MONDAY,
   now: NOW,
+  base: "/dashboard/v",
   events: [] as EventItem[],
   shifts: [] as ShiftRow[],
   board: [] as BoardShift[],
@@ -104,6 +105,155 @@ describe("weekStartOf", () => {
     expect(weekStartOf(new Date("2026-11-25T12:00:00Z")).toISOString()).toBe("2026-11-23T00:00:00.000Z")
     expect(weekStartOf(new Date("2026-11-29T23:59:00Z")).toISOString()).toBe("2026-11-23T00:00:00.000Z")
     expect(weekStartOf(new Date("2026-11-23T00:00:00Z")).toISOString()).toBe("2026-11-23T00:00:00.000Z")
+  })
+})
+
+describe("links", () => {
+  const withEverything = () =>
+    buildWeek({
+      ...base,
+      events: [
+        event({ id: 10, title: "Masquerade", starts_at: "2026-11-28T20:00:00Z", ends_at: "2026-11-28T23:00:00Z" }),
+        event({ id: null, title: "Weekly night", starts_at: "2026-11-24T20:00:00Z" }),
+      ],
+      shifts: [
+        shift({ id: 1, event_id: 10, scheduled_start: "2026-11-28T20:00:00Z", scheduled_end: "2026-11-28T23:00:00Z" }),
+        shift({ id: 2, event_id: null, scheduled_start: "2026-11-27T21:00:00Z", scheduled_end: "2026-11-28T00:00:00Z" }),
+      ],
+      board: [slot({ id: 7, event_id: 10, capacity: 2, taken: 0, starts_at: "2026-11-28T20:00:00Z" })],
+      tasks: [task({ id: 5, due_at: "2026-11-24T18:00:00Z" })],
+    })
+
+  it("links an event to its page, and a not-yet-created night to the events list", () => {
+    const days = withEverything()
+    expect(days[5].events[0].href).toBe("/dashboard/v/events/10")
+    expect(days[1].events[0].href).toBe("/dashboard/v/events")
+  })
+
+  it("links a shift on an event, and an open seat, to that event's page", () => {
+    const e = withEverything()[5].events[0]
+    expect(e.shifts.map((s) => s.href)).toEqual(["/dashboard/v/events/10", "/dashboard/v/events/10"])
+  })
+
+  it("keeps the shift id of an open seat so it can be claimed", () => {
+    const open = withEverything()[5].events[0].shifts.find((s) => s.who === null)
+    expect(open?.eventShiftId).toBe(7)
+  })
+
+  it("links a walk-in opening to the Shifts page for its week", () => {
+    expect(withEverything()[4].openings[0].href).toBe("/dashboard/v/shifts?w=2026-11-23")
+  })
+
+  it("links a task to the Tasks page", () => {
+    expect(withEverything()[1].tasks[0].href).toBe("/dashboard/v/tasks")
+  })
+
+  it("links a day to the week that holds it", () => {
+    const days = withEverything()
+    expect(days[0].href).toBe("/dashboard/v/schedule?w=2026-11-23")
+    expect(days[6].href).toBe("/dashboard/v/schedule?w=2026-11-23")
+  })
+})
+
+describe("filterDay", () => {
+  const all = { events: true, shifts: true, tasks: true }
+  const day = () =>
+    buildWeek({
+      ...base,
+      events: [event({ id: 10, title: "Night", starts_at: "2026-11-26T20:00:00Z" })],
+      shifts: [
+        shift({ id: 1, event_id: 10, membership_id: 1 }),
+        shift({ id: 2, event_id: 10, membership_id: 2 }),
+        shift({ id: 3, event_id: null, membership_id: 2, scheduled_start: "2026-11-26T21:00:00Z" }),
+        shift({ id: 4, event_id: null, membership_id: 1, scheduled_start: "2026-11-26T22:00:00Z" }),
+      ],
+      tasks: [task({ id: 5, due_at: "2026-11-26T12:00:00Z" })],
+    })[3]
+
+  it("shows everything when every filter is on", () => {
+    const v = filterDay(day(), all, false)
+    expect([v.events.length, v.flatEvents.length, v.openings.length, v.tasks.length]).toEqual([1, 0, 2, 1])
+  })
+
+  it("hides tasks when the Tasks filter is off", () => {
+    expect(filterDay(day(), { ...all, tasks: false }, false).tasks).toEqual([])
+  })
+
+  it("hides walk-ins when the Shifts filter is off but keeps the events", () => {
+    const v = filterDay(day(), { ...all, shifts: false }, false)
+    expect(v.openings).toEqual([])
+    expect(v.events).toHaveLength(1)
+  })
+
+  it("keeps an event's shifts, flat, when only the Shifts filter is on", () => {
+    const v = filterDay(day(), { events: false, shifts: true, tasks: false }, false)
+    expect(v.events).toEqual([])
+    expect(v.flatEvents.map((e) => e.title)).toEqual(["Night"])
+    expect(v.openings).toHaveLength(2)
+  })
+
+  it("narrows to the signed-in member's shifts, and drops tasks, under My shifts", () => {
+    const v = filterDay(day(), all, true)
+    expect(v.events).toHaveLength(1)
+    expect(v.openings.map((s) => s.who)).toEqual(["Kiri"])
+    expect(v.tasks).toEqual([])
+  })
+
+  it("shows nothing for a day with nothing of the chosen kind", () => {
+    const v = filterDay(day(), { events: false, shifts: false, tasks: false }, false)
+    expect([v.events, v.flatEvents, v.openings, v.tasks].every((x) => x.length === 0)).toBe(true)
+  })
+})
+
+describe("monthRange", () => {
+  it("starts on the Monday on or before the 1st and covers every week the month touches", () => {
+    const nov = monthRange(new Date("2026-11-15T00:00:00Z"))
+    expect(nov.start.toISOString()).toBe("2026-10-26T00:00:00.000Z")
+    expect(nov.count).toBe(42)
+    expect(nov.month).toBe(10)
+    const dec = monthRange(new Date("2026-12-20T00:00:00Z"))
+    expect(dec.start.toISOString()).toBe("2026-11-30T00:00:00.000Z")
+    expect(dec.count).toBe(35)
+  })
+
+  it("needs only four weeks for a February that starts on a Monday", () => {
+    const feb = monthRange(new Date("2027-02-10T00:00:00Z"))
+    expect(feb.start.toISOString()).toBe("2027-02-01T00:00:00.000Z")
+    expect(feb.count).toBe(28)
+  })
+})
+
+describe("buildDays for a month", () => {
+  it("marks the days outside the month so the grid can dim them", () => {
+    const { start, count, month } = monthRange(new Date("2026-12-10T00:00:00Z"))
+    const { weekStart, ...rest } = base
+    void weekStart
+    const days = buildDays({ ...rest, start, count, month })
+    expect(days).toHaveLength(35)
+    expect(days[0].key).toBe("2026-11-30")
+    expect(days[0].inMonth).toBe(false)
+    expect(days[1].inMonth).toBe(true)
+    expect(days[31].key).toBe("2026-12-31")
+    expect(days[31].inMonth).toBe(true)
+    expect(days[32].inMonth).toBe(false)
+  })
+
+  it("treats every day as in the month when no month is given", () => {
+    expect(buildWeek(base).every((d) => d.inMonth)).toBe(true)
+  })
+
+  it("places an event on its day within a month window", () => {
+    const { start, count, month } = monthRange(new Date("2026-11-15T00:00:00Z"))
+    const { weekStart, ...rest } = base
+    void weekStart
+    const days = buildDays({
+      ...rest,
+      start,
+      count,
+      month,
+      events: [event({ id: 3, title: "Late month", starts_at: "2026-11-27T20:00:00Z" })],
+    })
+    expect(days.find((d) => d.events.length > 0)?.key).toBe("2026-11-27")
   })
 })
 

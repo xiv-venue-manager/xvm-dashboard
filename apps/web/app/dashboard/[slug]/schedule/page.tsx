@@ -3,7 +3,7 @@ import { redirect, notFound } from "next/navigation"
 import { authOptions } from "@/lib/auth"
 import { resolveMyVenue } from "@/lib/api/venue-access"
 import { VenueLayout } from "@/components/venue-layout"
-import { ScheduleWeek } from "@/components/schedule-week"
+import { ScheduleView } from "@/components/schedule-view"
 import { getValidXvmApiToken } from "@/lib/api/xvm-api-store"
 import {
   getMe,
@@ -14,12 +14,16 @@ import {
   listShifts,
   listTasks,
 } from "@/lib/api/xvm-api"
-import { buildWeek, weekStartOf } from "@/lib/schedule"
+import { buildDays, monthRange, weekStartOf } from "@/lib/schedule"
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
 function dayKey(d: Date): string {
   return d.toISOString().slice(0, 10)
+}
+
+function monthKey(d: Date): string {
+  return d.toISOString().slice(0, 7)
 }
 
 function shortDate(d: Date): string {
@@ -31,13 +35,14 @@ export default async function SchedulePage({
   searchParams,
 }: {
   params: Promise<{ slug: string }>
-  searchParams: Promise<{ w?: string }>
+  searchParams: Promise<{ w?: string; view?: string; m?: string }>
 }) {
   const session = await getServerSession(authOptions)
   if (!session?.user) redirect("/auth/signin")
 
   const { slug } = await params
-  const { w } = await searchParams
+  const { w, view, m } = await searchParams
+  const mode = view === "month" ? "month" : "week"
 
   const venue = await resolveMyVenue(session.user.id, slug)
   if (!venue) notFound()
@@ -50,14 +55,48 @@ export default async function SchedulePage({
     listPositions(token, venue.id),
     getMe(token),
   ])
-  const currentMembership = memberships.find((m) => m.person.id === me.person?.id) ?? null
+  const currentMembership = memberships.find((x) => x.person.id === me.person?.id) ?? null
 
   const now = new Date()
-  const requested = w && /^\d{4}-\d{2}-\d{2}$/.test(w) ? new Date(`${w}T00:00:00Z`) : now
-  const weekStart = weekStartOf(Number.isNaN(requested.getTime()) ? now : requested)
-  const weekEnd = new Date(weekStart.getTime() + 7 * DAY_MS)
-  const window = { from: new Date(weekStart.getTime() - DAY_MS).toISOString(), to: weekEnd.toISOString() }
+  const base = `/dashboard/${venue.slug}`
+  const valid = (d: Date) => (Number.isNaN(d.getTime()) ? now : d)
 
+  let start: Date
+  let count: number
+  let month: number | undefined
+  let rangeLabel: string
+  let prevHref: string
+  let nextHref: string
+  let todayHref: string | null
+
+  if (mode === "month") {
+    const anchor = valid(m && /^\d{4}-\d{2}$/.test(m) ? new Date(`${m}-01T00:00:00Z`) : now)
+    const grid = monthRange(anchor)
+    start = grid.start
+    count = grid.count
+    month = grid.month
+    const first = new Date(Date.UTC(anchor.getUTCFullYear(), anchor.getUTCMonth(), 1))
+    const before = new Date(Date.UTC(anchor.getUTCFullYear(), anchor.getUTCMonth() - 1, 1))
+    const after = new Date(Date.UTC(anchor.getUTCFullYear(), anchor.getUTCMonth() + 1, 1))
+    rangeLabel = first.toLocaleString("en-GB", { timeZone: "UTC", month: "long", year: "numeric" })
+    prevHref = `${base}/schedule?view=month&m=${monthKey(before)}`
+    nextHref = `${base}/schedule?view=month&m=${monthKey(after)}`
+    todayHref = monthKey(first) === monthKey(now) ? null : `${base}/schedule?view=month`
+  } else {
+    const requested = valid(w && /^\d{4}-\d{2}-\d{2}$/.test(w) ? new Date(`${w}T00:00:00Z`) : now)
+    start = weekStartOf(requested)
+    count = 7
+    const end = new Date(start.getTime() + 7 * DAY_MS)
+    rangeLabel = `${shortDate(start)} – ${shortDate(new Date(end.getTime() - DAY_MS))}`
+    prevHref = `${base}/schedule?w=${dayKey(new Date(start.getTime() - 7 * DAY_MS))}`
+    nextHref = `${base}/schedule?w=${dayKey(end)}`
+    todayHref = dayKey(start) === dayKey(weekStartOf(now)) ? null : `${base}/schedule`
+  }
+
+  const window = {
+    from: new Date(start.getTime() - DAY_MS).toISOString(),
+    to: new Date(start.getTime() + count * DAY_MS).toISOString(),
+  }
   const [events, shifts, board, tasks] = await Promise.all([
     listEvents(token, venue.id, { ...window, includeCancelled: true }),
     listShifts(token, venue.id, window),
@@ -65,20 +104,26 @@ export default async function SchedulePage({
     listTasks(token, venue.id, { includeCompleted: true }).catch(() => []),
   ])
 
-  const days = buildWeek({
-    weekStart,
+  const days = buildDays({
+    start,
+    count,
+    month,
     now,
+    base,
     events,
     shifts,
     board,
     tasks,
-    names: new Map(memberships.map((m) => [m.id, m.person.display_name])),
+    names: new Map(memberships.map((x) => [x.id, x.person.display_name])),
     roles: new Map(positions.map((p) => [p.id, p.name])),
     currentMembershipId: currentMembership?.id ?? -1,
   })
 
-  const thisWeek = dayKey(weekStartOf(now))
-  const base = `/dashboard/${venue.slug}`
+  const inView = new Date(start.getTime() + (mode === "month" ? 10 : 3) * DAY_MS)
+  const weekHref =
+    mode === "month" && monthKey(inView) !== monthKey(now) ? `${base}/schedule?w=${dayKey(start)}` : `${base}/schedule`
+  const monthHref = `${base}/schedule?view=month&m=${monthKey(inView)}`
+  const canCreate = venue.role === "OWNER" || venue.role === "MANAGER"
 
   return (
     <VenueLayout venueSlug={venue.slug} venueName={venue.name} userRole={venue.role}>
@@ -92,18 +137,24 @@ export default async function SchedulePage({
           </div>
           <h1 className="page-h1">Schedule</h1>
           <p className="text-[0.95rem] text-muted-foreground mt-[10px] max-w-[620px] leading-[1.6]">
-            Events, shifts and tasks on one calendar. This is a read-only prototype of a proposed layout, so you can compare it with the
-            Events, Shifts and Tasks pages. Times are Server Time.
+            Events, shifts and tasks on one calendar. This is a prototype of a proposed layout, so you can compare it with the Events,
+            Shifts and Tasks pages. Times are Server Time.
           </p>
         </div>
 
-        <ScheduleWeek
+        <ScheduleView
+          mode={mode}
           days={days}
-          rangeLabel={`${shortDate(weekStart)} – ${shortDate(new Date(weekEnd.getTime() - DAY_MS))}`}
-          prevHref={`${base}/schedule?w=${dayKey(new Date(weekStart.getTime() - 7 * DAY_MS))}`}
-          nextHref={`${base}/schedule?w=${dayKey(weekEnd)}`}
-          todayHref={dayKey(weekStart) === thisWeek ? null : `${base}/schedule`}
-          monthHref={`${base}/shifts?view=calendar`}
+          rangeLabel={rangeLabel}
+          prevHref={prevHref}
+          nextHref={nextHref}
+          todayHref={todayHref}
+          weekHref={weekHref}
+          monthHref={monthHref}
+          venueSlug={venue.slug}
+          canCreate={canCreate}
+          newEventHref={`${base}/events/new`}
+          newTaskHref={`${base}/tasks`}
         />
       </div>
     </VenueLayout>

@@ -10,6 +10,8 @@ export interface ScheduleShift {
   end: string
   mine: boolean
   seats: number
+  eventShiftId: number | null
+  href: string
 }
 
 export interface ScheduleEvent {
@@ -22,6 +24,7 @@ export interface ScheduleEvent {
   shifts: ScheduleShift[]
   filled: number
   total: number
+  href: string
 }
 
 export interface ScheduleTask {
@@ -30,20 +33,26 @@ export interface ScheduleTask {
   done: boolean
   priority: number
   due: string
+  href: string
 }
 
 export interface ScheduleDay {
   key: string
   date: string
   today: boolean
+  inMonth: boolean
+  href: string
   events: ScheduleEvent[]
   openings: ScheduleShift[]
   tasks: ScheduleTask[]
 }
 
-export interface BuildWeekInput {
-  weekStart: Date
+export interface BuildDaysInput {
+  start: Date
+  count: number
+  month?: number
   now: Date
+  base: string
   events: EventItem[]
   shifts: ShiftRow[]
   board: BoardShift[]
@@ -53,10 +62,20 @@ export interface BuildWeekInput {
   currentMembershipId: number
 }
 
+export type BuildWeekInput = Omit<BuildDaysInput, "start" | "count" | "month"> & { weekStart: Date }
+
 export function weekStartOf(d: Date): Date {
   const day = d.getUTCDay()
   const diff = day === 0 ? -6 : 1 - day
   return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + diff))
+}
+
+export function monthRange(anchor: Date): { start: Date; count: number; month: number } {
+  const first = new Date(Date.UTC(anchor.getUTCFullYear(), anchor.getUTCMonth(), 1))
+  const last = new Date(Date.UTC(anchor.getUTCFullYear(), anchor.getUTCMonth() + 1, 0))
+  const start = weekStartOf(first)
+  const weeks = Math.ceil(((last.getTime() - start.getTime()) / DAY_MS + 1) / 7)
+  return { start, count: weeks * 7, month: first.getUTCMonth() }
 }
 
 function keyOf(value: string | Date): string {
@@ -67,12 +86,21 @@ function byStart<T extends { start: string }>(a: T, b: T): number {
   return new Date(a.start).getTime() - new Date(b.start).getTime()
 }
 
-export function buildWeek(input: BuildWeekInput): ScheduleDay[] {
-  const { weekStart, now, events, shifts, board, tasks, names, roles, currentMembershipId } = input
+export function buildDays(input: BuildDaysInput): ScheduleDay[] {
+  const { start, count, month, now, base, events, shifts, board, tasks, names, roles, currentMembershipId } = input
   const todayKey = keyOf(now)
-  const days: ScheduleDay[] = Array.from({ length: 7 }, (_, i) => {
-    const date = new Date(weekStart.getTime() + i * DAY_MS)
-    return { key: keyOf(date), date: date.toISOString(), today: keyOf(date) === todayKey, events: [], openings: [], tasks: [] }
+  const days: ScheduleDay[] = Array.from({ length: count }, (_, i) => {
+    const date = new Date(start.getTime() + i * DAY_MS)
+    return {
+      key: keyOf(date),
+      date: date.toISOString(),
+      today: keyOf(date) === todayKey,
+      inMonth: month === undefined || date.getUTCMonth() === month,
+      href: `${base}/schedule?w=${keyOf(weekStartOf(date))}`,
+      events: [],
+      openings: [],
+      tasks: [],
+    }
   })
   const dayOf = new Map(days.map((d) => [d.key, d]))
   const eventById = new Map<number, ScheduleEvent>()
@@ -90,30 +118,33 @@ export function buildWeek(input: BuildWeekInput): ScheduleDay[] {
       shifts: [],
       filled: 0,
       total: 0,
+      href: e.id !== null ? `${base}/events/${e.id}` : `${base}/events`,
     }
     day.events.push(entry)
     if (e.id !== null) eventById.set(e.id, entry)
   }
 
   for (const s of shifts) {
-    const start = s.scheduled_start ?? s.actual_start
-    if (s.cancelled_at || !start) continue
+    const shiftStart = s.scheduled_start ?? s.actual_start
+    if (s.cancelled_at || !shiftStart) continue
+    const event = s.event_id !== null ? eventById.get(s.event_id) : undefined
     const entry: ScheduleShift = {
       key: `s-${s.id}`,
       who: names.get(s.membership_id) ?? "Someone",
       role: s.position_id !== null ? (roles.get(s.position_id) ?? null) : null,
-      start,
-      end: s.scheduled_end ?? s.actual_end ?? start,
+      start: shiftStart,
+      end: s.scheduled_end ?? s.actual_end ?? shiftStart,
       mine: s.membership_id === currentMembershipId,
       seats: 1,
+      eventShiftId: null,
+      href: event ? event.href : `${base}/shifts?w=${keyOf(weekStartOf(new Date(shiftStart)))}`,
     }
-    const event = s.event_id !== null ? eventById.get(s.event_id) : undefined
     if (event) {
       event.shifts.push(entry)
       event.filled += 1
       continue
     }
-    dayOf.get(keyOf(start))?.openings.push(entry)
+    dayOf.get(keyOf(shiftStart))?.openings.push(entry)
   }
 
   for (const b of board) {
@@ -128,6 +159,8 @@ export function buildWeek(input: BuildWeekInput): ScheduleDay[] {
       end: b.ends_at,
       mine: false,
       seats,
+      eventShiftId: b.id,
+      href: event.href,
     })
   }
 
@@ -139,6 +172,7 @@ export function buildWeek(input: BuildWeekInput): ScheduleDay[] {
       done: t.completed_at !== null,
       priority: t.priority,
       due: t.due_at,
+      href: `${base}/tasks`,
     })
   }
 
@@ -152,4 +186,32 @@ export function buildWeek(input: BuildWeekInput): ScheduleDay[] {
     }
   }
   return days
+}
+
+export interface Shown {
+  events: boolean
+  shifts: boolean
+  tasks: boolean
+}
+
+export interface VisibleDay {
+  events: ScheduleEvent[]
+  flatEvents: ScheduleEvent[]
+  openings: ScheduleShift[]
+  tasks: ScheduleTask[]
+}
+
+export function filterDay(day: ScheduleDay, shown: Shown, mineOnly: boolean): VisibleDay {
+  const events = mineOnly ? day.events.filter((e) => e.shifts.some((s) => s.mine)) : day.events
+  return {
+    events: shown.events ? events : [],
+    flatEvents: !shown.events && shown.shifts ? events.filter((e) => e.shifts.length > 0) : [],
+    openings: shown.shifts ? (mineOnly ? day.openings.filter((s) => s.mine) : day.openings) : [],
+    tasks: shown.tasks && !mineOnly ? day.tasks : [],
+  }
+}
+
+export function buildWeek(input: BuildWeekInput): ScheduleDay[] {
+  const { weekStart, ...rest } = input
+  return buildDays({ ...rest, start: weekStart, count: 7 })
 }

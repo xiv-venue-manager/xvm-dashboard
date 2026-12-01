@@ -143,7 +143,16 @@ export function ImageCropper({
     )
   }
 
-  if (failed) return <p className="text-xs text-[var(--destructive)]">Could not load that image.</p>
+  if (failed) {
+    return (
+      <div className="space-y-2">
+        <p className="text-xs text-[var(--destructive)]">Could not load that image.</p>
+        <Button size="sm" variant="outline" onClick={onCancel} className="text-xs border-[var(--blue-020)]">
+          Back
+        </Button>
+      </div>
+    )
+  }
   if (!img || !crop) return <p className="text-xs text-muted-foreground animate-pulse">Loading…</p>
 
   const previewScale = previewWidth / frame.width

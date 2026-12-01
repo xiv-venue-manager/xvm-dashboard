@@ -79,7 +79,8 @@ export default async function EventDetailsPage({ params }: { params: Promise<{ s
   if (await eventHiddenFromStaff(session.user.id, userRole, venue.id, event.status === "DRAFT" ? "DRAFT" : "PUBLISHED")) {
     notFound()
   }
-  const canEdit = ["OWNER", "MANAGER"].includes(userRole)
+  const isManager = ["OWNER", "MANAGER"].includes(userRole)
+  const canEdit = isManager && !event.archived
 
   const revenue = await readXvm("event-detail revenue", null as number | null, (token, xvmApiVenueId) =>
     eventRevenueGil(token, xvmApiVenueId, {
@@ -93,7 +94,7 @@ export default async function EventDetailsPage({ params }: { params: Promise<{ s
     return { district: detail.district, ward: detail.ward, plot: detail.plot, apartment: detail.apartment }
   })
   const potDistribution =
-    event.status === "COMPLETED" && canEdit
+    event.status === "COMPLETED" && isManager
       ? await readXvm("event-detail pot", null, async (token, xvmApiVenueId) => {
           try {
             return await getPotDistribution(token, xvmApiVenueId, Number(eventId))
@@ -128,7 +129,11 @@ export default async function EventDetailsPage({ params }: { params: Promise<{ s
           <div className="flex-1 min-w-0">
             <h1 className="text-2xl md:text-4xl font-bold mb-2 break-words">{event.title}</h1>
             <div className="flex flex-wrap items-center gap-2 mb-2">
-              <Badge className={statusColors[event.status as keyof typeof statusColors]}>{event.status}</Badge>
+              {event.archived ? (
+                <Badge variant="outline">Deleted</Badge>
+              ) : (
+                <Badge className={statusColors[event.status as keyof typeof statusColors]}>{event.status}</Badge>
+              )}
               <Badge variant="outline">{typeLabels[event.eventType as keyof typeof typeLabels]}</Badge>
               {event.partakeEventId && (
                 <Badge variant="outline" className="border-[rgba(0,180,255,0.4)] text-[var(--xiv-blue)]">
@@ -155,7 +160,7 @@ export default async function EventDetailsPage({ params }: { params: Promise<{ s
                 {event.recurrenceRuleId !== null && (
                   <CancelSeriesButton venueId={venue.id} eventId={eventId} venueSlug={slug} />
                 )}
-                {event.status === "DRAFT" && <DeleteEventButton venueId={venue.id} eventId={eventId} venueSlug={slug} />}
+                <DeleteEventButton venueId={venue.id} eventId={eventId} venueSlug={slug} />
               </>
             )}
           </div>
@@ -280,7 +285,7 @@ export default async function EventDetailsPage({ params }: { params: Promise<{ s
               </CardContent>
             </Card>
 
-            {event.status === "COMPLETED" && canEdit && (
+            {event.status === "COMPLETED" && isManager && (canEdit || potDistribution) && (
               <Card>
                 <CardHeader>
                   <CardTitle>Pot Payroll</CardTitle>

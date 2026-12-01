@@ -2177,15 +2177,13 @@
           "character_taken",
           "code_not_found",
           "deletion_pending",
+          "event_archived",
           "event_cancelled",
           "event_not_ended",
-          "event_published",
           "from_pot",
           "giveaway_ended",
-          "has_seat_history",
           "imported_elsewhere",
           "invite_expired",
-          "last_in_series",
           "last_owner",
           "level_taken",
           "limit_reached",
@@ -4085,6 +4083,18 @@
         "additionalProperties": false,
         "description": "A materialized event.",
         "properties": {
+          "archived_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Archived At"
+          },
           "cancel_reason": {
             "anyOf": [
               {
@@ -4263,6 +4273,7 @@
           "published_at",
           "cancelled_at",
           "cancel_reason",
+          "archived_at",
           "recurrence_rule_id",
           "partake_event_id",
           "partake_synced_at",
@@ -5039,6 +5050,126 @@
           "url"
         ],
         "title": "FeedbackImageRow",
+        "type": "object"
+      },
+      "FeedbackLogAck": {
+        "additionalProperties": false,
+        "properties": {
+          "ids": {
+            "items": {
+              "maximum": 2147483647.0,
+              "minimum": 1.0,
+              "type": "integer"
+            },
+            "maxItems": 50,
+            "minItems": 1,
+            "title": "Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "ids"
+        ],
+        "title": "FeedbackLogAck",
+        "type": "object"
+      },
+      "FeedbackLogAcked": {
+        "additionalProperties": false,
+        "properties": {
+          "logged": {
+            "title": "Logged",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "logged"
+        ],
+        "title": "FeedbackLogAcked",
+        "type": "object"
+      },
+      "FeedbackLogClaim": {
+        "additionalProperties": false,
+        "properties": {
+          "limit": {
+            "default": 10,
+            "maximum": 50.0,
+            "minimum": 1.0,
+            "title": "Limit",
+            "type": "integer"
+          }
+        },
+        "title": "FeedbackLogClaim",
+        "type": "object"
+      },
+      "FeedbackLogRow": {
+        "additionalProperties": false,
+        "description": "A report to post in the feedback log.",
+        "properties": {
+          "category": {
+            "$ref": "#/components/schemas/FeedbackCategory"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "image_urls": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Image Urls",
+            "type": "array"
+          },
+          "person_display_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Person Display Name"
+          },
+          "source": {
+            "$ref": "#/components/schemas/ClientKind"
+          },
+          "subject": {
+            "title": "Subject",
+            "type": "string"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          }
+        },
+        "required": [
+          "id",
+          "category",
+          "subject",
+          "description",
+          "source",
+          "url",
+          "person_display_name",
+          "image_urls",
+          "created_at"
+        ],
+        "title": "FeedbackLogRow",
         "type": "object"
       },
       "FeedbackRow": {
@@ -16849,6 +16980,137 @@
         "title": "StreamAlertRow",
         "type": "object"
       },
+      "SupportServerSettings": {
+        "additionalProperties": false,
+        "description": "XVM's support server and the channels the bot posts in there. Empty until set.",
+        "properties": {
+          "feedback_channel_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Feedback Channel Id"
+          },
+          "guild_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Guild Id"
+          },
+          "tonight_channel_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tonight Channel Id"
+          },
+          "tonight_hour": {
+            "default": 12,
+            "title": "Tonight Hour",
+            "type": "integer"
+          },
+          "whats_happening_channel_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Whats Happening Channel Id"
+          }
+        },
+        "title": "SupportServerSettings",
+        "type": "object"
+      },
+      "SupportServerSettingsUpdate": {
+        "additionalProperties": false,
+        "description": "Every field is sent. Null clears one.",
+        "properties": {
+          "feedback_channel_id": {
+            "anyOf": [
+              {
+                "maximum": 9.223372036854776e+18,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Feedback Channel Id"
+          },
+          "guild_id": {
+            "anyOf": [
+              {
+                "maximum": 9.223372036854776e+18,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Guild Id"
+          },
+          "tonight_channel_id": {
+            "anyOf": [
+              {
+                "maximum": 9.223372036854776e+18,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tonight Channel Id"
+          },
+          "tonight_hour": {
+            "description": "The hour Venues Open Tonight goes out, in Server Time.",
+            "maximum": 23.0,
+            "minimum": 0.0,
+            "title": "Tonight Hour",
+            "type": "integer"
+          },
+          "whats_happening_channel_id": {
+            "anyOf": [
+              {
+                "maximum": 9.223372036854776e+18,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Whats Happening Channel Id"
+          }
+        },
+        "required": [
+          "guild_id",
+          "whats_happening_channel_id",
+          "tonight_channel_id",
+          "feedback_channel_id",
+          "tonight_hour"
+        ],
+        "title": "SupportServerSettingsUpdate",
+        "type": "object"
+      },
       "SyncResult": {
         "additionalProperties": false,
         "description": "`hours_skipped` counts schedule entries XVM cannot represent - every third or fourth\nweek, or the second-from-last weekday of a month.",
@@ -19884,6 +20146,155 @@
           "unlinked_at"
         ],
         "title": "VenueLinkRow",
+        "type": "object"
+      },
+      "VenueOpening": {
+        "additionalProperties": false,
+        "description": "An opening from the venue's hours, or a published event, which has a title.",
+        "properties": {
+          "ends_at": {
+            "format": "date-time",
+            "title": "Ends At",
+            "type": "string"
+          },
+          "event_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Event Title"
+          },
+          "starts_at": {
+            "format": "date-time",
+            "title": "Starts At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "starts_at",
+          "ends_at",
+          "event_title"
+        ],
+        "title": "VenueOpening",
+        "type": "object"
+      },
+      "VenueOpenings": {
+        "additionalProperties": false,
+        "description": "A venue open within the window, where to find it, and its openings there, soonest first.",
+        "properties": {
+          "apartment": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Apartment"
+          },
+          "data_center": {
+            "title": "Data Center",
+            "type": "string"
+          },
+          "district": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "District"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "openings": {
+            "items": {
+              "$ref": "#/components/schemas/VenueOpening"
+            },
+            "title": "Openings",
+            "type": "array"
+          },
+          "plot": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plot"
+          },
+          "room": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Room"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "subdivision": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subdivision"
+          },
+          "ward": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ward"
+          },
+          "world": {
+            "title": "World",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "name",
+          "data_center",
+          "world",
+          "district",
+          "ward",
+          "plot",
+          "apartment",
+          "room",
+          "subdivision",
+          "openings"
+        ],
+        "title": "VenueOpenings",
         "type": "object"
       },
       "VenueRow": {
@@ -23004,6 +23415,72 @@
         ]
       }
     },
+    "/admin/support-server": {
+      "put": {
+        "operationId": "set_support_server_admin_support_server_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SupportServerSettingsUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportServerSettings"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, unknown, revoked, or expired credential."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Requires a person credential carrying the platform_admin scope."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set Support Server",
+        "tags": [
+          "Support Server"
+        ]
+      }
+    },
     "/admin/team": {
       "get": {
         "description": "Everyone on the team, unlisted included - those are what an admin is here to see.",
@@ -24366,6 +24843,144 @@
         ]
       }
     },
+    "/internal/feedback/ack": {
+      "post": {
+        "description": "Marks reports as posted.",
+        "operationId": "ack_feedback_internal_feedback_ack_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeedbackLogAck"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedbackLogAcked"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, unknown, revoked, or expired credential."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "The bot's service credential only."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ack Feedback",
+        "tags": [
+          "Support Server"
+        ]
+      }
+    },
+    "/internal/feedback/claim": {
+      "post": {
+        "description": "The next reports for the feedback log, oldest first. One not acked within ten minutes is claimed again.",
+        "operationId": "claim_feedback_internal_feedback_claim_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeedbackLogClaim"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/FeedbackLogRow"
+                  },
+                  "title": "Response Claim Feedback Internal Feedback Claim Post",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, unknown, revoked, or expired credential."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "The bot's service credential only."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Claim Feedback",
+        "tags": [
+          "Support Server"
+        ]
+      }
+    },
     "/internal/maintenance/tick": {
       "post": {
         "description": "Run every maintenance job now.",
@@ -25056,6 +25671,99 @@
         ]
       }
     },
+    "/internal/venue-openings": {
+      "get": {
+        "description": "Every active venue open within the window, from its hours and its published events, soonest first. Test venues\nare left out.",
+        "operationId": "list_venue_openings_internal_venue_openings_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "from",
+            "required": true,
+            "schema": {
+              "format": "date-time",
+              "title": "From",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": true,
+            "schema": {
+              "format": "date-time",
+              "title": "To",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/VenueOpenings"
+                  },
+                  "title": "Response List Venue Openings Internal Venue Openings Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "The window is inverted or longer than 60 days."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, unknown, revoked, or expired credential."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "The bot's service credential only."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Venue Openings",
+        "tags": [
+          "Support Server"
+        ]
+      }
+    },
     "/invites/accept": {
       "post": {
         "description": "Accept an invite by token. Not venue-scoped - the invitee is not a member yet.\n\nIf the invite was minted for an accountless shell (name-only invite), accepting\nmerges the shell into your account.\n\nThe bot may accept on behalf of the Discord user it names, so an invitee can\ntap Accept in a DM rather than leaving for the dashboard.",
@@ -25139,9 +25847,10 @@
                 }
               }
             },
-            "description": "The invite has expired, or you are already a member of this venue.",
+            "description": "The invite has expired, you are already a member of this venue, or your account is scheduled for deletion.",
             "x-codes": [
               "already_member",
+              "deletion_pending",
               "invite_expired"
             ]
           },
@@ -28058,7 +28767,7 @@
     },
     "/me/venues": {
       "get": {
-        "description": "The venue switcher: everywhere you currently work, with your rank, membership and jobs at each,\nand each venue's description and how many people work there.",
+        "description": "The venue switcher: everywhere you currently work, with your rank, membership and jobs at each,\nand each venue's description and how many people work there. A credential narrowed to one venue\nsees only that one.",
         "operationId": "my_venues_me_venues_get",
         "parameters": [
           {
@@ -29116,6 +29825,53 @@
         ]
       }
     },
+    "/support-server": {
+      "get": {
+        "description": "XVM's support server and the channels the bot posts in there. Empty until set.",
+        "operationId": "support_server_support_server_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportServerSettings"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, unknown, revoked, or expired credential."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Requires the platform_admin scope, or the bot's service credential."
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Support Server",
+        "tags": [
+          "Support Server"
+        ]
+      }
+    },
     "/venues": {
       "post": {
         "description": "Create a venue. The caller becomes its owner in the same transaction.",
@@ -29159,7 +29915,7 @@
                 }
               }
             },
-            "description": "Requires a person credential."
+            "description": "Requires a person credential not narrowed to a venue."
           },
           "409": {
             "content": {
@@ -32472,7 +33228,7 @@
     },
     "/venues/{venue_id}/event-posts/{event_id}": {
       "get": {
-        "description": "What the bot renders for this event. Any member, or the bot as itself; a draft only\nto those the venue lets see drafts.",
+        "description": "What the bot renders for this event. Any member, or the bot as itself; a draft only\nto those the venue lets see drafts. A deleted event has no body.",
         "operationId": "event_post_body_venues__venue_id__event_posts__event_id__get",
         "parameters": [
           {
@@ -33768,9 +34524,10 @@
                 }
               }
             },
-            "description": "The series has been ended, or changed while this ran.",
+            "description": "The series has been ended, changed while this ran, or the night was deleted.",
             "x-codes": [
               "changed_meanwhile",
+              "event_archived",
               "series_ended"
             ]
           },
@@ -33908,8 +34665,9 @@
                 }
               }
             },
-            "description": "Not linked to a Partake team, or another venue already imported the event.",
+            "description": "Not linked to a Partake team, another venue already imported the event, or it was imported and deleted.",
             "x-codes": [
+              "event_archived",
               "imported_elsewhere",
               "not_a_team",
               "not_linked"
@@ -34698,7 +35456,7 @@
     },
     "/venues/{venue_id}/events/{event_id}": {
       "delete": {
-        "description": "Drafts only. On a series occurrence this un-materializes: the computed\noccurrence returns to the calendar. To remove the night itself, cancel. Manager tier.",
+        "description": "Archives the event: it leaves every list and its Discord post is taken down, but the row stays, so\ntransactions, awards and visits keep their event. On a series occurrence the night stays gone. Deleting\ntwice is a no-op. Any state; to say the night did not happen instead, cancel. Manager tier.",
         "operationId": "delete_event_venues__venue_id__events__event_id__delete",
         "parameters": [
           {
@@ -34773,21 +35531,6 @@
               }
             },
             "description": "No such event at this venue."
-          },
-          "409": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ConflictDetail"
-                }
-              }
-            },
-            "description": "Published events are cancelled, not deleted.",
-            "x-codes": [
-              "event_published",
-              "has_seat_history",
-              "last_in_series"
-            ]
           },
           "422": {
             "content": {
@@ -35023,11 +35766,15 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorDetail"
+                  "$ref": "#/components/schemas/ConflictDetail"
                 }
               }
             },
-            "description": "Cancelled events cannot be edited."
+            "description": "Cancelled or deleted events cannot be edited.",
+            "x-codes": [
+              "event_cancelled",
+              "event_archived"
+            ]
           },
           "422": {
             "content": {
@@ -35150,11 +35897,15 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorDetail"
+                  "$ref": "#/components/schemas/ConflictDetail"
                 }
               }
             },
-            "description": "This event is already cancelled."
+            "description": "This event is already cancelled, or was deleted.",
+            "x-codes": [
+              "event_cancelled",
+              "event_archived"
+            ]
           },
           "422": {
             "content": {
@@ -35790,10 +36541,11 @@
                 }
               }
             },
-            "description": "Already published, or cancelled.",
+            "description": "Already published, cancelled, or deleted.",
             "x-codes": [
               "already_published",
-              "event_cancelled"
+              "event_cancelled",
+              "event_archived"
             ]
           },
           "422": {
@@ -38361,9 +39113,10 @@
                 }
               }
             },
-            "description": "A service is out of stock, or a row this names was removed while it ran.",
+            "description": "A service is out of stock, a row this names was removed while it ran, or the event was deleted.",
             "x-codes": [
               "changed_meanwhile",
+              "event_archived",
               "out_of_stock"
             ]
           },
@@ -38713,8 +39466,9 @@
                 }
               }
             },
-            "description": "The transaction was voided.",
+            "description": "The transaction was voided, or the event it moves to was deleted.",
             "x-codes": [
+              "event_archived",
               "sale_service_fixed",
               "voided"
             ]
@@ -47027,7 +47781,7 @@
     },
     "/venues/{venue_id}/links": {
       "post": {
-        "description": "Owner-only. FFXIV Venues has its own link route, which checks the listing's managers and imports it.",
+        "description": "Owner-only. FFXIV Venues has its own link route, which checks the listing's managers and imports it. A Discord\nserver is linked only from the dashboard or the bot, which check that the caller manages it.",
         "operationId": "link_external_venues__venue_id__links_post",
         "parameters": [
           {
@@ -47097,7 +47851,7 @@
                 }
               }
             },
-            "description": "Token narrowed to another venue, not a member, or insufficient authority."
+            "description": "Narrowed to another venue, not an owner, or a Discord server linked from outside the dashboard or the bot."
           },
           "409": {
             "content": {
@@ -47800,7 +48554,7 @@
                 }
               }
             },
-            "description": "This member is already employed."
+            "description": "This member is already employed, or their account is scheduled for deletion."
           },
           "422": {
             "content": {
@@ -58114,6 +58868,16 @@
             },
             "description": "Token narrowed to another venue, not a member of this venue, or insufficient tier for this action."
           },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "The owner isn't a member of this venue."
+          },
           "409": {
             "content": {
               "application/json": {
@@ -58446,7 +59210,7 @@
                 }
               }
             },
-            "description": "No such room at this venue - cross-venue existence is never confirmed."
+            "description": "No such room at this venue, or the owner isn't a member of it."
           },
           "409": {
             "content": {
@@ -59061,7 +59825,7 @@
                 }
               }
             },
-            "description": "No such room at this venue - cross-venue existence is never confirmed."
+            "description": "No such room at this venue, or no such person to hold it."
           },
           "409": {
             "content": {
@@ -61551,7 +62315,7 @@
         ]
       },
       "patch": {
-        "description": "Creates the row on first write. A null `lockout_minutes` or `start_reminder_minutes` turns that one off.\n\nManager tier.",
+        "description": "Creates the row on first write. A null `lockout_minutes` or `start_reminder_minutes` turns that one off.\nWith `approve_pending=true`, also approves every eligible pending claim at the venue.\n\nManager tier.",
         "operationId": "update_shift_settings_venues__venue_id__shifts_settings_patch",
         "parameters": [
           {
@@ -61561,6 +62325,16 @@
             "schema": {
               "title": "Venue Id",
               "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "approve_pending",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Approve Pending",
+              "type": "boolean"
             }
           },
           {

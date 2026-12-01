@@ -43,6 +43,8 @@ export function ImageCropper({
   const [failed, setFailed] = useState(false)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const dragRef = useRef<Drag | null>(null)
+  const exporting = useRef(false)
+  const [saveError, setSaveError] = useState<string | null>(null)
 
   useEffect(() => {
     const el = new Image()
@@ -95,7 +97,7 @@ export function ImageCropper({
   }, [img, frame])
 
   const onPointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    if (!crop) return
+    if (!crop || dragRef.current) return
     e.currentTarget.setPointerCapture(e.pointerId)
     dragRef.current = { pointerX: e.clientX, pointerY: e.clientY, crop }
   }
@@ -112,14 +114,33 @@ export function ImageCropper({
 
   const confirm = () => {
     if (!img || !crop) return
+    if (exporting.current) return
+    exporting.current = true
+    setSaveError(null)
     const canvas = document.createElement("canvas")
     canvas.width = outputWidth
     canvas.height = outputHeight
     const ctx = canvas.getContext("2d", { willReadFrequently: true })
-    if (!ctx) return
+    if (!ctx) {
+      exporting.current = false
+      setSaveError("Could not prepare the image. Please try again.")
+      return
+    }
     const { sx, sy, sw, sh } = sourceRect(crop, frame)
     ctx.drawImage(img, sx, sy, sw, sh, 0, 0, outputWidth, outputHeight)
-    canvas.toBlob((blob) => blob && onConfirm(blob), "image/jpeg", 0.9)
+    canvas.toBlob(
+      (blob) => {
+        if (blob) {
+          onConfirm(blob)
+          exporting.current = false
+        } else {
+          exporting.current = false
+          setSaveError("Could not prepare the image. Please try again.")
+        }
+      },
+      "image/jpeg",
+      0.9,
+    )
   }
 
   if (failed) return <p className="text-xs text-[var(--destructive)]">Could not load that image.</p>
@@ -138,6 +159,7 @@ export function ImageCropper({
           ref={canvasRef}
           width={canvasW}
           height={canvasH}
+          aria-label="Crop area"
           className="rounded-lg border border-[var(--blue-015)] cursor-grab active:cursor-grabbing flex-shrink-0 touch-none"
           style={{ background: "#070b14" }}
           onPointerDown={onPointerDown}
@@ -179,6 +201,7 @@ export function ImageCropper({
           className="w-48 accent-[var(--xiv-blue)]"
         />
       </label>
+      {saveError && <p role="alert" className="text-xs text-[var(--destructive)]">{saveError}</p>}
       <div className="flex gap-2">
         <Button
           size="sm"

@@ -88,18 +88,15 @@ export function ImportPanel({ onImport }: Props) {
   function toggleField(key: keyof ParsedEvent) {
     setSelected((prev) => {
       const next = new Set(prev)
-      next.has(key) ? next.delete(key) : next.add(key)
+      if (next.has(key)) next.delete(key)
+      else next.add(key)
       return next
     })
   }
 
   function applySelected() {
     if (!pending) return
-    const filtered: ParsedEvent = {}
-    for (const key of selected) {
-      // @ts-ignore
-      filtered[key] = pending[key]
-    }
+    const filtered: ParsedEvent = Object.fromEntries([...selected].map((key) => [key, pending[key]]))
     // isAdult is always reset (boolean, not in field list)
     filtered.isAdult = pending.isAdult ?? false
     onImport(filtered)

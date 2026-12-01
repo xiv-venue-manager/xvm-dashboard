@@ -63,11 +63,13 @@ export default function App() {
 
   const generated = buildShout(fields, templateId, separatorId, decorId)
   const [shout, setShout] = useState(generated)
+  const [shoutSource, setShoutSource] = useState(generated)
 
   // Sync auto-generated value whenever fields/options change
-  useEffect(() => {
+  if (shoutSource !== generated) {
+    setShoutSource(generated)
     setShout(generated)
-  }, [generated])
+  }
 
   return (
     <div className="min-h-screen bg-[var(--xiv-navy)] text-[var(--foreground)]">

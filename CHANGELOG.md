@@ -4,13 +4,23 @@ All notable changes to the XIV Venue Manager dashboard are listed here, newest f
 
 ## [Unreleased]
 
+## [2026-12-01]
+
 ### Added
-- A zoom slider and mouse-wheel zoom when you position a venue logo.
-- The venue banner can now be positioned and zoomed before it saves. It is saved at 1200 × 630, and transparent areas become the dark page colour.
+- Managers can copy a series roster into its later occurrences that have none. A confirmation comes first, and the result says how many occurrences were filled and how many already had a roster. (#380)
+- A zoom slider and mouse-wheel zoom when you position a venue logo. (#416)
+- The venue banner can now be positioned and zoomed before it saves. It is saved at 1200 × 630, and transparent areas become the dark page colour. (#416)
+
+### Changed
+- Delete shows on every event that is not already deleted, and its confirmation says the event's transactions, attendance and history are kept. A deleted event opened by link shows a Deleted badge and none of the edit actions, and its pot payout, if any, stays visible. (#402)
 
 ### Fixed
-- Announcements on the website show a Discord channel mention as a clickable channel name instead of raw `<#…>` text.
+- Announcements on the website show a Discord channel mention as a clickable channel name instead of raw `<#…>` text. (#417)
 - The logo position window no longer shows an empty box in Brave, and no longer crashes the page when you let go of the image. (#415)
+- Shout Crafter recognises a DJ line that starts with a music emoji such as 🎵. (#413)
+
+### Security
+- Test tooling, the image storage client and two build libraries are updated to clear known security advisories. (#414)
 
 ## [2026-11-24]
 

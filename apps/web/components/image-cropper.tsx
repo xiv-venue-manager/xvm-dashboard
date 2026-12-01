@@ -126,6 +126,9 @@ export function ImageCropper({
       setSaveError("Could not prepare the image. Please try again.")
       return
     }
+    ctx.imageSmoothingQuality = "high"
+    ctx.fillStyle = "#070b14"
+    ctx.fillRect(0, 0, outputWidth, outputHeight)
     const { sx, sy, sw, sh } = sourceRect(crop, frame)
     ctx.drawImage(img, sx, sy, sw, sh, 0, 0, outputWidth, outputHeight)
     canvas.toBlob(

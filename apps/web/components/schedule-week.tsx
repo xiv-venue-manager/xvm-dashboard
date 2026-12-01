@@ -160,9 +160,11 @@ export function ScheduleWeek({ days, rangeLabel, prevHref, nextHref, todayHref, 
           const events = mineOnly ? day.events.filter((e) => e.shifts.some((s) => s.mine)) : day.events
           const openings = mineOnly ? day.openings.filter((s) => s.mine) : day.openings
           const tasks = mineOnly ? [] : day.tasks
-          const showEvents = shown.events || (mineOnly && shown.shifts)
+          const showEvents = shown.events
+          const flatEvents = !shown.events && shown.shifts ? events.filter((e) => e.shifts.length > 0) : []
           const empty =
             (!showEvents || events.length === 0) &&
+            flatEvents.length === 0 &&
             (!shown.shifts || openings.length === 0) &&
             (!shown.tasks || tasks.length === 0)
           return (
@@ -184,6 +186,17 @@ export function ScheduleWeek({ days, rangeLabel, prevHref, nextHref, todayHref, 
                   events.map((event) => (
                     <EventCard key={event.key} event={event} showShifts={shown.shifts} mineOnly={mineOnly} />
                   ))}
+
+                {flatEvents.map((event) => (
+                  <div key={event.key} className="rounded-md border border-emerald-500/25 bg-emerald-500/5 px-2 py-1.5">
+                    <p className="text-[0.7rem] text-muted-foreground">{event.title}</p>
+                    <ul className="mt-1 space-y-1">
+                      {(mineOnly ? event.shifts.filter((s) => s.mine) : event.shifts).map((s) => (
+                        <ShiftLine key={s.key} shift={s} />
+                      ))}
+                    </ul>
+                  </div>
+                ))}
 
                 {shown.shifts && openings.length > 0 && (
                   <div className="rounded-md border border-emerald-500/25 bg-emerald-500/5 px-2 py-1.5">

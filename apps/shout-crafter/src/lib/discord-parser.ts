@@ -55,7 +55,7 @@ function cleanDJName(name: string): string {
   return name
     .replace(/:[a-zA-Z0-9_]+:/g, "") // strip :discord_emoji:
     .replace(/\*+/g, "") // strip markdown **
-    .replace(/﻿/g, "") // strip zero-width non-breaking space
+    .replace(/\uFEFF/g, "") // strip zero-width non-breaking space
     .trim()
 }
 
@@ -207,7 +207,7 @@ function extractDJs(text: string): string {
   const segments = text.split(/[│|•·]/)
   const djSegments = segments
     .map((s) => s.trim())
-    .filter((s) => /^[♪♫🎵🎶]?\s*DJ\s+\w/i.test(s) && !isSection(s) && s.length < 60 && !s.startsWith("http"))
+    .filter((s) => /^[♪♫🎵🎶]?\s*DJ\s+\w/iu.test(s) && !isSection(s) && s.length < 60 && !s.startsWith("http"))
     .map((s) => s.replace(/^[♪♫🎵🎶]\s*/u, "").trim())
   if (djSegments.length) return djSegments.join(", ")
 

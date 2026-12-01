@@ -78,7 +78,7 @@ function extractDJs(description: string | null): string {
   const djLines = text
     .split("\n")
     .map((l) => l.trim())
-    .filter((l) => /^[♪♫🎵]?\s*DJ\s+\w/i.test(l) && l.length < 60 && !l.startsWith("http"))
+    .filter((l) => /^[♪♫🎵]?\s*DJ\s+\w/iu.test(l) && l.length < 60 && !l.startsWith("http"))
   return djLines.map((l) => l.replace(/^[♪♫🎵]\s*/u, "").trim()).join(", ")
 }
 

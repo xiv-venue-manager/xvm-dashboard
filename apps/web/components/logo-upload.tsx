@@ -109,10 +109,11 @@ export function LogoUpload({ venueSlug, initialUrl, galleryImages, onUpdate }: L
   }
 
   const onMouseMove = useCallback((e: MouseEvent) => {
-    if (!dragRef.current) return
-    const dx = e.clientX - dragRef.current.startX
-    const dy = e.clientY - dragRef.current.startY
-    const { renderedW, renderedH } = dragRef.current
+    const drag = dragRef.current
+    if (!drag) return
+    const dx = e.clientX - drag.startX
+    const dy = e.clientY - drag.startY
+    const { renderedW, renderedH } = drag
     const minX = FRAME_LEFT + FRAME_SIZE - renderedW
     const maxX = FRAME_LEFT
     const minY = FRAME_TOP + FRAME_SIZE - renderedH
@@ -121,8 +122,8 @@ export function LogoUpload({ venueSlug, initialUrl, galleryImages, onUpdate }: L
       c
         ? {
             ...c,
-            imgX: clamp(dragRef.current!.origImgX + dx, minX, maxX),
-            imgY: clamp(dragRef.current!.origImgY + dy, minY, maxY),
+            imgX: clamp(drag.origImgX + dx, minX, maxX),
+            imgY: clamp(drag.origImgY + dy, minY, maxY),
           }
         : c
     )

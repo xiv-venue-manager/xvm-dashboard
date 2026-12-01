@@ -37,6 +37,7 @@ House-specific:
 | `discord-members` | `MemberChip`, `useResolvedMembers`: put names and avatars on Discord ids a page already holds. `useResolvedMembers` asks the members route once per id, in as many requests as its cap needs; `MemberChip` renders whatever label the caller decided on. This is for a table of saved ids — `user-picker` is for choosing a new one |
 | `emoji-picker` | `EmojiPicker`: an emoji field — a text input that still takes a typed or pasted value, with a picker beside it. `source="venue"` offers that venue's custom emoji, `source="application"` the bot's own, for a platform surface with no venue to scope to. Unicode either way |
 | `emoji-glyph` | `EmojiGlyph`: render a stored emoji value. A custom emoji is `<:name:id>` markup, which shows as literal text anywhere it is not passed through this |
+| `image-cropper` (`ImageCropper`) | Position and zoom a picked image inside a fixed frame, and get a JPEG blob at an exact output size. Takes `frameWidth`, `aspect`, `outputWidth`, `outputHeight`, `previewWidth`, `saving`, `onConfirm`, `onCancel`. The venue logo (200 px frame, 256 x 256 out) and the banner (360 px frame, 1200 x 630 out) both use it. Transparent areas become the dark page colour. The maths is in `lib/crop` |
 | `venue-gallery` (`VenueGallery`) | The public venue gallery: a grid of tiles that opens a large slider with previous, next and arrow keys. The slider image links to the file in a new tab |
 | `role-badge`, `breadcrumb`, `venue-eyebrow`, `copy-address-button` | Small display pieces |
 | `analytics/` | Charts |

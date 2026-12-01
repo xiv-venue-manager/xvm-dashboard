@@ -153,7 +153,16 @@ export function ImageCropper({
       </div>
     )
   }
-  if (!img || !crop) return <p className="text-xs text-muted-foreground animate-pulse">Loading…</p>
+  if (!img || !crop) {
+    return (
+      <div className="space-y-2">
+        <p className="text-xs text-muted-foreground animate-pulse">Loading…</p>
+        <Button size="sm" variant="outline" onClick={onCancel} className="text-xs border-[var(--blue-020)]">
+          Cancel
+        </Button>
+      </div>
+    )
+  }
 
   const previewScale = previewWidth / frame.width
   const scale = coverScale(crop.natW, crop.natH, frame) * crop.zoom

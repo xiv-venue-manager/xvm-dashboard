@@ -20,6 +20,7 @@ import { Server } from "lucide-react"
 import { DiscordGuildConnect } from "@/components/discord-guild-connect"
 import { DiscordSettingsCard } from "@/components/discord-settings-card"
 import { VerificationSettingsCard } from "@/components/verification-settings-card"
+import { ShiftClaimSettings } from "@/components/shift-claim-settings"
 import type { VenueImage } from "@/lib/api/xvm-api"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Alert, AlertDescription } from "@/components/ui/alert"
@@ -1201,6 +1202,7 @@ export default function SettingsPage({ params }: { params: Promise<{ slug: strin
                   <span className="text-sm">{inventoryEnabled ? "Enabled" : "Disabled"}</span>
                 </Label>
               </div>
+              <ShiftClaimSettings venueSlug={slug} />
             </section>
 
             {/* ── Staff permissions ── */}

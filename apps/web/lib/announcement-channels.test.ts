@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { channelMentionIds, splitChannelMentions } from "@/lib/announcement-channels"
+import { channelMentionIds, splitBold, splitChannelMentions } from "@/lib/announcement-channels"
 
 const WEB = "1569242969880395899"
 const BOT = "1569242897704943676"
@@ -49,6 +49,46 @@ describe("splitChannelMentions", () => {
     expect(splitChannelMentions("<#abc> <#123> <@&1569242969880395899>")).toEqual([
       { kind: "text", text: "<#abc> <#123> <@&1569242969880395899>" },
     ])
+  })
+})
+
+describe("splitBold", () => {
+  it("returns one plain part when nothing is bold", () => {
+    expect(splitBold("Nothing bold here")).toEqual([{ kind: "plain", text: "Nothing bold here" }])
+  })
+
+  it("returns nothing for an empty string", () => {
+    expect(splitBold("")).toEqual([])
+  })
+
+  it("splits a bold run out of a line", () => {
+    expect(splitBold("a **b** c")).toEqual([
+      { kind: "plain", text: "a " },
+      { kind: "bold", text: "b" },
+      { kind: "plain", text: " c" },
+    ])
+  })
+
+  it("keeps the emoji of a heading inside the bold run", () => {
+    expect(splitBold("**🌐 Website and dashboard**")).toEqual([{ kind: "bold", text: "🌐 Website and dashboard" }])
+  })
+
+  it("handles two bold runs on one line", () => {
+    expect(splitBold("**one** and **two**")).toEqual([
+      { kind: "bold", text: "one" },
+      { kind: "plain", text: " and " },
+      { kind: "bold", text: "two" },
+    ])
+  })
+
+  it("leaves an unmatched or empty marker as plain text", () => {
+    expect(splitBold("**open")).toEqual([{ kind: "plain", text: "**open" }])
+    expect(splitBold("a ** b")).toEqual([{ kind: "plain", text: "a ** b" }])
+    expect(splitBold("****")).toEqual([{ kind: "plain", text: "****" }])
+  })
+
+  it("does not bold across a line break", () => {
+    expect(splitBold("**a\nb**")).toEqual([{ kind: "plain", text: "**a\nb**" }])
   })
 })
 

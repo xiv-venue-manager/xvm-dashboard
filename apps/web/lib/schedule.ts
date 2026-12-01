@@ -1,5 +1,5 @@
 import type { BoardShift, EventItem, ShiftRow, TaskRow } from "@/lib/api/xvm-api"
-import { localDayKey } from "@/lib/local-day"
+import { localDayKey, localHourLabel } from "@/lib/local-day"
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
@@ -90,6 +90,13 @@ export function dateFromKey(key: string): Date {
 
 export function todayIn(now: Date, timeZone: string): Date {
   return dateFromKey(localDayKey(now, timeZone))
+}
+
+export function formatRange(startIso: string, endIso: string, timeZone: string): string {
+  const days = Math.round(
+    (dateFromKey(localDayKey(endIso, timeZone)).getTime() - dateFromKey(localDayKey(startIso, timeZone)).getTime()) / DAY_MS
+  )
+  return `${localHourLabel(startIso, timeZone)}–${localHourLabel(endIso, timeZone)}${days > 0 ? ` +${days}` : ""}`
 }
 
 function byStart<T extends { start: string }>(a: T, b: T): number {

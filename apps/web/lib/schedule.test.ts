@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { buildDays, buildWeek, filterDay, monthRange, todayIn, weekStartOf } from "@/lib/schedule"
+import { buildDays, buildWeek, filterDay, formatRange, monthRange, todayIn, weekStartOf } from "@/lib/schedule"
 import type { BoardShift, EventItem, ShiftRow, TaskRow } from "@/lib/api/xvm-api"
 
 const MONDAY = new Date("2026-11-23T00:00:00Z")
@@ -225,6 +225,22 @@ describe("in a venue timezone", () => {
     const sunday = days[6]
     expect(sunday.key).toBe("2026-11-29")
     expect(sunday.openings[0].href).toBe("/dashboard/v/shifts?w=2026-11-23")
+  })
+})
+
+describe("formatRange", () => {
+  it("reads a same-day range in the venue timezone", () => {
+    expect(formatRange("2026-12-02T19:00:00Z", "2026-12-02T22:00:00Z", "America/New_York")).toBe("2PM–5PM")
+    expect(formatRange("2026-12-02T19:00:00Z", "2026-12-02T22:00:00Z", "UTC")).toBe("7PM–10PM")
+  })
+
+  it("marks a range that ends on a later day", () => {
+    expect(formatRange("2026-12-07T00:00:00Z", "2026-12-07T22:00:00Z", "America/New_York")).toBe("7PM–5PM +1")
+    expect(formatRange("2026-12-05T20:00:00Z", "2026-12-07T01:00:00Z", "UTC")).toBe("8PM–1AM +2")
+  })
+
+  it("does not mark a range that stays on one local day even when UTC crosses midnight", () => {
+    expect(formatRange("2026-12-05T20:00:00Z", "2026-12-06T03:00:00Z", "America/Los_Angeles")).toBe("12PM–7PM")
   })
 })
 

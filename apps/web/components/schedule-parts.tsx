@@ -5,11 +5,10 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
 import { OpenShiftChip } from "@/components/open-shift-chip"
-import { localHourLabel } from "@/lib/local-day"
-import type { ScheduleEvent, ScheduleShift, ScheduleTask } from "@/lib/schedule"
+import { formatRange, type ScheduleEvent, type ScheduleShift, type ScheduleTask } from "@/lib/schedule"
 
 export function range(startIso: string, endIso: string, timeZone: string): string {
-  return `${localHourLabel(startIso, timeZone)}–${localHourLabel(endIso, timeZone)}`
+  return formatRange(startIso, endIso, timeZone)
 }
 
 export function ShiftLine({ shift, venueSlug, timeZone }: { shift: ScheduleShift; venueSlug: string; timeZone: string }) {

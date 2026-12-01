@@ -155,4 +155,8 @@ DJ Lineup:
     }
     expect(parseDiscordPost(input)).toEqual(expected)
   })
+
+  it("reads DJ names from bullet-separated segments that start with a music emoji", () => {
+    expect(parseDiscordPost("🎵 DJ Aria • 🎶 DJ Sol").djs).toBe("DJ Aria, DJ Sol")
+  })
 })

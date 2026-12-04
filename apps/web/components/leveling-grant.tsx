@@ -23,6 +23,7 @@ export function LevelingGrant({ venueId, xpName, onGranted }: LevelingGrantProps
   const [amount, setAmount] = useState("")
   const [note, setNote] = useState("")
   const [busy, setBusy] = useState(false)
+  const [pickedName, setPickedName] = useState<string | null>(null)
   const members = useResolvedMembers(venueId, userId === "" ? [] : [userId])
 
   async function grant() {
@@ -43,13 +44,14 @@ export function LevelingGrant({ venueId, xpName, onGranted }: LevelingGrantProps
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           discordUserId: userId,
-          displayName: members[userId]?.displayName ?? userId,
+          displayName: pickedName ?? members[userId]?.displayName ?? userId,
           amount: xp,
           note,
         }),
       })
       onGranted(result.standing)
       setUserId("")
+      setPickedName(null)
       setAmount("")
       setNote("")
       toast.success(
@@ -73,7 +75,13 @@ export function LevelingGrant({ venueId, xpName, onGranted }: LevelingGrantProps
         </div>
         <div className="space-y-2">
           <Label htmlFor="leveling-grant-user">Person</Label>
-          <UserPicker venueId={venueId} value={userId} onChange={setUserId} disabled={busy} id="leveling-grant-user" />
+          <UserPicker venueId={venueId} value={userId} onChange={(id, member) => {
+              setUserId(id)
+              setPickedName(member?.displayName ?? null)
+            }}
+            disabled={busy}
+            id="leveling-grant-user"
+          />
         </div>
         <div className="flex flex-wrap gap-4">
           <div className="space-y-2">

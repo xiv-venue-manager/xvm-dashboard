@@ -49,7 +49,8 @@ export function UserPicker({
 }: {
   venueId: string
   value: string
-  onChange: (value: string) => void
+  /** The member is passed when one was picked from the search, so a caller has their name without waiting for a lookup. */
+  onChange: (value: string, member?: Member) => void
   disabled?: boolean
   id?: string
 }) {
@@ -132,7 +133,7 @@ export function UserPicker({
     setPicked(member)
     setQuery("")
     setOpen(false)
-    onChange(member.id)
+    onChange(member.id, member)
   }
 
   function clear() {

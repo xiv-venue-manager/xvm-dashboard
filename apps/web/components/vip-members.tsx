@@ -41,6 +41,7 @@ function Grant({ venueId, tiers, onGranted }: { venueId: string; tiers: VipTierR
   const [day, setDay] = useState("")
   const [notes, setNotes] = useState("")
   const [busy, setBusy] = useState(false)
+  const [pickedName, setPickedName] = useState<string | null>(null)
   const members = useResolvedMembers(venueId, userId === "" ? [] : [userId])
 
   async function grant() {
@@ -65,7 +66,7 @@ function Grant({ venueId, tiers, onGranted }: { venueId: string; tiers: VipTierR
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           discordUserId: userId,
-          displayName: members[userId]?.displayName ?? userId,
+          displayName: pickedName ?? members[userId]?.displayName ?? userId,
           tierId: Number(tierId),
           ...(expiresAt !== undefined && { expiresAt }),
           ...(notes.trim() !== "" && { notes: notes.trim() }),
@@ -73,6 +74,7 @@ function Grant({ venueId, tiers, onGranted }: { venueId: string; tiers: VipTierR
       })
       onGranted(vip)
       setUserId("")
+      setPickedName(null)
       setDay("")
       setNotes("")
       toast.success(`${vip.person_name} is now a VIP.`)
@@ -89,7 +91,13 @@ function Grant({ venueId, tiers, onGranted }: { venueId: string; tiers: VipTierR
         <p className="font-semibold">Grant VIP status</p>
         <div className="space-y-2">
           <Label htmlFor="vip-grant-user">Person</Label>
-          <UserPicker venueId={venueId} value={userId} onChange={setUserId} disabled={busy} id="vip-grant-user" />
+          <UserPicker venueId={venueId} value={userId} onChange={(id, member) => {
+              setUserId(id)
+              setPickedName(member?.displayName ?? null)
+            }}
+            disabled={busy}
+            id="vip-grant-user"
+          />
         </div>
         <div className="flex flex-wrap gap-4">
           <div className="space-y-2">

@@ -19,7 +19,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
 import { UserPicker } from "@/components/user-picker"
-import { useResolvedMembers } from "@/components/discord-members"
+import { fetchMemberName, useResolvedMembers } from "@/components/discord-members"
 import { toast } from "sonner"
 import { ApiError, apiRoute } from "@/lib/api-fetch"
 import { endOfDayIso, isoToDay, vipTimeLeft } from "@/lib/vips"
@@ -60,13 +60,15 @@ function Grant({ venueId, tiers, onGranted }: { venueId: string; tiers: VipTierR
     }
     setBusy(true)
     try {
+      const displayName =
+        pickedName ?? members[userId]?.displayName ?? (await fetchMemberName(venueId, userId)) ?? userId
       const vip = await apiRoute<VipRow>("/api/venues/[venueId]/vips", {
         params: { venueId },
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           discordUserId: userId,
-          displayName: pickedName ?? members[userId]?.displayName ?? userId,
+          displayName,
           tierId: Number(tierId),
           ...(expiresAt !== undefined && { expiresAt }),
           ...(notes.trim() !== "" && { notes: notes.trim() }),

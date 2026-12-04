@@ -6,7 +6,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { UserPicker } from "@/components/user-picker"
-import { useResolvedMembers } from "@/components/discord-members"
+import { fetchMemberName, useResolvedMembers } from "@/components/discord-members"
 import { toast } from "sonner"
 import { ApiError, apiRoute } from "@/lib/api-fetch"
 import { SNOWFLAKE_PATTERN } from "@/lib/validation"
@@ -38,13 +38,15 @@ export function LevelingGrant({ venueId, xpName, onGranted }: LevelingGrantProps
     }
     setBusy(true)
     try {
+      const displayName =
+        pickedName ?? members[userId]?.displayName ?? (await fetchMemberName(venueId, userId)) ?? userId
       const result = await apiRoute<LevelingAwardResult>("/api/venues/[venueId]/leveling/awards", {
         params: { venueId },
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           discordUserId: userId,
-          displayName: pickedName ?? members[userId]?.displayName ?? userId,
+          displayName,
           amount: xp,
           note,
         }),

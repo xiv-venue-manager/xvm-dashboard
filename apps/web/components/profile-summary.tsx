@@ -64,7 +64,7 @@ export function ProfileSummary({ profile, ownerLabel, ownerAvatarUrl, detailed =
             </>
           )}
         </dl>
-        {detailed && profile.images.length > 0 && (
+        {detailed && (profile.main_image_url || profile.images.length > 0) && (
           <div className="flex flex-wrap gap-2">
             {profile.main_image_url && (
               // eslint-disable-next-line @next/next/no-img-element

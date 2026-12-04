@@ -1,5 +1,6 @@
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
+import { LEADERBOARD_LIMIT } from "@/lib/leveling"
 import { redirect, notFound } from "next/navigation"
 import { resolveMyVenue } from "@/lib/api/venue-access"
 import { VenueLayout } from "@/components/venue-layout"
@@ -37,7 +38,7 @@ export default async function LevelingPage({ params }: { params: Promise<{ slug:
     try {
       ;[settings, standings, rules, tiers] = await Promise.all([
         getLevelingSettings(token, venue.id),
-        getLevelingLeaderboard(token, venue.id),
+        getLevelingLeaderboard(token, venue.id, LEADERBOARD_LIMIT),
         canManage ? listLevelingRules(token, venue.id) : Promise.resolve([]),
         canManage ? listLevelingTiers(token, venue.id) : Promise.resolve([]),
       ])

@@ -98,8 +98,10 @@ export const awardSchema = z.object({
     .optional(),
 })
 
-/** A standing after a grant joins or replaces its person's row, and the board stays highest first. */
+export const LEADERBOARD_LIMIT = 200
+
+/** A standing after a grant joins or replaces its person's row, and the board stays highest first and no longer than the page loads. */
 export function withStanding(standings: LevelingStanding[], next: LevelingStanding): LevelingStanding[] {
   const others = standings.filter((standing) => standing.person_id !== next.person_id)
-  return [...others, next].sort((a, b) => b.total_xp - a.total_xp || a.person_id - b.person_id)
+  return [...others, next].sort((a, b) => b.total_xp - a.total_xp || a.person_id - b.person_id).slice(0, LEADERBOARD_LIMIT)
 }

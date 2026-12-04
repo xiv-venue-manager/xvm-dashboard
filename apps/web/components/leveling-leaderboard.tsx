@@ -5,7 +5,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { ApiError, apiRoute } from "@/lib/api-fetch"
 import { colorToHex } from "@/lib/audit-log-events"
-import { sourceLabel } from "@/lib/leveling"
+import { LEADERBOARD_LIMIT, sourceLabel } from "@/lib/leveling"
 import type { LevelingAwardRow, LevelingStanding } from "@/lib/api/xvm-api"
 
 export interface LevelingLeaderboardProps {
@@ -52,6 +52,7 @@ export function LevelingLeaderboard({ venueId, xpName, standings }: LevelingLead
   if (standings.length === 0) {
     return <p className="text-sm text-muted-foreground">Nobody has earned {xpName} yet.</p>
   }
+  const cutOff = standings.length >= LEADERBOARD_LIMIT
 
   return (
     <Card>
@@ -149,6 +150,9 @@ export function LevelingLeaderboard({ venueId, xpName, standings }: LevelingLead
             </tbody>
           </table>
         </div>
+        {cutOff && (
+          <p className="border-t px-4 py-3 text-xs text-muted-foreground">Showing the top {LEADERBOARD_LIMIT}.</p>
+        )}
       </CardContent>
     </Card>
   )

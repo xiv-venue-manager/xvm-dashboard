@@ -9,6 +9,7 @@ import {
   tierCreateSchema,
   tierUpdateSchema,
   withStanding,
+  LEADERBOARD_LIMIT,
   xpForLevel,
 } from "./leveling"
 
@@ -117,6 +118,14 @@ describe("withStanding", () => {
   it("replaces a person's row and keeps the board highest first", () => {
     const next = withStanding([standing(1, 100), standing(2, 50)], standing(2, 200))
     expect(next.map((s: { person_id: number }) => s.person_id)).toEqual([2, 1])
+  })
+
+  it("does not rank someone past the loaded board, so a grant below the cut shows no false place", () => {
+    const full = Array.from({ length: LEADERBOARD_LIMIT }, (_, i) => standing(i + 1, 10_000 - i))
+    const next = withStanding(full, standing(999, 1))
+    expect(next).toHaveLength(LEADERBOARD_LIMIT)
+    expect(next.some((s: { person_id: number }) => s.person_id === 999)).toBe(false)
+    expect(withStanding(full, standing(999, 99_999))[0]).toMatchObject({ person_id: 999 })
   })
 
   it("adds someone new, breaking ties by person id", () => {

@@ -43,7 +43,11 @@ export function VipBoard({ venueId, canManage, vips: initialVips, tiers: initial
       {view === "vips" && <VipMembers venueId={venueId} canManage={canManage} vips={vips} tiers={tiers} onChange={setVips} />}
       {view === "redeem" && <VipRedeem venueId={venueId} vips={vips} />}
       {canManage && view === "tiers" && <VipTiers venueId={venueId} tiers={tiers} onChange={setTiers} />}
-      {canManage && view === "settings" && <VipSettingsPanel venueId={venueId} settings={settings} posts={posts} />}
+      {canManage && (
+        <div hidden={view !== "settings"}>
+          <VipSettingsPanel venueId={venueId} settings={settings} posts={posts} />
+        </div>
+      )}
     </div>
   )
 }

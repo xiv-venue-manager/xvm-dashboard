@@ -19,6 +19,7 @@ export interface VipRedeemProps {
 }
 
 function Member({ venueId, vip }: { venueId: string; vip: VipRow }) {
+  const ended = vip.ended_at !== null
   const [perks, setPerks] = useState<VipPerkStanding[] | null>(null)
   const [redemptions, setRedemptions] = useState<VipRedemptionRow[] | null>(null)
   const [failed, setFailed] = useState<string | null>(null)
@@ -30,7 +31,9 @@ function Member({ venueId, vip }: { venueId: string; vip: VipRow }) {
   useEffect(() => {
     let current = true
     Promise.all([
-      apiRoute<VipPerkStanding[]>("/api/venues/[venueId]/vips/[vipId]/perks", { params: { venueId, vipId: vip.id } }),
+      ended
+        ? Promise.resolve<VipPerkStanding[]>([])
+        : apiRoute<VipPerkStanding[]>("/api/venues/[venueId]/vips/[vipId]/perks", { params: { venueId, vipId: vip.id } }),
       apiRoute<VipRedemptionRow[]>("/api/venues/[venueId]/vips/[vipId]/redemptions", { params: { venueId, vipId: vip.id } }),
     ])
       .then(([p, r]) => {
@@ -44,11 +47,11 @@ function Member({ venueId, vip }: { venueId: string; vip: VipRow }) {
     return () => {
       current = false
     }
-  }, [venueId, vip.id])
+  }, [venueId, vip.id, ended])
 
   async function reload() {
     const [p, r] = await Promise.all([
-      apiRoute<VipPerkStanding[]>("/api/venues/[venueId]/vips/[vipId]/perks", { params }),
+      ended ? Promise.resolve<VipPerkStanding[]>([]) : apiRoute<VipPerkStanding[]>("/api/venues/[venueId]/vips/[vipId]/perks", { params }),
       apiRoute<VipRedemptionRow[]>("/api/venues/[venueId]/vips/[vipId]/redemptions", { params }),
     ])
     setPerks(p)
@@ -95,11 +98,15 @@ function Member({ venueId, vip }: { venueId: string; vip: VipRow }) {
 
   return (
     <div className="space-y-5">
-      <div className="space-y-2">
-        <Label htmlFor="vip-redeem-note">Note for the redemption</Label>
-        <Input id="vip-redeem-note" value={note} maxLength={200} onChange={(e) => setNote(e.target.value)} disabled={busy} className="max-w-sm" />
-      </div>
-      {perks.length === 0 ? (
+      {!ended && (
+        <div className="space-y-2">
+          <Label htmlFor="vip-redeem-note">Note for the redemption</Label>
+          <Input id="vip-redeem-note" value={note} maxLength={200} onChange={(e) => setNote(e.target.value)} disabled={busy} className="max-w-sm" />
+        </div>
+      )}
+      {ended ? (
+        <p className="text-sm text-muted-foreground">This membership has ended. Earlier redemptions can still be marked fulfilled.</p>
+      ) : perks.length === 0 ? (
         <p className="text-sm text-muted-foreground">This tier has no perks.</p>
       ) : (
         <ul className="space-y-3">
@@ -150,11 +157,11 @@ function Member({ venueId, vip }: { venueId: string; vip: VipRow }) {
 }
 
 export function VipRedeem({ venueId, vips }: VipRedeemProps) {
-  const active = vips.filter((vip) => vip.ended_at === null && vip.is_active)
+  const listed = vips.filter((vip) => vip.ended_at !== null || vip.is_active)
   const [vipId, setVipId] = useState("")
-  const selected = active.find((vip) => String(vip.id) === vipId) ?? null
+  const selected = listed.find((vip) => String(vip.id) === vipId) ?? null
 
-  if (active.length === 0) return <p className="text-sm text-muted-foreground">There are no active VIPs.</p>
+  if (listed.length === 0) return <p className="text-sm text-muted-foreground">There are no VIPs yet.</p>
 
   return (
     <Card>
@@ -166,9 +173,10 @@ export function VipRedeem({ venueId, vips }: VipRedeemProps) {
               <SelectValue placeholder="Choose a VIP" />
             </SelectTrigger>
             <SelectContent>
-              {active.map((vip) => (
+              {listed.map((vip) => (
                 <SelectItem key={vip.id} value={String(vip.id)}>
                   {vip.person_name}, {vip.tier_name}
+                  {vip.ended_at !== null ? " (ended)" : ""}
                 </SelectItem>
               ))}
             </SelectContent>

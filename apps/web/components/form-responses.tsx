@@ -63,7 +63,7 @@ export function FormResponses({ venueId, formId, questions }: FormResponsesProps
     }
   }, [venueId, formId])
 
-  if (failed) return <p className="text-sm text-destructive">{failed}</p>
+  if (failed && responses.length === 0) return <p className="text-sm text-destructive">{failed}</p>
   if (loading && responses.length === 0) return <p className="text-sm text-muted-foreground">Loading...</p>
   if (responses.length === 0) return <p className="text-sm text-muted-foreground">No one has submitted this form yet.</p>
 
@@ -95,6 +95,7 @@ export function FormResponses({ venueId, formId, questions }: FormResponsesProps
           </Card>
         )
       })}
+      {failed && <p className="text-sm text-destructive">{failed}</p>}
       {more && (
         <Button variant="outline" disabled={loading} onClick={() => loadOlder(responses[responses.length - 1].id)}>
           {loading ? "Loading..." : "Load older responses"}

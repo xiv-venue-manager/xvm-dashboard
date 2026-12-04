@@ -18,16 +18,20 @@ export default async function StreamAlertsPage({ params }: { params: Promise<{ s
   const userRole = venue.role
 
   let streams: TrackedStreamRow[] = []
+  let loadFailed = false
   const token = await getValidXvmApiToken(session.user.id)
   if (token) {
     try {
       streams = await listTrackedStreams(token, venue.id)
     } catch (err) {
+      loadFailed = true
       console.error("[stream-alerts page] read error:", err)
       if (isXvmAuthFailure(err)) {
         await invalidateXvmApiCredential(session.user.id)
       }
     }
+  } else {
+    loadFailed = true
   }
 
   return (
@@ -43,7 +47,11 @@ export default async function StreamAlertsPage({ params }: { params: Promise<{ s
           <h1 className="page-h1">Stream Alerts</h1>
         </div>
 
-        <StreamAlertsBoard venueId={venue.id} canManage={["OWNER", "MANAGER"].includes(userRole)} streams={streams} />
+        {loadFailed ? (
+          <p className="text-sm text-muted-foreground">Couldn&apos;t load the stream alerts. Try reloading the page.</p>
+        ) : (
+          <StreamAlertsBoard venueId={venue.id} canManage={["OWNER", "MANAGER"].includes(userRole)} streams={streams} />
+        )}
       </div>
     </VenueLayout>
   )

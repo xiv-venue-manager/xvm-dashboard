@@ -36,6 +36,7 @@ export default async function QuoteBoardPage({ params }: { params: Promise<{ slu
   let settings = DEFAULT_SETTINGS
   let quotes: QuoteRow[] = []
   let guildId: string | null = null
+  let loadFailed = false
   const token = await getValidXvmApiToken(session.user.id)
   if (token) {
     try {
@@ -50,11 +51,14 @@ export default async function QuoteBoardPage({ params }: { params: Promise<{ slu
         detail.external_links.find((link) => link.provider === "DiscordGuild" && link.unlinked_at === null)?.external_id ??
         null
     } catch (err) {
+      loadFailed = true
       console.error("[quote-board page] read error:", err)
       if (isXvmAuthFailure(err)) {
         await invalidateXvmApiCredential(session.user.id)
       }
     }
+  } else {
+    loadFailed = true
   }
 
   const canManage = ["OWNER", "MANAGER"].includes(userRole)
@@ -72,10 +76,14 @@ export default async function QuoteBoardPage({ params }: { params: Promise<{ slu
           <h1 className="page-h1">Quote Board</h1>
         </div>
 
-        <div className="space-y-8">
-          <QuoteBoardSettings venueId={venue.id} canManage={canManage} settings={settings} />
-          <QuoteBoardQuotes venueId={venue.id} canManage={canManage} guildId={guildId} quotes={quotes} />
-        </div>
+        {loadFailed ? (
+          <p className="text-sm text-muted-foreground">Couldn&apos;t load the quote board. Try reloading the page.</p>
+        ) : (
+          <div className="space-y-8">
+            <QuoteBoardSettings venueId={venue.id} canManage={canManage} settings={settings} />
+            <QuoteBoardQuotes venueId={venue.id} canManage={canManage} guildId={guildId} quotes={quotes} />
+          </div>
+        )}
       </div>
     </VenueLayout>
   )

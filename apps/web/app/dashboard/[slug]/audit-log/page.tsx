@@ -24,16 +24,20 @@ export default async function AuditLogPage({ params }: { params: Promise<{ slug:
 
   let settings: AuditLogSettingsRow = { channel_id: null }
   let events: AuditLogEventRow[] = []
+  let loadFailed = false
   const token = await getValidXvmApiToken(session.user.id)
   if (token) {
     try {
       ;[settings, events] = await Promise.all([getAuditLogSettings(token, venue.id), listAuditLogEvents(token, venue.id)])
     } catch (err) {
+      loadFailed = true
       console.error("[audit-log page] read error:", err)
       if (isXvmAuthFailure(err)) {
         await invalidateXvmApiCredential(session.user.id)
       }
     }
+  } else {
+    loadFailed = true
   }
 
   return (
@@ -49,12 +53,16 @@ export default async function AuditLogPage({ params }: { params: Promise<{ slug:
           <h1 className="page-h1">Audit Log</h1>
         </div>
 
-        <AuditLogBoard
-          venueId={venue.id}
-          canManage={["OWNER", "MANAGER"].includes(userRole)}
-          settings={settings}
-          events={events}
-        />
+        {loadFailed ? (
+          <p className="text-sm text-muted-foreground">Couldn&apos;t load the audit log. Try reloading the page.</p>
+        ) : (
+          <AuditLogBoard
+            venueId={venue.id}
+            canManage={["OWNER", "MANAGER"].includes(userRole)}
+            settings={settings}
+            events={events}
+          />
+        )}
       </div>
     </VenueLayout>
   )

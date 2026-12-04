@@ -116,9 +116,9 @@ export function AuditLogBoard({ venueId, canManage, settings, events: initialEve
             <ChannelPicker
               venueId={venueId}
               value={channelId}
-              onChange={(value) => {
-                setChannelId(value)
-                if (value === "" || SNOWFLAKE_PATTERN.test(value)) void saveChannel(value)
+              onChange={setChannelId}
+              onCommit={(value) => {
+                if (value !== savedChannelId && SNOWFLAKE_PATTERN.test(value)) void saveChannel(value)
               }}
               disabled={!canManage || savingChannel}
             />

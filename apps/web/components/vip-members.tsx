@@ -147,8 +147,9 @@ function Manage({
   const params = { venueId, vipId: vip.id }
 
   async function saveDetails() {
+    const dayChanged = day !== isoToDay(vip.expires_at)
     const expiresAt = day === "" ? null : endOfDayIso(day)
-    if (day !== "" && expiresAt === null) {
+    if (dayChanged && day !== "" && expiresAt === null) {
       toast.error("That expiry date is not valid.")
       return
     }
@@ -159,7 +160,7 @@ function Manage({
           params,
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ expiresAt, notes }),
+          body: JSON.stringify({ ...(dayChanged && { expiresAt }), notes }),
         })
       )
       toast.success("VIP saved.")

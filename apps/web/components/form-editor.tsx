@@ -20,6 +20,7 @@ import { colorToHex, hexToColor } from "@/lib/audit-log-events"
 import { SNOWFLAKE_PATTERN } from "@/lib/validation"
 import { useMounted } from "@/lib/use-mounted"
 import type { FormPostRow, FormRow } from "@/lib/api/xvm-api"
+import { MAX_UPLOAD_BYTES, UPLOAD_TOO_LARGE } from "@/lib/upload-limits"
 
 type Section = "details" | "questions" | "post" | "responses"
 
@@ -94,6 +95,10 @@ function Details({ venueId, form, onChange }: Pick<FormEditorProps, "venueId" | 
 
   async function upload() {
     if (!file) return
+    if (file.size > MAX_UPLOAD_BYTES) {
+      toast.error(UPLOAD_TOO_LARGE)
+      return
+    }
     setThumbBusy(true)
     try {
       const body = new FormData()

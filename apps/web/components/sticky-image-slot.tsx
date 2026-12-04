@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label"
 import { toast } from "sonner"
 import { ApiError, apiRoute } from "@/lib/api-fetch"
 import type { StickyImageSlot as Slot, StickyRow } from "@/lib/api/xvm-api"
+import { MAX_UPLOAD_BYTES, UPLOAD_TOO_LARGE } from "@/lib/upload-limits"
 
 export interface StickyImageSlotProps {
   venueId: string
@@ -25,6 +26,10 @@ export function StickyImageSlot({ venueId, stickyId, slot, label, url, canManage
 
   async function upload() {
     if (!file) return
+    if (file.size > MAX_UPLOAD_BYTES) {
+      toast.error(UPLOAD_TOO_LARGE)
+      return
+    }
     setBusy(true)
     try {
       const form = new FormData()

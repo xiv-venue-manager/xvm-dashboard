@@ -8,6 +8,7 @@ import { toast } from "sonner"
 import { ApiError, apiRoute } from "@/lib/api-fetch"
 import { PROFILE_LIMITS } from "@/lib/profiles"
 import type { ProfileImageRow, ProfileRow } from "@/lib/api/xvm-api"
+import { MAX_UPLOAD_BYTES, UPLOAD_TOO_LARGE } from "@/lib/upload-limits"
 
 const ACCEPT = "image/png,image/jpeg,image/webp,image/gif"
 
@@ -34,6 +35,10 @@ export function ProfileImageSlot({ venueId, profileId, label, slot, url, onChang
 
   async function upload() {
     if (!file) return
+    if (file.size > MAX_UPLOAD_BYTES) {
+      toast.error(UPLOAD_TOO_LARGE)
+      return
+    }
     setBusy(true)
     try {
       const body = new FormData()
@@ -185,6 +190,10 @@ export function ProfileGallery({ venueId, profileId, images, onChange }: Profile
 
   async function add() {
     if (!file) return
+    if (file.size > MAX_UPLOAD_BYTES) {
+      toast.error(UPLOAD_TOO_LARGE)
+      return
+    }
     setBusy(true)
     try {
       const body = new FormData()

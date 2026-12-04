@@ -9,6 +9,7 @@ import { ApiError, apiRoute } from "@/lib/api-fetch"
 import { PROFILE_LIMITS } from "@/lib/profiles"
 import type { ProfileImageRow, ProfileRow } from "@/lib/api/xvm-api"
 import { MAX_UPLOAD_BYTES, UPLOAD_TOO_LARGE } from "@/lib/upload-limits"
+import { reorderChanges } from "@/lib/reorder"
 
 const ACCEPT = "image/png,image/jpeg,image/webp,image/gif"
 
@@ -228,24 +229,26 @@ export function ProfileGallery({ venueId, profileId, images, onChange }: Profile
   }
 
   async function move(index: number, direction: -1 | 1) {
-    const a = ordered[index]
-    const b = ordered[index + direction]
-    if (!a || !b) return
-    const orderOf = (row: ProfileImageRow, to: number) =>
-      apiRoute<ProfileImageRow>(GALLERY_ITEM, {
-        params: { venueId, profileId, imageId: row.id },
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ sortOrder: to }),
-      })
+    const changes = reorderChanges(ordered, index, direction)
+    if (changes.length === 0) return
+    const saved = new Map<number, ProfileImageRow>()
     setBusy(true)
     try {
-      const savedA = await orderOf(a, b.sort_order)
-      const savedB = await orderOf(b, a.sort_order)
-      onChange(images.map((i) => (i.id === savedA.id ? savedA : i.id === savedB.id ? savedB : i)))
+      for (const change of changes) {
+        saved.set(
+          change.id,
+          await apiRoute<ProfileImageRow>(GALLERY_ITEM, {
+            params: { venueId, profileId, imageId: change.id },
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ sortOrder: change.sortOrder }),
+          })
+        )
+      }
     } catch (e) {
       toast.error(e instanceof ApiError ? e.message : "Failed to reorder the gallery.")
     } finally {
+      if (saved.size > 0) onChange(images.map((i) => saved.get(i.id) ?? i))
       setBusy(false)
     }
   }

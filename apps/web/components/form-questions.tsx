@@ -20,6 +20,7 @@ import {
   QUESTION_TYPES,
 } from "@/lib/forms"
 import type { FormQuestionRow, FormQuestionType } from "@/lib/api/xvm-api"
+import { reorderChanges } from "@/lib/reorder"
 
 export interface FormQuestionsProps {
   venueId: string
@@ -311,24 +312,26 @@ export function FormQuestions({ venueId, formId, questions, onChange }: FormQues
   }
 
   async function move(index: number, direction: -1 | 1) {
-    const a = ordered[index]
-    const b = ordered[index + direction]
-    if (!a || !b) return
-    const orderOf = (row: FormQuestionRow, to: number) =>
-      apiRoute<FormQuestionRow>(QUESTION_PATH, {
-        params: { venueId, formId, questionId: row.id },
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ sortOrder: to }),
-      })
+    const changes = reorderChanges(ordered, index, direction)
+    if (changes.length === 0) return
+    const saved = new Map<number, FormQuestionRow>()
     setBusy(true)
     try {
-      const savedA = await orderOf(a, b.sort_order)
-      const savedB = await orderOf(b, a.sort_order)
-      onChange(questions.map((q) => (q.id === savedA.id ? savedA : q.id === savedB.id ? savedB : q)))
+      for (const change of changes) {
+        saved.set(
+          change.id,
+          await apiRoute<FormQuestionRow>(QUESTION_PATH, {
+            params: { venueId, formId, questionId: change.id },
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ sortOrder: change.sortOrder }),
+          })
+        )
+      }
     } catch (e) {
       toast.error(e instanceof ApiError ? e.message : "Failed to reorder the questions.")
     } finally {
+      if (saved.size > 0) onChange(questions.map((q) => saved.get(q.id) ?? q))
       setBusy(false)
     }
   }

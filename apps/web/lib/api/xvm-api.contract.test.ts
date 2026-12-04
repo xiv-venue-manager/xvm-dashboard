@@ -55,11 +55,44 @@ const ALIASES: Record<string, string> = {
   FeedbackData: "FeedbackCreate",
   FeedbackTriageData: "FeedbackTriage",
   MyCharacterRow: "CharacterRow",
+  AuditLogSettingsRow: "AuditLogSettings",
+  QuoteBoardSettingsRow: "QuoteBoardSettings",
+  StickyCreateData: "StickyCreate",
+  StickyUpdateData: "StickyUpdate",
+  LevelingRuleRow: "api__schemas__leveling__RuleRow",
+  LevelingRuleCreate: "RuleCreate",
+  LevelingRuleUpdate: "RuleUpdate",
+  LevelingTierRow: "api__schemas__leveling__TierRow",
+  LevelingTierCreate: "api__schemas__leveling__TierCreate",
+  LevelingTierUpdate: "api__schemas__leveling__TierUpdate",
+  LevelingStanding: "Standing",
+  LevelingAwardRow: "AwardRow",
+  LevelingManualAward: "ManualAward",
+  LevelingAwardResult: "AwardResult",
+  FormQuestionRow: "QuestionRow",
+  FormResponseRow: "ResponseRow",
+  VipPerkRow: "PerkRow",
+  VipPerkCreate: "PerkCreate",
+  VipPerkUpdate: "PerkUpdate",
+  VipTierRow: "api__schemas__vips__TierRow",
+  VipTierCreate: "api__schemas__vips__TierCreate",
+  VipTierUpdate: "api__schemas__vips__TierUpdate",
+  VipRow: "VIPRow",
+  VipGrant: "VIPGrant",
+  VipUpdate: "VIPUpdate",
+  VipReassign: "VIPReassign",
+  VipPerkStanding: "PerkStanding",
+  VipRedemptionRow: "RedemptionRow",
+  VipRedeemCreate: "RedeemCreate",
+  VipSettings: "VIPSettings",
+  VipSettingsUpdate: "VIPSettingsUpdate",
+  VipPostRow: "VIPPostRow",
+  VipPostCreate: "VIPPostCreate",
 }
 
 // Interfaces with no contract schema of their own. A new interface that is not mapped above has to be
 // added here on purpose, so the unchecked part of the mirror cannot grow unnoticed.
-const UNMAPPED = ["RosterApplyResult", "ShiftStaffOption"]
+const UNMAPPED = ["ActivityQuery", "EmbedWrite", "RosterApplyResult", "ShiftStaffOption"]
 
 // Drift that is understood and not ours to fix here. Each entry must still occur, so a fix upstream
 // makes this test ask for the entry to be removed.

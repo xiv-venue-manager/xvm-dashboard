@@ -5,6 +5,18 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { initials } from "@/lib/discord-picker-state"
 import { batches, unresolvedIds, MAX_RESOLVE, type DiscordMember } from "@/lib/discord-member-state"
 
+/** One member's display name straight from the members route, or null when Discord cannot say. */
+export async function fetchMemberName(venueId: string, id: string): Promise<string | null> {
+  try {
+    const response = await fetch(`/api/venues/${venueId}/discord/members?ids=${encodeURIComponent(id)}`)
+    if (!response.ok) return null
+    const body: { members?: Record<string, DiscordMember> } = await response.json()
+    return body.members?.[id]?.displayName ?? null
+  } catch {
+    return null
+  }
+}
+
 /**
  * Names for Discord ids a page already holds, from the `?ids=` half of the members route.
  *

@@ -18,9 +18,10 @@ export interface ProfileImageSlotProps {
   slot: "thumbnail" | "main-image"
   url: string | null
   onChange: (patch: Partial<ProfileRow>) => void
+  onRemoved: () => void
 }
 
-export function ProfileImageSlot({ venueId, profileId, label, slot, url, onChange }: ProfileImageSlotProps) {
+export function ProfileImageSlot({ venueId, profileId, label, slot, url, onChange, onRemoved }: ProfileImageSlotProps) {
   const [busy, setBusy] = useState(false)
   const [file, setFile] = useState<File | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -38,7 +39,7 @@ export function ProfileImageSlot({ venueId, profileId, label, slot, url, onChang
       const body = new FormData()
       body.append("file", file)
       const saved = await send({ method: "PUT", body })
-      onChange({ [field]: saved[field] })
+      onChange(saved)
       setFile(null)
       if (inputRef.current) inputRef.current.value = ""
       toast.success(`${label} saved.`)
@@ -54,6 +55,7 @@ export function ProfileImageSlot({ venueId, profileId, label, slot, url, onChang
     try {
       await send({ method: "DELETE" })
       onChange({ [field]: null })
+      onRemoved()
       toast.success(`${label} removed.`)
     } catch (e) {
       toast.error(e instanceof ApiError ? e.message : `Failed to remove the ${label.toLowerCase()}.`)

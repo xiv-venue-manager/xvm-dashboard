@@ -45,6 +45,7 @@ export interface ProfileEditorProps {
   profile: ProfileRow
   approvalRequired: boolean
   onChange: (profile: ProfileRow) => void
+  onReload: () => void
   onClose: () => void
 }
 
@@ -275,12 +276,12 @@ function Personality({ venueId, profile, onChange }: SectionProps) {
   )
 }
 
-function Images({ venueId, profile, onChange }: SectionProps) {
+function Images({ venueId, profile, onChange, onReload }: SectionProps & { onReload: () => void }) {
   return (
     <Card>
       <CardContent className="space-y-6 p-5">
-        <ProfileImageSlot venueId={venueId} profileId={profile.id} label="Thumbnail" slot="thumbnail" url={profile.thumbnail_url} onChange={(p) => onChange({ ...profile, ...p })} />
-        <ProfileImageSlot venueId={venueId} profileId={profile.id} label="Main image" slot="main-image" url={profile.main_image_url} onChange={(p) => onChange({ ...profile, ...p })} />
+        <ProfileImageSlot venueId={venueId} profileId={profile.id} label="Thumbnail" slot="thumbnail" url={profile.thumbnail_url} onChange={(p) => onChange({ ...profile, ...p })} onRemoved={onReload} />
+        <ProfileImageSlot venueId={venueId} profileId={profile.id} label="Main image" slot="main-image" url={profile.main_image_url} onChange={(p) => onChange({ ...profile, ...p })} onRemoved={onReload} />
         <ProfileGallery venueId={venueId} profileId={profile.id} images={profile.images} onChange={(images) => onChange({ ...profile, images })} />
       </CardContent>
     </Card>
@@ -420,7 +421,7 @@ function Share({ venueId, profile, approvalRequired, onChange }: SectionProps & 
   )
 }
 
-export function ProfileEditor({ venueId, profile, approvalRequired, onChange, onClose }: ProfileEditorProps) {
+export function ProfileEditor({ venueId, profile, approvalRequired, onChange, onReload, onClose }: ProfileEditorProps) {
   const [section, setSection] = useState<Section>("basics")
 
   return (
@@ -430,7 +431,7 @@ export function ProfileEditor({ venueId, profile, approvalRequired, onChange, on
       {section === "basics" && <Basics venueId={venueId} profile={profile} onChange={onChange} />}
       {section === "glance" && <Glance venueId={venueId} profile={profile} onChange={onChange} />}
       {section === "personality" && <Personality venueId={venueId} profile={profile} onChange={onChange} />}
-      {section === "images" && <Images venueId={venueId} profile={profile} onChange={onChange} />}
+      {section === "images" && <Images venueId={venueId} profile={profile} onChange={onChange} onReload={onReload} />}
       {section === "share" && <Share venueId={venueId} profile={profile} approvalRequired={approvalRequired} onChange={onChange} />}
     </div>
   )

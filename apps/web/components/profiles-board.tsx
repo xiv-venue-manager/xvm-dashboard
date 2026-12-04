@@ -71,8 +71,23 @@ export function ProfilesBoard({ venueId, canManage, mine: initialMine, all: init
     : [{ id: "mine", label: "My sheets" }]
 
   function upsert(profile: ProfileRow) {
-    setMine((prev) => prev.map((p) => (p.id === profile.id ? profile : p)))
-    setAll((prev) => prev.map((p) => (p.id === profile.id ? profile : p)))
+    const replace = (p: ProfileRow) =>
+      p.id === profile.id ? profile : profile.is_primary && p.person_id === profile.person_id ? { ...p, is_primary: false } : p
+    setMine((prev) => prev.map(replace))
+    setAll((prev) => prev.map(replace))
+  }
+
+  async function reload() {
+    try {
+      const [own, everyone] = await Promise.all([
+        apiRoute<ProfileRow[]>("/api/venues/[venueId]/profiles", { params: { venueId }, query: { mine: true } }),
+        canManage ? apiRoute<ProfileRow[]>("/api/venues/[venueId]/profiles", { params: { venueId } }) : Promise.resolve([]),
+      ])
+      setMine(own)
+      if (canManage) setAll(everyone)
+    } catch {
+      toast.error("Couldn't refresh the sheets. Reload the page to see their current state.")
+    }
   }
 
   function ownerOf(profile: ProfileRow) {
@@ -151,6 +166,7 @@ export function ProfilesBoard({ venueId, canManage, mine: initialMine, all: init
       setMine((prev) => prev.filter((p) => p.id !== deleteTarget.id))
       setAll((prev) => prev.filter((p) => p.id !== deleteTarget.id))
       toast.success("Sheet deleted.")
+      if (deleteTarget.is_primary) void reload()
     } catch (e) {
       toast.error(e instanceof ApiError ? e.message : "Failed to delete the sheet.")
     } finally {
@@ -187,6 +203,7 @@ export function ProfilesBoard({ venueId, canManage, mine: initialMine, all: init
         profile={editing}
         approvalRequired={approvalRequired}
         onChange={upsert}
+        onReload={reload}
         onClose={() => setEditingId(null)}
       />
     )

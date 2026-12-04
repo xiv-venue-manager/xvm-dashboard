@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, type Dispatch, type SetStateAction } from "react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -17,7 +17,7 @@ import type { LevelingTierRow } from "@/lib/api/xvm-api"
 export interface LevelingTiersProps {
   venueId: string
   tiers: LevelingTierRow[]
-  onChange: (tiers: LevelingTierRow[]) => void
+  onChange: Dispatch<SetStateAction<LevelingTierRow[]>>
 }
 
 const byLevel = (a: LevelingTierRow, b: LevelingTierRow) => a.min_level - b.min_level || a.id - b.id
@@ -180,7 +180,7 @@ export function LevelingTiers({ venueId, tiers, onChange }: LevelingTiersProps) 
         params: { venueId, tierId: tier.id },
         method: "DELETE",
       })
-      onChange(tiers.filter((t) => t.id !== tier.id))
+      onChange((prev) => prev.filter((t) => t.id !== tier.id))
       toast.success("Tier removed.")
     } catch (e) {
       toast.error(e instanceof ApiError ? e.message : "Failed to remove the tier.")
@@ -209,7 +209,7 @@ export function LevelingTiers({ venueId, tiers, onChange }: LevelingTiersProps) 
                     key={tier.id}
                     venueId={venueId}
                     tier={tier}
-                    onSaved={(saved) => onChange(tiers.map((t) => (t.id === saved.id ? saved : t)))}
+                    onSaved={(saved) => onChange((prev) => prev.map((t) => (t.id === saved.id ? saved : t)))}
                     onClose={() => setEditing(null)}
                   />
                 ) : (
@@ -248,7 +248,7 @@ export function LevelingTiers({ venueId, tiers, onChange }: LevelingTiersProps) 
       <Card>
         <CardContent className="space-y-4 p-5">
           <p className="font-semibold">New tier</p>
-          <TierForm venueId={venueId} tier={null} onSaved={(saved) => onChange([...tiers, saved])} />
+          <TierForm venueId={venueId} tier={null} onSaved={(saved) => onChange((prev) => [...prev, saved])} />
         </CardContent>
       </Card>
     </div>

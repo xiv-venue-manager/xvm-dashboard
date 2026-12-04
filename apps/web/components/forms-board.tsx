@@ -82,6 +82,7 @@ export function FormsBoard({ venueId, forms: initialForms }: FormsBoardProps) {
         venueId={venueId}
         form={editing}
         onChange={(next) => setForms((prev) => prev.map((form) => (form.id === next.id ? next : form)))}
+        onPatch={(patch) => setForms((prev) => prev.map((form) => (form.id === editing.id ? { ...form, ...patch } : form)))}
         onClose={() => setEditingId(null)}
       />
     )

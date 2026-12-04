@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, type Dispatch, type SetStateAction } from "react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -18,7 +18,7 @@ import type { PerkRepeatability, VipPerkRow, VipTierRow } from "@/lib/api/xvm-ap
 export interface VipTiersProps {
   venueId: string
   tiers: VipTierRow[]
-  onChange: (tiers: VipTierRow[]) => void
+  onChange: Dispatch<SetStateAction<VipTierRow[]>>
 }
 
 const byOrder = (a: { sort_order: number; id: number }, b: { sort_order: number; id: number }) => a.sort_order - b.sort_order || a.id - b.id
@@ -319,13 +319,13 @@ export function VipTiers({ venueId, tiers, onChange }: VipTiersProps) {
   const roles = useDiscordOptions(venueId, "roles", tiers.some((t) => t.discord_role_id !== null))
   const roleName = (id: string) => roles.options.find((o) => o.value === id)?.label ?? id
 
-  const replacePerks = (tier: VipTierRow, perks: VipPerkRow[]) => onChange(tiers.map((t) => (t.id === tier.id ? { ...t, perks } : t)))
+  const replacePerks = (tier: VipTierRow, perks: VipPerkRow[]) => onChange((prev) => prev.map((t) => (t.id === tier.id ? { ...t, perks } : t)))
 
   async function remove(tier: VipTierRow) {
     setRemoving(tier.id)
     try {
       await apiRoute("/api/venues/[venueId]/vips/tiers/[tierId]", { params: { venueId, tierId: tier.id }, method: "DELETE" })
-      onChange(tiers.filter((t) => t.id !== tier.id))
+      onChange((prev) => prev.filter((t) => t.id !== tier.id))
       toast.success("Tier removed.")
     } catch (e) {
       toast.error(e instanceof ApiError ? e.message : "Failed to remove the tier.")
@@ -349,7 +349,7 @@ export function VipTiers({ venueId, tiers, onChange }: VipTiersProps) {
                   <TierForm
                     venueId={venueId}
                     tier={tier}
-                    onSaved={(saved) => onChange(tiers.map((t) => (t.id === saved.id ? { ...saved, perks: t.perks } : t)))}
+                    onSaved={(saved) => onChange((prev) => prev.map((t) => (t.id === saved.id ? { ...saved, perks: t.perks } : t)))}
                     onClose={() => setEditing(null)}
                   />
                 ) : (
@@ -400,7 +400,7 @@ export function VipTiers({ venueId, tiers, onChange }: VipTiersProps) {
       <Card>
         <CardContent className="space-y-4 p-5">
           <p className="font-semibold">New tier</p>
-          <TierForm venueId={venueId} tier={null} onSaved={(saved) => onChange([...tiers, { ...saved, perks: saved.perks ?? [] }])} />
+          <TierForm venueId={venueId} tier={null} onSaved={(saved) => onChange((prev) => [...prev, { ...saved, perks: saved.perks ?? [] }])} />
         </CardContent>
       </Card>
     </div>

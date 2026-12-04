@@ -35,10 +35,11 @@ export interface FormEditorProps {
   venueId: string
   form: FormRow
   onChange: (form: FormRow) => void
+  onPatch: (patch: Partial<FormRow>) => void
   onClose: () => void
 }
 
-function Details({ venueId, form, onChange }: Pick<FormEditorProps, "venueId" | "form" | "onChange">) {
+function Details({ venueId, form, onChange, onPatch }: Pick<FormEditorProps, "venueId" | "form" | "onChange" | "onPatch">) {
   const [name, setName] = useState(form.name)
   const [description, setDescription] = useState(form.description ?? "")
   const [prePrompt, setPrePrompt] = useState(form.pre_prompt ?? "")
@@ -108,7 +109,7 @@ function Details({ venueId, form, onChange }: Pick<FormEditorProps, "venueId" | 
         method: "PUT",
         body,
       })
-      onChange({ ...form, thumbnail_url: saved.thumbnail_url ?? null })
+      onPatch({ thumbnail_url: saved.thumbnail_url ?? null })
       setFile(null)
       if (fileRef.current) fileRef.current.value = ""
       toast.success("Thumbnail saved.")
@@ -123,7 +124,7 @@ function Details({ venueId, form, onChange }: Pick<FormEditorProps, "venueId" | 
     setThumbBusy(true)
     try {
       await apiRoute("/api/venues/[venueId]/forms/[formId]/thumbnail", { params: { venueId, formId: form.id }, method: "DELETE" })
-      onChange({ ...form, thumbnail_url: null })
+      onPatch({ thumbnail_url: null })
       toast.success("Thumbnail removed.")
     } catch (e) {
       toast.error(e instanceof ApiError ? e.message : "Failed to remove the thumbnail.")
@@ -317,14 +318,14 @@ function Post({ venueId, form }: Pick<FormEditorProps, "venueId" | "form">) {
   )
 }
 
-export function FormEditor({ venueId, form, onChange, onClose }: FormEditorProps) {
+export function FormEditor({ venueId, form, onChange, onPatch, onClose }: FormEditorProps) {
   const [section, setSection] = useState<Section>("details")
 
   return (
     <div className="space-y-4">
       <EditorHeader backTo="Forms" onBack={onClose} title={form.name} />
       <PillToggle label="Form section" options={SECTIONS} value={section} onChange={setSection} />
-      {section === "details" && <Details venueId={venueId} form={form} onChange={onChange} />}
+      {section === "details" && <Details venueId={venueId} form={form} onChange={onChange} onPatch={onPatch} />}
       {section === "questions" && (
         <FormQuestions venueId={venueId} formId={form.id} questions={form.questions} onChange={(questions) => onChange({ ...form, questions })} />
       )}

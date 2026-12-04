@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, type Dispatch, type SetStateAction } from "react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -16,7 +16,7 @@ export interface LevelingRulesProps {
   venueId: string
   xpName: string
   rules: LevelingRuleRow[]
-  onChange: (rules: LevelingRuleRow[]) => void
+  onChange: Dispatch<SetStateAction<LevelingRuleRow[]>>
 }
 
 function wholeNumber(value: string, max: number): number | null {
@@ -171,7 +171,7 @@ export function LevelingRules({ venueId, xpName, rules, onChange }: LevelingRule
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ sourceKey: chosen, xpAmount, cooldownSeconds }),
       })
-      onChange([...rules, created])
+      onChange((prev) => [...prev, created])
       setSource("")
       toast.success("Rule added.")
     } catch (e) {
@@ -197,8 +197,8 @@ export function LevelingRules({ venueId, xpName, rules, onChange }: LevelingRule
               venueId={venueId}
               xpName={xpName}
               rule={rule}
-              onSaved={(saved) => onChange(rules.map((r) => (r.id === saved.id ? saved : r)))}
-              onDeleted={(id) => onChange(rules.filter((r) => r.id !== id))}
+              onSaved={(saved) => onChange((prev) => prev.map((r) => (r.id === saved.id ? saved : r)))}
+              onDeleted={(id) => onChange((prev) => prev.filter((r) => r.id !== id))}
             />
           ))}
         </div>

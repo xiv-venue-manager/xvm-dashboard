@@ -58,8 +58,10 @@ export function StickyEditor({ venueId, sticky, canManage, onSaved, onClose }: S
   }
 
   function changeImages(patch: Partial<StickyRow>) {
-    if (!row) return
-    const next = { ...row, ...patch }
+    const current = rowRef.current
+    if (!current) return
+    const next = { ...current, ...patch }
+    rowRef.current = next
     setRow(next)
     onSaved(next, false)
   }

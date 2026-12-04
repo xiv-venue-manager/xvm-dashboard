@@ -83,7 +83,12 @@ function Basics({ venueId, profile, onChange }: SectionProps) {
     await patch(
       venueId,
       profile,
-      { characterName: name.trim(), color: color === "" ? null : hexToColor(color), jobs, rates },
+      {
+        ...(name.trim() !== profile.character_name && { characterName: name.trim() }),
+        color: color === "" ? null : hexToColor(color),
+        jobs,
+        rates,
+      },
       "Basics saved.",
       onChange
     )
@@ -233,7 +238,13 @@ function Personality({ venueId, profile, onChange }: SectionProps) {
 
   async function save() {
     setSaving(true)
-    await patch(venueId, profile, { likes, dislikes, personality, aboutMe }, "Personality saved.", onChange)
+    await patch(
+      venueId,
+      profile,
+      { likes, dislikes, personality, ...(aboutMe !== (profile.about_me ?? "") && { aboutMe }) },
+      "Personality saved.",
+      onChange
+    )
     setSaving(false)
   }
 
@@ -307,8 +318,8 @@ function Share({ venueId, profile, approvalRequired, onChange }: SectionProps & 
   const submit = () =>
     run(
       async () => onChange(await apiRoute<ProfileRow>("/api/venues/[venueId]/profiles/[profileId]/submit", { params, method: "POST" })),
-      "Submitted for review.",
-      "Failed to submit the sheet."
+      approvalRequired ? "Submitted for review." : "Published.",
+      approvalRequired ? "Failed to submit the sheet." : "Failed to publish the sheet."
     )
 
   const makePrimary = () =>
@@ -346,7 +357,7 @@ function Share({ venueId, profile, approvalRequired, onChange }: SectionProps & 
       "Failed to take the sheet down."
     )
 
-  const canSubmit = approvalRequired && (profile.status === "draft" || profile.status === "rejected")
+  const canSubmit = profile.status === "draft" || profile.status === "rejected"
 
   return (
     <Card>
@@ -361,7 +372,7 @@ function Share({ venueId, profile, approvalRequired, onChange }: SectionProps & 
         <div className="flex flex-wrap gap-2">
           {canSubmit && (
             <Button onClick={submit} disabled={busy}>
-              Submit for review
+              {approvalRequired ? "Submit for review" : "Publish"}
             </Button>
           )}
           {!profile.is_primary && (

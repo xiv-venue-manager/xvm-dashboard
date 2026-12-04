@@ -105,6 +105,13 @@ describe("embedProblems", () => {
     expect(embedProblems({ ...emptyDraft, name: "Ok", title: "T" })).toEqual([])
   })
 
+  it("needs something to show", () => {
+    const empty = "This embed has nothing to show yet. Give it a title, a description or a field first."
+    expect(embedProblems({ ...emptyDraft, name: "Ok", color: "#ff0000" })).toContain(empty)
+    expect(embedProblems({ ...emptyDraft, name: "Ok", footerText: "f" })).not.toContain(empty)
+    expect(embedProblems({ ...emptyDraft, name: "Ok", fields: [{ name: "a", value: "b", inline: true }] })).not.toContain(empty)
+  })
+
   it("needs a name", () => {
     expect(embedProblems(emptyDraft)).toContain("Give the embed a name.")
   })

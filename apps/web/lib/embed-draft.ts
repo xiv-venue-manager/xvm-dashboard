@@ -184,6 +184,17 @@ const LINKS: { key: keyof EmbedDraft; label: string }[] = [
 export function embedProblems(draft: EmbedDraft): string[] {
   const problems: string[] = []
   if (draft.name.trim() === "") problems.push("Give the embed a name.")
+  const hasContent = [
+    draft.title,
+    draft.description,
+    draft.authorName,
+    draft.footerText,
+    draft.thumbnailUrl,
+    draft.imageUrl,
+  ].some((part) => part.trim() !== "")
+  if (!hasContent && draft.fields.length === 0) {
+    problems.push("This embed has nothing to show yet. Give it a title, a description or a field first.")
+  }
   if (draft.url.trim() !== "" && draft.title.trim() === "") problems.push("A title link needs a title.")
   if ((draft.authorIconUrl.trim() !== "" || draft.authorUrl.trim() !== "") && draft.authorName.trim() === "") {
     problems.push("An author icon or link needs an author name.")

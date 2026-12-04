@@ -169,6 +169,9 @@ export async function botRolePosition(guildId: string, roles: DiscordRoleOption[
  * too, since Discord answers 403 to every grant; that refusal is confirmed against a live read
  * first, so moving the bot's role up does not leave saves refused for the length of the cache.
  *
+ * `mentionOnly` is for a role the bot only pings: it has to exist in the server, and nothing else is checked,
+ * since a mention needs no permission over the role.
+ *
  * `elevated` also refuses a role with a moderation power, for the role the bot gives to every
  * member who verifies. The held `current` role is exempt, as it is from the checks above.
  */
@@ -177,7 +180,7 @@ export async function requireRoleInGuild(
   venueId: string,
   roleId: string,
   current: string | null = null,
-  { elevated = false }: { elevated?: boolean } = {}
+  { elevated = false, mentionOnly = false }: { elevated?: boolean; mentionOnly?: boolean } = {}
 ): Promise<RoleCheck> {
   const guild = await requireVenueGuild(userId, venueId)
   if (!guild.ok) return guild
@@ -205,7 +208,7 @@ export async function requireRoleInGuild(
     }
   }
   let unsafe: string | null = null
-  if (roleId !== current) {
+  if (roleId !== current && !mentionOnly) {
     unsafe = unsafeRoleReason(role, guild.guildId, await botRolePosition(guild.guildId, roles ?? []))
     if (unsafe === ROLE_ABOVE_BOT_REASON) {
       const live = rolesAreLive ? { ok: true as const, data: roles ?? [] } : await getGuildRoles(guild.guildId)

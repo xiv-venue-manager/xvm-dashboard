@@ -59,7 +59,7 @@ export const PATCH = withRateLimit<{ params: Promise<{ venueId: string; streamId
       if (!channel.ok) return channel.response
     }
     if (data.roleId) {
-      const role = await requireRoleInGuild(session.user.id, venueId, data.roleId)
+      const role = await requireRoleInGuild(session.user.id, venueId, data.roleId, null, { mentionOnly: true })
       if (!role.ok) return role.response
     }
 

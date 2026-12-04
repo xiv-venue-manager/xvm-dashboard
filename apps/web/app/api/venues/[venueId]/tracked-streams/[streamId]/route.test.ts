@@ -61,7 +61,7 @@ describe("PATCH /api/venues/[venueId]/tracked-streams/[streamId]", () => {
   it("checks a new role against the server", async () => {
     m.update.mockResolvedValue({ id: 5 })
     await patch({ roleId: ROLE })
-    expect(m.role).toHaveBeenCalledWith("user-1", "vn_1", ROLE)
+    expect(m.role).toHaveBeenCalledWith("user-1", "vn_1", ROLE, null, { mentionOnly: true })
   })
 
   it("rejects a null channel, since an alert needs somewhere to post", async () => {

@@ -133,6 +133,14 @@ function QuestionItem({
   const [optionsText, setOptionsText] = useState(question.options.join("\n"))
   const [saving, setSaving] = useState(false)
 
+  function cancel() {
+    setPrompt(question.prompt)
+    setType(question.question_type)
+    setRequired(question.required)
+    setOptionsText(question.options.join("\n"))
+    setEditing(false)
+  }
+
   async function save() {
     if (prompt.trim() === "") {
       toast.error("A question needs some text.")
@@ -190,7 +198,7 @@ function QuestionItem({
             <Button onClick={save} disabled={saving}>
               {saving ? "Saving..." : "Save question"}
             </Button>
-            <Button variant="outline" onClick={() => setEditing(false)} disabled={saving}>
+            <Button variant="outline" onClick={cancel} disabled={saving}>
               Cancel
             </Button>
           </div>

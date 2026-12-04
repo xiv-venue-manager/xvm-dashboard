@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest"
+import { NextResponse } from "next/server"
 
 const m = vi.hoisted(() => ({
   session: vi.fn(),
@@ -6,12 +7,14 @@ const m = vi.hoisted(() => ({
   lookup: vi.fn(),
   update: vi.fn(),
   remove: vi.fn(),
+  channel: vi.fn(),
 }))
 
 vi.mock("next-auth", () => ({ getServerSession: m.session }))
 vi.mock("@/lib/auth", () => ({ authOptions: {} }))
 vi.mock("@/lib/middleware/with-rate-limit", () => ({ withRateLimit: (handler: unknown) => handler }))
 vi.mock("@/lib/api/venue-access", () => ({ requireMyVenue: m.lookup }))
+vi.mock("@/lib/api/venue-guild", () => ({ requireChannelInGuild: m.channel }))
 vi.mock("@/lib/api/xvm-api-store", async () => {
   const actual = await vi.importActual<typeof import("@/lib/api/xvm-api-store")>("@/lib/api/xvm-api-store")
   return { ...actual, getValidXvmApiToken: m.token, invalidateXvmApiCredential: vi.fn() }
@@ -31,6 +34,7 @@ beforeEach(() => {
   m.lookup.mockResolvedValue({ ok: true, venue: { id: "xv-1" } })
   m.update.mockResolvedValue({ id: 4 })
   m.remove.mockResolvedValue(undefined)
+  m.channel.mockResolvedValue({ ok: true })
 })
 
 const context = (stickyId: string) => ({ params: Promise.resolve({ venueId: "vn_1", stickyId }) })
@@ -43,6 +47,18 @@ describe("PATCH /api/venues/[venueId]/sticky-messages/[stickyId]", () => {
   it("passes only the fields sent, keeping an explicit null", async () => {
     expect((await patch({ enabled: false, title: null })).status).toBe(200)
     expect(m.update).toHaveBeenCalledWith("tok", "xv-1", 4, { enabled: false, title: null })
+  })
+
+  it("checks a changed channel against the server, and skips the check when none is sent", async () => {
+    await patch({ enabled: false })
+    expect(m.channel).not.toHaveBeenCalled()
+    m.channel.mockResolvedValue({
+      ok: false,
+      response: NextResponse.json({ error: "channel_not_in_guild" }, { status: 400 }),
+    })
+    expect((await patch({ channel_id: "1234567890123456789" })).status).toBe(400)
+    expect(m.channel).toHaveBeenCalledWith("user-1", "vn_1", "1234567890123456789")
+    expect(m.update).toHaveBeenCalledTimes(1)
   })
 
   it("rejects a bad body or an id that is not a whole number", async () => {

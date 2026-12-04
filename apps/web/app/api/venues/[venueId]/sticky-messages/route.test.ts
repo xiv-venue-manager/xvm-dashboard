@@ -7,12 +7,14 @@ const m = vi.hoisted(() => ({
   lookup: vi.fn(),
   list: vi.fn(),
   create: vi.fn(),
+  channel: vi.fn(),
 }))
 
 vi.mock("next-auth", () => ({ getServerSession: m.session }))
 vi.mock("@/lib/auth", () => ({ authOptions: {} }))
 vi.mock("@/lib/middleware/with-rate-limit", () => ({ withRateLimit: (handler: unknown) => handler }))
 vi.mock("@/lib/api/venue-access", () => ({ requireMyVenue: m.lookup }))
+vi.mock("@/lib/api/venue-guild", () => ({ requireChannelInGuild: m.channel }))
 vi.mock("@/lib/api/xvm-api-store", async () => {
   const actual = await vi.importActual<typeof import("@/lib/api/xvm-api-store")>("@/lib/api/xvm-api-store")
   return { ...actual, getValidXvmApiToken: m.token, invalidateXvmApiCredential: vi.fn() }
@@ -33,6 +35,7 @@ beforeEach(() => {
   m.lookup.mockResolvedValue({ ok: true, venue: { id: "xv-1" } })
   m.list.mockResolvedValue([{ id: 1 }])
   m.create.mockResolvedValue({ id: 9 })
+  m.channel.mockResolvedValue({ ok: true })
 })
 
 const context = { params: Promise.resolve({ venueId: "vn_1" }) }
@@ -65,6 +68,16 @@ describe("POST /api/venues/[venueId]/sticky-messages", () => {
       "xv-1",
       expect.objectContaining({ channel_id: "1234567890123456789", title: "Rules", color: 0xff8800, enabled: true })
     )
+  })
+
+  it("refuses a channel that is not in the venue's server, and does not create", async () => {
+    m.channel.mockResolvedValue({
+      ok: false,
+      response: NextResponse.json({ error: "channel_not_in_guild" }, { status: 400 }),
+    })
+    expect((await post(valid)).status).toBe(400)
+    expect(m.channel).toHaveBeenCalledWith("user-1", "vn_1", "1234567890123456789")
+    expect(m.create).not.toHaveBeenCalled()
   })
 
   it("rejects a body that breaks a limit", async () => {

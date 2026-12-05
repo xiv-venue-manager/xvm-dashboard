@@ -5162,3 +5162,64 @@ export interface ContentReportCreate {
 export async function reportVenueImage(personToken: string, venueId: string, data: ContentReportCreate): Promise<void> {
   await xvmFetch<null>(`/venues/${encodeURIComponent(venueId)}/reports`, { method: "POST", body: JSON.stringify(data) }, personToken)
 }
+
+export interface GlyphToken {
+  type: "text" | "symbol"
+  value: string
+}
+
+export interface GlyphMessageRow {
+  id: number
+  name: string
+  tokens: GlyphToken[]
+  rendered_length: number
+  created_at: string
+  updated_at: string
+}
+
+export interface GlyphMessageCreate {
+  name: string
+  tokens?: GlyphToken[]
+}
+
+export interface GlyphMessageUpdate {
+  name?: string | null
+  tokens?: GlyphToken[] | null
+}
+
+export async function listGlyphMessages(personToken: string, venueId: string): Promise<GlyphMessageRow[]> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<GlyphMessageRow[]>(`/venues/${venueId}/glyph-messages`, {}, personToken)
+}
+
+export async function createGlyphMessage(
+  personToken: string,
+  venueId: string,
+  data: GlyphMessageCreate
+): Promise<GlyphMessageRow> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<GlyphMessageRow>(
+    `/venues/${venueId}/glyph-messages`,
+    { method: "POST", body: JSON.stringify(data) },
+    personToken
+  )
+}
+
+export async function updateGlyphMessage(
+  personToken: string,
+  venueId: string,
+  messageId: number,
+  data: GlyphMessageUpdate
+): Promise<GlyphMessageRow> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<GlyphMessageRow>(
+    `/venues/${venueId}/glyph-messages/${messageId}`,
+    { method: "PATCH", body: JSON.stringify(data) },
+    personToken
+  )
+}
+
+export async function deleteGlyphMessage(personToken: string, venueId: string, messageId: number): Promise<void> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<void>(`/venues/${venueId}/glyph-messages/${messageId}`, { method: "DELETE" }, personToken)
+}

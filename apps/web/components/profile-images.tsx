@@ -181,9 +181,10 @@ export interface ProfileGalleryProps {
   profileId: number
   images: ProfileImageRow[]
   onChange: (images: ProfileImageRow[]) => void
+  onReload: () => void
 }
 
-export function ProfileGallery({ venueId, profileId, images, onChange }: ProfileGalleryProps) {
+export function ProfileGallery({ venueId, profileId, images, onChange, onReload }: ProfileGalleryProps) {
   const ordered = [...images].sort((a, b) => a.sort_order - b.sort_order || a.id - b.id)
   const [busy, setBusy] = useState(false)
   const [file, setFile] = useState<File | null>(null)
@@ -205,6 +206,7 @@ export function ProfileGallery({ venueId, profileId, images, onChange }: Profile
         body,
       })
       onChange([...images, added])
+      onReload()
       setFile(null)
       if (inputRef.current) inputRef.current.value = ""
       toast.success("Image added.")
@@ -266,7 +268,10 @@ export function ProfileGallery({ venueId, profileId, images, onChange }: Profile
           first={index === 0}
           last={index === ordered.length - 1}
           busy={busy}
-          onSaved={(saved) => onChange(images.map((i) => (i.id === saved.id ? saved : i)))}
+          onSaved={(saved) => {
+            onChange(images.map((i) => (i.id === saved.id ? saved : i)))
+            onReload()
+          }}
           onRemove={() => remove(image)}
           onMove={(direction) => move(index, direction)}
         />

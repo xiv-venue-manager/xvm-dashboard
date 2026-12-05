@@ -69,6 +69,15 @@ describe("glyph messages collection", () => {
     expect(m.create).not.toHaveBeenCalled()
   })
 
+  it("counts a token's length in characters, not UTF-16 units", async () => {
+    const ok = await post({ name: "x", tokens: [{ type: "text", value: "😀".repeat(100) }] })
+    expect(ok.status).toBeLessThan(300)
+    expect(m.create).toHaveBeenCalledTimes(1)
+    const tooLong = await post({ name: "x", tokens: [{ type: "text", value: "😀".repeat(193) }] })
+    expect(tooLong.status).toBe(400)
+    expect(m.create).toHaveBeenCalledTimes(1)
+  })
+
   it("answers 401 without a session", async () => {
     m.session.mockResolvedValue(null)
     expect((await get()).status).toBe(401)

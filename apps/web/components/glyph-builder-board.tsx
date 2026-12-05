@@ -86,6 +86,7 @@ export function GlyphBuilderBoard({
   }
 
   function open(id: number | null) {
+    if (busy) return
     if (dirty) {
       setPendingOpen({ id })
       return
@@ -178,7 +179,7 @@ export function GlyphBuilderBoard({
             {messages.length} of {MAX_MESSAGES}
           </span>
         </div>
-        <Button type="button" variant="outline" className="w-full" onClick={() => open(null)}>
+        <Button type="button" variant="outline" className="w-full" onClick={() => open(null)} disabled={busy}>
           <Plus className="h-4 w-4" />
           New message
         </Button>
@@ -191,6 +192,7 @@ export function GlyphBuilderBoard({
                 <button
                   type="button"
                   onClick={() => open(message.id)}
+                  disabled={busy}
                   aria-current={message.id === selectedId}
                   className={`flex w-full items-center justify-between gap-2 rounded-md border px-3 py-2 text-left text-sm ${
                     message.id === selectedId
@@ -217,7 +219,7 @@ export function GlyphBuilderBoard({
             placeholder="Message name"
             aria-label="Message name"
             maxLength={100}
-            disabled={!canManage}
+            disabled={!canManage || busy}
           />
           {error && (
             <Alert variant="destructive">
@@ -229,6 +231,7 @@ export function GlyphBuilderBoard({
             value={text}
             onChange={(event) => setText(event.target.value)}
             rows={4}
+            readOnly={busy}
             aria-label="Message"
             placeholder="Type a message, then add symbols from the palette"
             style={{ fontFamily: EDITOR_FONT }}

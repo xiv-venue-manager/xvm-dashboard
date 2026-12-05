@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { GLYPH_CATEGORIES, allGlyphSymbols, glyphSymbolByKey } from "./glyph-symbols"
+import { GLYPH_CATEGORIES, allGlyphSymbols, glyphSymbolByKey, searchGlyphSymbols } from "./glyph-symbols"
 
 const MAX_GLYPH_SYMBOL_KEY_LENGTH = 64
 
@@ -32,5 +32,24 @@ describe("glyph symbol catalog", () => {
   it("finds a symbol by key", () => {
     expect(glyphSymbolByKey("BoxedLetterA")).toEqual({ key: "BoxedLetterA", name: "Boxed Letter A", codepoint: 0xe071 })
     expect(glyphSymbolByKey("NoSuchKey")).toBeUndefined()
+  })
+})
+
+describe("searchGlyphSymbols", () => {
+  it("matches the display name ignoring case and surrounding space", () => {
+    const keys = searchGlyphSymbols("  boxed letter a ").map((symbol) => symbol.key)
+    expect(keys).toContain("BoxedLetterA")
+  })
+
+  it("matches the key", () => {
+    expect(searchGlyphSymbols("HorizontalLine").map((symbol) => symbol.key)).toContain("HorizontalLine")
+  })
+
+  it("returns nothing for text that matches no symbol", () => {
+    expect(searchGlyphSymbols("zzzzzz")).toEqual([])
+  })
+
+  it("returns nothing for a blank query", () => {
+    expect(searchGlyphSymbols("   ")).toEqual([])
   })
 })

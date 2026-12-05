@@ -42,6 +42,7 @@ import {
   ClipboardList,
   UserRound,
   Crown,
+  Sparkles,
   ChevronDown,
   type LucideIcon,
 } from "lucide-react"
@@ -338,6 +339,7 @@ export function VenueSidebar({
         { href: `/dashboard/${venueSlug}/forms`, label: "Forms", icon: ClipboardList, roles: ["OWNER", "MANAGER"] },
         { href: `/dashboard/${venueSlug}/profiles`, label: "Profiles", icon: UserRound },
         { href: `/dashboard/${venueSlug}/vips`, label: "VIPs", icon: Crown },
+        { href: `/dashboard/${venueSlug}/glyph-builder`, label: "Glyph Builder", icon: Sparkles },
       ],
     },
     {

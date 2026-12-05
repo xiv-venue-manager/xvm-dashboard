@@ -2,6 +2,7 @@
 
 import Link from "next/link"
 import Image from "next/image"
+import { useEffect } from "react"
 import { usePathname } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { VenueSwitcher } from "./venue-switcher"
@@ -9,6 +10,7 @@ import { FeedbackDialog } from "./feedback-dialog"
 import { useSidebar } from "./sidebar-context"
 import { cn } from "@/lib/utils"
 import { useMounted } from "@/lib/use-mounted"
+import { ensureOpen, isGroupOpen, useGroupChoices } from "@/lib/sidebar-groups"
 import {
   Heart,
   Home,
@@ -31,6 +33,16 @@ import {
   DoorOpen,
   Smile,
   Zap,
+  ScrollText,
+  Quote,
+  Activity,
+  MessageSquareText,
+  Pin,
+  TrendingUp,
+  ClipboardList,
+  UserRound,
+  Crown,
+  ChevronDown,
   type LucideIcon,
 } from "lucide-react"
 
@@ -93,6 +105,14 @@ function NavContent({ venueSlug, venues, navGroups, pathname, userRole, onNaviga
   }
 
   const activeHref = computeActiveHref()
+  const activeGroupLabel =
+    navGroups.find((group) => filterItems(group.items, userRole).some((item) => item.href === activeHref))?.label ??
+    null
+  const { choices, setOpen } = useGroupChoices()
+
+  useEffect(() => {
+    if (activeGroupLabel) ensureOpen(activeGroupLabel)
+  }, [activeGroupLabel, pathname])
 
   return (
     <div className="flex flex-col h-full">
@@ -108,47 +128,60 @@ function NavContent({ venueSlug, venues, navGroups, pathname, userRole, onNaviga
           {navGroups.map((group) => {
             const filtered = filterItems(group.items, userRole)
             if (!filtered.length) return null
+            const open = isGroupOpen(choices, group.label, group.label === activeGroupLabel)
+            const listId = `nav-group-${group.label.toLowerCase().replace(/\W+/g, "-")}`
             return (
               <div key={group.label}>
-                <p className="grp-label px-3 mb-[8px]">{group.label}</p>
-                <div className="space-y-0.5">
-                  {filtered.map((item) => {
-                    const active = item.href === activeHref
-                    return (
-                      <Link
-                        key={item.href}
-                        href={item.href}
-                        onClick={onNavigate}
-                        className={cn(
-                          "flex items-center gap-3 px-3 py-[9px] rounded-lg text-[0.875rem] font-medium transition-colors border-l-2",
-                          active
-                            ? "bg-[var(--xiv-blue)] text-[var(--xiv-navy)] font-semibold border-[var(--xiv-blue)] shadow-[var(--glow-cta-soft)]"
-                            : "text-foreground hover:bg-[var(--blue-007)] border-transparent"
-                        )}
-                      >
-                        <item.icon
+                <button
+                  type="button"
+                  aria-expanded={open}
+                  aria-controls={listId}
+                  onClick={() => setOpen(group.label, !open)}
+                  className="grp-label mb-[8px] flex w-full items-center justify-between rounded px-3 text-left transition-colors hover:text-foreground"
+                >
+                  <span>{group.label}</span>
+                  <ChevronDown className={cn("h-3.5 w-3.5 shrink-0 transition-transform", !open && "-rotate-90")} />
+                </button>
+                {open && (
+                  <div id={listId} className="space-y-0.5">
+                    {filtered.map((item) => {
+                      const active = item.href === activeHref
+                      return (
+                        <Link
+                          key={item.href}
+                          href={item.href}
+                          onClick={onNavigate}
                           className={cn(
-                            "h-[18px] w-[18px] shrink-0 transition-colors",
-                            active ? "text-[var(--xiv-navy)]" : "text-muted-foreground"
+                            "flex items-center gap-3 px-3 py-[9px] rounded-lg text-[0.875rem] font-medium transition-colors border-l-2",
+                            active
+                              ? "bg-[var(--xiv-blue)] text-[var(--xiv-navy)] font-semibold border-[var(--xiv-blue)] shadow-[var(--glow-cta-soft)]"
+                              : "text-foreground hover:bg-[var(--blue-007)] border-transparent"
                           )}
-                        />
-                        <span className="flex-1">{item.label}</span>
-                        {item.badge !== undefined && item.badge !== null && (
-                          <span
+                        >
+                          <item.icon
                             className={cn(
-                              "text-[0.7rem] font-semibold px-2 py-px rounded-full min-w-[1.25rem] text-center",
-                              active
-                                ? "bg-[rgba(7,11,20,0.25)] text-[var(--xiv-navy)]"
-                                : "bg-[var(--blue-012)] text-[var(--xiv-blue)]"
+                              "h-[18px] w-[18px] shrink-0 transition-colors",
+                              active ? "text-[var(--xiv-navy)]" : "text-muted-foreground"
                             )}
-                          >
-                            {item.badge}
-                          </span>
-                        )}
-                      </Link>
-                    )
-                  })}
-                </div>
+                          />
+                          <span className="flex-1">{item.label}</span>
+                          {item.badge !== undefined && item.badge !== null && (
+                            <span
+                              className={cn(
+                                "text-[0.7rem] font-semibold px-2 py-px rounded-full min-w-[1.25rem] text-center",
+                                active
+                                  ? "bg-[rgba(7,11,20,0.25)] text-[var(--xiv-navy)]"
+                                  : "bg-[var(--blue-012)] text-[var(--xiv-blue)]"
+                              )}
+                            >
+                              {item.badge}
+                            </span>
+                          )}
+                        </Link>
+                      )
+                    })}
+                  </div>
+                )}
               </div>
             )
           })}
@@ -269,6 +302,11 @@ export function VenueSidebar({
           icon: Radio,
           badge: livePatronCount,
         },
+      ],
+    },
+    {
+      label: "Discord",
+      items: [
         {
           href: `/dashboard/${venueSlug}/reaction-roles`,
           label: "Reaction Roles",
@@ -281,6 +319,25 @@ export function VenueSidebar({
           icon: Zap,
           roles: ["OWNER", "MANAGER"],
         },
+        {
+          href: `/dashboard/${venueSlug}/stream-alerts`,
+          label: "Stream Alerts",
+          icon: Radio,
+          roles: ["OWNER", "MANAGER"],
+        },
+        {
+          href: `/dashboard/${venueSlug}/audit-log`,
+          label: "Audit Log",
+          icon: ScrollText,
+          roles: ["OWNER", "MANAGER"],
+        },
+        { href: `/dashboard/${venueSlug}/quote-board`, label: "Quote Board", icon: Quote },
+        { href: `/dashboard/${venueSlug}/embeds`, label: "Embeds", icon: MessageSquareText },
+        { href: `/dashboard/${venueSlug}/sticky-messages`, label: "Sticky Messages", icon: Pin },
+        { href: `/dashboard/${venueSlug}/leveling`, label: "Leveling", icon: TrendingUp },
+        { href: `/dashboard/${venueSlug}/forms`, label: "Forms", icon: ClipboardList, roles: ["OWNER", "MANAGER"] },
+        { href: `/dashboard/${venueSlug}/profiles`, label: "Profiles", icon: UserRound },
+        { href: `/dashboard/${venueSlug}/vips`, label: "VIPs", icon: Crown },
       ],
     },
     {
@@ -306,6 +363,12 @@ export function VenueSidebar({
           roles: ["OWNER", "MANAGER"],
         },
         { href: `/dashboard/${venueSlug}/timeline`, label: "Timeline", icon: Scroll },
+        {
+          href: `/dashboard/${venueSlug}/activity`,
+          label: "Activity Log",
+          icon: Activity,
+          roles: ["OWNER", "MANAGER"],
+        },
         {
           href: `/dashboard/${venueSlug}/patron-logs`,
           label: "Patron Logs",

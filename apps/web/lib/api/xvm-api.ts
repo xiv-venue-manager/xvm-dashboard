@@ -2831,6 +2831,1219 @@ export async function deleteAutoReactorRule(personToken: string, venueId: string
   return xvmFetch<void>(`/venues/${venueId}/auto-reactor-rules/${ruleId}`, { method: "DELETE" }, personToken)
 }
 
+export interface TrackedStreamRow {
+  id: number
+  twitch_username: string
+  twitch_user_id: string | null
+  channel_id: string
+  role_id: string | null
+  live_since: string | null
+  resolution_failed_at: string | null
+  is_live: boolean
+  created_at: string
+  updated_at: string
+}
+
+export interface TrackedStreamCreate {
+  twitch_username: string
+  channel_id: string
+  role_id?: string | null
+}
+
+export interface TrackedStreamUpdate {
+  channel_id?: string
+  role_id?: string | null
+}
+
+export async function listTrackedStreams(personToken: string, venueId: string): Promise<TrackedStreamRow[]> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<TrackedStreamRow[]>(`/venues/${venueId}/tracked-streams`, {}, personToken)
+}
+
+export async function createTrackedStream(
+  personToken: string,
+  venueId: string,
+  data: TrackedStreamCreate
+): Promise<TrackedStreamRow> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<TrackedStreamRow>(
+    `/venues/${venueId}/tracked-streams`,
+    { method: "POST", body: JSON.stringify(data) },
+    personToken
+  )
+}
+
+export async function updateTrackedStream(
+  personToken: string,
+  venueId: string,
+  streamId: number,
+  data: TrackedStreamUpdate
+): Promise<TrackedStreamRow> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<TrackedStreamRow>(
+    `/venues/${venueId}/tracked-streams/${streamId}`,
+    { method: "PATCH", body: JSON.stringify(data) },
+    personToken
+  )
+}
+
+export async function deleteTrackedStream(personToken: string, venueId: string, streamId: number): Promise<void> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<void>(`/venues/${venueId}/tracked-streams/${streamId}`, { method: "DELETE" }, personToken)
+}
+
+export interface AuditLogSettingsRow {
+  channel_id: string | null
+}
+
+export interface AuditLogEventRow {
+  event_key: string
+  enabled: boolean
+  color: number | null
+}
+
+export async function getAuditLogSettings(personToken: string, venueId: string): Promise<AuditLogSettingsRow> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<AuditLogSettingsRow>(`/venues/${venueId}/audit-log/settings`, {}, personToken)
+}
+
+export async function setAuditLogChannel(
+  personToken: string,
+  venueId: string,
+  channelId: string | null
+): Promise<AuditLogSettingsRow> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<AuditLogSettingsRow>(
+    `/venues/${venueId}/audit-log/settings`,
+    { method: "PUT", body: JSON.stringify({ channel_id: channelId }) },
+    personToken
+  )
+}
+
+export async function listAuditLogEvents(personToken: string, venueId: string): Promise<AuditLogEventRow[]> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<AuditLogEventRow[]>(`/venues/${venueId}/audit-log/events`, {}, personToken)
+}
+
+export async function configureAuditLogEvent(
+  personToken: string,
+  venueId: string,
+  eventKey: string,
+  color: number | null
+): Promise<AuditLogEventRow> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<AuditLogEventRow>(
+    `/venues/${venueId}/audit-log/events/${eventKey}`,
+    { method: "PUT", body: JSON.stringify({ enabled: true, color }) },
+    personToken
+  )
+}
+
+export async function stopAuditLogEvent(personToken: string, venueId: string, eventKey: string): Promise<void> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<void>(`/venues/${venueId}/audit-log/events/${eventKey}`, { method: "DELETE" }, personToken)
+}
+
+export interface QuoteBoardSettingsRow {
+  board_channel_id: string | null
+  emoji: string
+  reaction_threshold: number
+  allow_nsfw_sources: boolean
+  blacklisted_channel_ids: string[]
+}
+
+export interface QuoteBoardSettingsUpdate {
+  board_channel_id?: string | null
+  emoji?: string
+  reaction_threshold?: number
+  allow_nsfw_sources?: boolean
+  blacklisted_channel_ids?: string[]
+}
+
+export interface QuoteRow {
+  id: number
+  source_channel_id: string
+  source_message_id: string
+  author_id: string
+  quoted_by: string
+  content: string
+  attachment_url: string | null
+  attachment_spoiler: boolean
+  created_at: string
+}
+
+export async function getQuoteBoardSettings(personToken: string, venueId: string): Promise<QuoteBoardSettingsRow> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<QuoteBoardSettingsRow>(`/venues/${venueId}/quote-board/settings`, {}, personToken)
+}
+
+export async function updateQuoteBoardSettings(
+  personToken: string,
+  venueId: string,
+  data: QuoteBoardSettingsUpdate
+): Promise<QuoteBoardSettingsRow> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<QuoteBoardSettingsRow>(
+    `/venues/${venueId}/quote-board/settings`,
+    { method: "PUT", body: JSON.stringify(data) },
+    personToken
+  )
+}
+
+export async function listQuotes(
+  personToken: string,
+  venueId: string,
+  options: { limit?: number; beforeId?: number } = {}
+): Promise<QuoteRow[]> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  const query = new URLSearchParams()
+  if (options.limit !== undefined) query.set("limit", String(options.limit))
+  if (options.beforeId !== undefined) query.set("before_id", String(options.beforeId))
+  const qs = query.toString()
+  return xvmFetch<QuoteRow[]>(`/venues/${venueId}/quote-board/quotes${qs ? `?${qs}` : ""}`, {}, personToken)
+}
+
+export async function deleteQuote(personToken: string, venueId: string, quoteId: number): Promise<void> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<void>(`/venues/${venueId}/quote-board/quotes/${quoteId}`, { method: "DELETE" }, personToken)
+}
+
+export interface ActivityRow {
+  id: number
+  actor_person_id: number | null
+  actor_name: string | null
+  module: string
+  action: string
+  target_type: string | null
+  target_id: number | null
+  target_label: string | null
+  summary: string | null
+  source: string
+  created_at: string
+}
+
+export interface ActivityQuery {
+  module?: string
+  actorPersonId?: number
+  from?: string
+  to?: string
+  limit?: number
+}
+
+export async function listActivity(personToken: string, venueId: string, query: ActivityQuery = {}): Promise<ActivityRow[]> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  const search = new URLSearchParams()
+  if (query.module !== undefined) search.set("module", query.module)
+  if (query.actorPersonId !== undefined) search.set("actor_person_id", String(query.actorPersonId))
+  if (query.from !== undefined) search.set("from", query.from)
+  if (query.to !== undefined) search.set("to", query.to)
+  if (query.limit !== undefined) search.set("limit", String(query.limit))
+  const qs = search.toString()
+  return xvmFetch<ActivityRow[]>(`/venues/${venueId}/activity${qs ? `?${qs}` : ""}`, {}, personToken)
+}
+
+export interface EmbedFieldRow {
+  id: number
+  name: string
+  value: string
+  inline: boolean
+  sort_order: number
+}
+
+export interface EmbedRow {
+  id: number
+  name: string
+  title: string | null
+  description: string | null
+  color: number | null
+  url: string | null
+  timestamp_at: string | null
+  header_text: string | null
+  header_icon_url: string | null
+  header_url: string | null
+  footer_text: string | null
+  footer_icon_url: string | null
+  thumbnail_url: string | null
+  image_url: string | null
+  fields: EmbedFieldRow[]
+  created_at: string
+  updated_at: string
+}
+
+export interface EmbedWrite {
+  name: string
+  title: string | null
+  description: string | null
+  color: number | null
+  url: string | null
+  timestamp_at: string | null
+  header_text: string | null
+  header_icon_url: string | null
+  header_url: string | null
+  footer_text: string | null
+  footer_icon_url: string | null
+  thumbnail_url: string | null
+  image_url: string | null
+  fields: { name: string; value: string; inline: boolean }[]
+}
+
+export interface EmbedPostRow {
+  channel_id: string
+  message_id: string | null
+  posted_at: string | null
+}
+
+export async function createEmbed(personToken: string, venueId: string, data: EmbedWrite): Promise<EmbedRow> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<EmbedRow>(`/venues/${venueId}/embeds`, { method: "POST", body: JSON.stringify(data) }, personToken)
+}
+
+export async function updateEmbed(
+  personToken: string,
+  venueId: string,
+  embedId: number,
+  data: EmbedWrite
+): Promise<EmbedRow> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<EmbedRow>(
+    `/venues/${venueId}/embeds/${embedId}`,
+    { method: "PATCH", body: JSON.stringify(data) },
+    personToken
+  )
+}
+
+export async function deleteEmbed(personToken: string, venueId: string, embedId: number): Promise<void> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<void>(`/venues/${venueId}/embeds/${embedId}`, { method: "DELETE" }, personToken)
+}
+
+export async function listEmbeds(personToken: string, venueId: string): Promise<EmbedRow[]> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<EmbedRow[]>(`/venues/${venueId}/embeds`, {}, personToken)
+}
+
+export async function listEmbedPosts(personToken: string, venueId: string, embedId: number): Promise<EmbedPostRow[]> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<EmbedPostRow[]>(`/venues/${venueId}/embeds/${embedId}/posts`, {}, personToken)
+}
+
+export async function postEmbed(personToken: string, venueId: string, embedId: number, channelId: string): Promise<void> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<void>(
+    `/venues/${venueId}/embeds/${embedId}/posts`,
+    { method: "POST", body: JSON.stringify({ channel_id: channelId }) },
+    personToken
+  )
+}
+
+export type StickyImageSlot = "header_icon" | "footer_icon" | "thumbnail" | "image"
+
+export interface StickyRow {
+  id: number
+  channel_id: string
+  enabled: boolean
+  title: string | null
+  description: string | null
+  color: number | null
+  url: string | null
+  timestamp_at: string | null
+  header_text: string | null
+  header_url: string | null
+  footer_text: string | null
+  header_icon_url: string | null
+  footer_icon_url: string | null
+  thumbnail_url: string | null
+  image_url: string | null
+  created_at: string
+  updated_at: string
+}
+
+export interface StickyCreateData {
+  channel_id: string
+  enabled?: boolean
+  title?: string | null
+  description?: string | null
+  color?: number | null
+  url?: string | null
+  timestamp_at?: string | null
+  header_text?: string | null
+  header_url?: string | null
+  footer_text?: string | null
+}
+
+export interface StickyUpdateData {
+  channel_id?: string | null
+  enabled?: boolean | null
+  title?: string | null
+  description?: string | null
+  color?: number | null
+  url?: string | null
+  timestamp_at?: string | null
+  header_text?: string | null
+  header_url?: string | null
+  footer_text?: string | null
+}
+
+export async function listStickies(personToken: string, venueId: string): Promise<StickyRow[]> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<StickyRow[]>(`/venues/${venueId}/sticky-messages`, {}, personToken)
+}
+
+export async function createSticky(personToken: string, venueId: string, data: StickyCreateData): Promise<StickyRow> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<StickyRow>(`/venues/${venueId}/sticky-messages`, { method: "POST", body: JSON.stringify(data) }, personToken)
+}
+
+export async function updateSticky(
+  personToken: string,
+  venueId: string,
+  stickyId: number,
+  data: StickyUpdateData
+): Promise<StickyRow> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<StickyRow>(
+    `/venues/${venueId}/sticky-messages/${stickyId}`,
+    { method: "PATCH", body: JSON.stringify(data) },
+    personToken
+  )
+}
+
+export async function deleteSticky(personToken: string, venueId: string, stickyId: number): Promise<void> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<void>(`/venues/${venueId}/sticky-messages/${stickyId}`, { method: "DELETE" }, personToken)
+}
+
+export async function setStickyImage(
+  personToken: string,
+  venueId: string,
+  stickyId: number,
+  image: StickyImageSlot,
+  file: File | Blob
+): Promise<StickyRow> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  const form = new FormData()
+  form.append("file", file)
+  return xvmFetch<StickyRow>(`/venues/${venueId}/sticky-messages/${stickyId}/images/${image}`, { method: "PUT", body: form }, personToken)
+}
+
+export async function clearStickyImage(
+  personToken: string,
+  venueId: string,
+  stickyId: number,
+  image: StickyImageSlot
+): Promise<void> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<void>(`/venues/${venueId}/sticky-messages/${stickyId}/images/${image}`, { method: "DELETE" }, personToken)
+}
+
+export type LevelingSource =
+  | "patron.visit"
+  | "shift.completed"
+  | "transaction.logged"
+  | "event.attended"
+  | "discord.message"
+  | "discord.voice"
+  | "manual"
+
+export interface LevelingSettings {
+  xp_name: string
+  curve_quadratic: number
+  curve_linear: number
+  announcement_channel_id: string | null
+  excluded_channel_ids: string[]
+  excluded_role_ids: string[]
+  voice_needs_company: boolean
+}
+
+export type LevelingSettingsUpdate = Partial<LevelingSettings>
+
+export interface LevelingRuleRow {
+  id: number
+  source_key: LevelingSource
+  xp_amount: number
+  cooldown_seconds: number
+  enabled: boolean
+}
+
+export interface LevelingRuleCreate {
+  source_key: LevelingSource
+  xp_amount: number
+  cooldown_seconds?: number
+  enabled?: boolean
+}
+
+export interface LevelingRuleUpdate {
+  xp_amount?: number
+  cooldown_seconds?: number
+  enabled?: boolean
+}
+
+export interface LevelingTierRow {
+  id: number
+  name: string
+  min_level: number
+  color: number | null
+  icon: string | null
+  discord_role_id: string | null
+}
+
+export interface LevelingTierCreate {
+  name: string
+  min_level: number
+  color?: number | null
+  icon?: string | null
+  discord_role_id?: string | null
+}
+
+export type LevelingTierUpdate = Partial<LevelingTierCreate>
+
+export interface LevelingStanding {
+  person_id: number
+  name: string
+  discord_user_id: string | null
+  total_xp: number
+  level: number
+  xp_into_level: number
+  xp_for_next_level: number
+  tier: LevelingTierRow | null
+  updated_at: string
+}
+
+export interface LevelingAwardRow {
+  id: number
+  source_key: LevelingSource
+  xp_amount: number
+  note: string | null
+  awarded_at: string
+}
+
+export interface LevelingManualAward {
+  person_id: number
+  amount: number
+  note?: string | null
+}
+
+export interface LevelingAwardResult {
+  granted: boolean
+  leveled_up: boolean
+  previous_level: number
+  xp_amount: number
+  standing: LevelingStanding
+}
+
+export async function grantLevelingXp(personToken: string, venueId: string, data: LevelingManualAward): Promise<LevelingAwardResult> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<LevelingAwardResult>(`/venues/${venueId}/leveling/awards`, { method: "POST", body: JSON.stringify(data) }, personToken)
+}
+
+export async function getLevelingSettings(personToken: string, venueId: string): Promise<LevelingSettings> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<LevelingSettings>(`/venues/${venueId}/leveling/settings`, {}, personToken)
+}
+
+export async function updateLevelingSettings(
+  personToken: string,
+  venueId: string,
+  data: LevelingSettingsUpdate
+): Promise<LevelingSettings> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<LevelingSettings>(
+    `/venues/${venueId}/leveling/settings`,
+    { method: "PUT", body: JSON.stringify(data) },
+    personToken
+  )
+}
+
+export async function listLevelingRules(personToken: string, venueId: string): Promise<LevelingRuleRow[]> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<LevelingRuleRow[]>(`/venues/${venueId}/leveling/rules`, {}, personToken)
+}
+
+export async function createLevelingRule(
+  personToken: string,
+  venueId: string,
+  data: LevelingRuleCreate
+): Promise<LevelingRuleRow> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<LevelingRuleRow>(
+    `/venues/${venueId}/leveling/rules`,
+    { method: "POST", body: JSON.stringify(data) },
+    personToken
+  )
+}
+
+export async function updateLevelingRule(
+  personToken: string,
+  venueId: string,
+  ruleId: number,
+  data: LevelingRuleUpdate
+): Promise<LevelingRuleRow> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<LevelingRuleRow>(
+    `/venues/${venueId}/leveling/rules/${ruleId}`,
+    { method: "PATCH", body: JSON.stringify(data) },
+    personToken
+  )
+}
+
+export async function deleteLevelingRule(personToken: string, venueId: string, ruleId: number): Promise<void> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<void>(`/venues/${venueId}/leveling/rules/${ruleId}`, { method: "DELETE" }, personToken)
+}
+
+export async function listLevelingTiers(personToken: string, venueId: string): Promise<LevelingTierRow[]> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<LevelingTierRow[]>(`/venues/${venueId}/leveling/tiers`, {}, personToken)
+}
+
+export async function createLevelingTier(
+  personToken: string,
+  venueId: string,
+  data: LevelingTierCreate
+): Promise<LevelingTierRow> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<LevelingTierRow>(
+    `/venues/${venueId}/leveling/tiers`,
+    { method: "POST", body: JSON.stringify(data) },
+    personToken
+  )
+}
+
+export async function updateLevelingTier(
+  personToken: string,
+  venueId: string,
+  tierId: number,
+  data: LevelingTierUpdate
+): Promise<LevelingTierRow> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<LevelingTierRow>(
+    `/venues/${venueId}/leveling/tiers/${tierId}`,
+    { method: "PATCH", body: JSON.stringify(data) },
+    personToken
+  )
+}
+
+export async function deleteLevelingTier(personToken: string, venueId: string, tierId: number): Promise<void> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<void>(`/venues/${venueId}/leveling/tiers/${tierId}`, { method: "DELETE" }, personToken)
+}
+
+export async function getLevelingLeaderboard(
+  personToken: string,
+  venueId: string,
+  limit = 200
+): Promise<LevelingStanding[]> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<LevelingStanding[]>(`/venues/${venueId}/leveling/leaderboard?limit=${limit}`, {}, personToken)
+}
+
+export async function listLevelingAwards(
+  personToken: string,
+  venueId: string,
+  personId: number,
+  limit = 50
+): Promise<LevelingAwardRow[]> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<LevelingAwardRow[]>(
+    `/venues/${venueId}/leveling/members/${personId}/awards?limit=${limit}`,
+    {},
+    personToken
+  )
+}
+
+export type FormQuestionType = "short_text" | "long_text" | "single_select" | "multi_select"
+
+export interface FormQuestionRow {
+  id: number
+  prompt: string
+  question_type: FormQuestionType
+  required: boolean
+  sort_order: number
+  options: string[]
+}
+
+export interface FormRow {
+  id: number
+  name: string
+  description: string | null
+  pre_prompt: string | null
+  post_prompt: string | null
+  color: number | null
+  button_label: string
+  button_emoji: string | null
+  allow_multiple_responses: boolean
+  response_channel_id: string | null
+  thumbnail_url?: string | null
+  questions: FormQuestionRow[]
+  created_at: string
+  updated_at: string
+}
+
+export interface FormCreate {
+  name: string
+}
+
+export interface FormUpdate {
+  name?: string | null
+  description?: string | null
+  pre_prompt?: string | null
+  post_prompt?: string | null
+  color?: number | null
+  button_label?: string | null
+  button_emoji?: string | null
+  allow_multiple_responses?: boolean | null
+  response_channel_id?: string | null
+}
+
+export interface QuestionCreate {
+  prompt: string
+  question_type?: FormQuestionType
+  required?: boolean
+}
+
+export interface QuestionUpdate {
+  prompt?: string | null
+  question_type?: FormQuestionType | null
+  required?: boolean | null
+  sort_order?: number | null
+  options?: string[] | null
+}
+
+export interface FormPostRow {
+  channel_id: string
+  message_id: string | null
+  posted_at: string | null
+}
+
+export interface FormResponseRow {
+  id: number
+  form_id: number
+  discord_user_id: string
+  submitted_at: string | null
+  answers: Array<Record<string, unknown>>
+  created_at: string
+  updated_at: string
+}
+
+export async function listForms(personToken: string, venueId: string): Promise<FormRow[]> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<FormRow[]>(`/venues/${venueId}/forms`, {}, personToken)
+}
+
+export async function createForm(personToken: string, venueId: string, data: FormCreate): Promise<FormRow> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<FormRow>(`/venues/${venueId}/forms`, { method: "POST", body: JSON.stringify(data) }, personToken)
+}
+
+export async function updateForm(personToken: string, venueId: string, formId: number, data: FormUpdate): Promise<FormRow> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<FormRow>(`/venues/${venueId}/forms/${formId}`, { method: "PATCH", body: JSON.stringify(data) }, personToken)
+}
+
+export async function deleteForm(personToken: string, venueId: string, formId: number): Promise<void> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<void>(`/venues/${venueId}/forms/${formId}`, { method: "DELETE" }, personToken)
+}
+
+export async function setFormThumbnail(personToken: string, venueId: string, formId: number, file: File | Blob): Promise<FormRow> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  const form = new FormData()
+  form.append("file", file)
+  return xvmFetch<FormRow>(`/venues/${venueId}/forms/${formId}/thumbnail`, { method: "PUT", body: form }, personToken)
+}
+
+export async function clearFormThumbnail(personToken: string, venueId: string, formId: number): Promise<void> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<void>(`/venues/${venueId}/forms/${formId}/thumbnail`, { method: "DELETE" }, personToken)
+}
+
+export async function createFormQuestion(
+  personToken: string,
+  venueId: string,
+  formId: number,
+  data: QuestionCreate
+): Promise<FormQuestionRow> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<FormQuestionRow>(
+    `/venues/${venueId}/forms/${formId}/questions`,
+    { method: "POST", body: JSON.stringify(data) },
+    personToken
+  )
+}
+
+export async function updateFormQuestion(
+  personToken: string,
+  venueId: string,
+  formId: number,
+  questionId: number,
+  data: QuestionUpdate
+): Promise<FormQuestionRow> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<FormQuestionRow>(
+    `/venues/${venueId}/forms/${formId}/questions/${questionId}`,
+    { method: "PATCH", body: JSON.stringify(data) },
+    personToken
+  )
+}
+
+export async function deleteFormQuestion(personToken: string, venueId: string, formId: number, questionId: number): Promise<void> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<void>(`/venues/${venueId}/forms/${formId}/questions/${questionId}`, { method: "DELETE" }, personToken)
+}
+
+export async function listFormPosts(personToken: string, venueId: string, formId: number): Promise<FormPostRow[]> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<FormPostRow[]>(`/venues/${venueId}/forms/${formId}/posts`, {}, personToken)
+}
+
+export async function postForm(personToken: string, venueId: string, formId: number, data: { channel_id: string }): Promise<void> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<void>(`/venues/${venueId}/forms/${formId}/posts`, { method: "POST", body: JSON.stringify(data) }, personToken)
+}
+
+export async function listFormResponses(
+  personToken: string,
+  venueId: string,
+  formId: number,
+  options: { limit?: number; beforeId?: number } = {}
+): Promise<FormResponseRow[]> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  const query = new URLSearchParams()
+  if (options.limit !== undefined) query.set("limit", String(options.limit))
+  if (options.beforeId !== undefined) query.set("before_id", String(options.beforeId))
+  const qs = query.size > 0 ? `?${query}` : ""
+  return xvmFetch<FormResponseRow[]>(`/venues/${venueId}/forms/${formId}/responses${qs}`, {}, personToken)
+}
+
+export type ProfileStatus = "draft" | "pending" | "approved" | "rejected"
+
+export interface ProfileImageRow {
+  id: number
+  image_url: string
+  caption: string | null
+  sort_order: number
+}
+
+export interface ProfileRow {
+  id: number
+  person_id: number
+  owner_discord_id?: string | null
+  character_name: string
+  status: ProfileStatus
+  is_primary: boolean
+  color: number | null
+  jobs: string | null
+  rates: string | null
+  data_center: string | null
+  world: string | null
+  gender: string | null
+  gender_custom: string | null
+  pronouns: string | null
+  pronouns_custom: string | null
+  race: string | null
+  race_custom: string | null
+  clan: string | null
+  clan_custom: string | null
+  orientation: string | null
+  orientation_custom: string | null
+  height: string | null
+  age: string | null
+  pairing_code: string | null
+  pairing_code_type: string | null
+  pairing_code_type_custom: string | null
+  likes: string | null
+  dislikes: string | null
+  personality: string | null
+  about_me: string | null
+  thumbnail_url: string | null
+  main_image_url: string | null
+  images: ProfileImageRow[]
+  submitted_at: string | null
+  reviewed_at: string | null
+  reviewed_by_person_id: number | null
+  rejection_reason: string | null
+  created_at: string
+  updated_at: string
+}
+
+export interface ProfileCreate {
+  character_name: string
+}
+
+export type ProfileUpdate = Partial<Omit<ProfileRow, "id" | "person_id" | "owner_discord_id" | "status" | "is_primary" | "thumbnail_url" | "main_image_url" | "images" | "submitted_at" | "reviewed_at" | "reviewed_by_person_id" | "rejection_reason" | "created_at" | "updated_at">>
+
+export interface ProfileReject {
+  reason: string
+}
+
+export interface ProfileImageUpdate {
+  caption?: string | null
+  sort_order?: number | null
+}
+
+export interface ProfilePostRow {
+  channel_id: string
+  message_id: string | null
+  posted_at: string | null
+}
+
+export interface ProfileSettings {
+  approval_required: boolean
+}
+
+export async function listProfiles(
+  personToken: string,
+  venueId: string,
+  filter: { mine?: boolean; pending?: boolean } = {}
+): Promise<ProfileRow[]> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  const query = new URLSearchParams()
+  if (filter.mine) query.set("mine", "true")
+  if (filter.pending) query.set("pending", "true")
+  const qs = query.size > 0 ? `?${query}` : ""
+  return xvmFetch<ProfileRow[]>(`/venues/${venueId}/profiles${qs}`, {}, personToken)
+}
+
+export async function createProfile(personToken: string, venueId: string, data: ProfileCreate): Promise<ProfileRow> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<ProfileRow>(`/venues/${venueId}/profiles`, { method: "POST", body: JSON.stringify(data) }, personToken)
+}
+
+export async function updateProfile(personToken: string, venueId: string, profileId: number, data: ProfileUpdate): Promise<ProfileRow> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<ProfileRow>(`/venues/${venueId}/profiles/${profileId}`, { method: "PATCH", body: JSON.stringify(data) }, personToken)
+}
+
+export async function deleteProfile(personToken: string, venueId: string, profileId: number): Promise<void> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<void>(`/venues/${venueId}/profiles/${profileId}`, { method: "DELETE" }, personToken)
+}
+
+export type ProfileAction = "primary" | "submit" | "approve"
+
+export async function profileAction(personToken: string, venueId: string, profileId: number, action: ProfileAction): Promise<ProfileRow> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<ProfileRow>(
+    `/venues/${venueId}/profiles/${profileId}/${action}`,
+    { method: action === "primary" ? "PUT" : "POST" },
+    personToken
+  )
+}
+
+export async function rejectProfile(personToken: string, venueId: string, profileId: number, data: ProfileReject): Promise<ProfileRow> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<ProfileRow>(`/venues/${venueId}/profiles/${profileId}/reject`, { method: "POST", body: JSON.stringify(data) }, personToken)
+}
+
+export type ProfileImageSlot = "thumbnail" | "main-image"
+
+export async function setProfileImage(
+  personToken: string,
+  venueId: string,
+  profileId: number,
+  slot: ProfileImageSlot,
+  file: File | Blob
+): Promise<ProfileRow> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  const form = new FormData()
+  form.append("file", file)
+  return xvmFetch<ProfileRow>(`/venues/${venueId}/profiles/${profileId}/${slot}`, { method: "PUT", body: form }, personToken)
+}
+
+export async function clearProfileImage(personToken: string, venueId: string, profileId: number, slot: ProfileImageSlot): Promise<void> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<void>(`/venues/${venueId}/profiles/${profileId}/${slot}`, { method: "DELETE" }, personToken)
+}
+
+export async function addProfileGalleryImage(personToken: string, venueId: string, profileId: number, file: File | Blob): Promise<ProfileImageRow> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  const form = new FormData()
+  form.append("file", file)
+  return xvmFetch<ProfileImageRow>(`/venues/${venueId}/profiles/${profileId}/images`, { method: "POST", body: form }, personToken)
+}
+
+export async function updateProfileGalleryImage(
+  personToken: string,
+  venueId: string,
+  profileId: number,
+  imageId: number,
+  data: ProfileImageUpdate
+): Promise<ProfileImageRow> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<ProfileImageRow>(
+    `/venues/${venueId}/profiles/${profileId}/images/${imageId}`,
+    { method: "PATCH", body: JSON.stringify(data) },
+    personToken
+  )
+}
+
+export async function deleteProfileGalleryImage(personToken: string, venueId: string, profileId: number, imageId: number): Promise<void> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<void>(`/venues/${venueId}/profiles/${profileId}/images/${imageId}`, { method: "DELETE" }, personToken)
+}
+
+export async function listProfilePosts(personToken: string, venueId: string, profileId: number): Promise<ProfilePostRow[]> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<ProfilePostRow[]>(`/venues/${venueId}/profiles/${profileId}/posts`, {}, personToken)
+}
+
+export async function postProfile(personToken: string, venueId: string, profileId: number, data: { channel_id: string }): Promise<void> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<void>(`/venues/${venueId}/profiles/${profileId}/posts`, { method: "POST", body: JSON.stringify(data) }, personToken)
+}
+
+export async function takeDownProfile(personToken: string, venueId: string, profileId: number): Promise<void> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<void>(`/venues/${venueId}/profiles/${profileId}/posts`, { method: "DELETE" }, personToken)
+}
+
+export async function getProfileSettings(personToken: string, venueId: string): Promise<ProfileSettings> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<ProfileSettings>(`/venues/${venueId}/profile-settings`, {}, personToken)
+}
+
+export async function updateProfileSettings(personToken: string, venueId: string, data: ProfileSettings): Promise<ProfileSettings> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<ProfileSettings>(`/venues/${venueId}/profile-settings`, { method: "PUT", body: JSON.stringify(data) }, personToken)
+}
+
+export type PerkRepeatability = "once" | "weekly" | "monthly" | "unlimited"
+export type VipPostKind = "perks" | "roster"
+
+export interface PersonRow {
+  id: number
+  display_name: string
+}
+
+export interface DiscordPersonResolve {
+  discord_user_id: string
+  display_name: string
+}
+
+export interface VipPerkRow {
+  id: number
+  tier_id: number
+  name: string
+  description: string | null
+  repeatability: PerkRepeatability
+  sort_order: number
+}
+
+export interface VipTierRow {
+  id: number
+  name: string
+  description: string | null
+  cost: number
+  color: number | null
+  discord_role_id: string | null
+  sort_order: number
+  perks: VipPerkRow[]
+}
+
+export interface VipTierCreate {
+  name: string
+  description?: string | null
+  cost?: number
+  color?: number | null
+  discord_role_id?: string | null
+  sort_order?: number
+}
+
+export type VipTierUpdate = Partial<VipTierCreate>
+
+export interface VipPerkCreate {
+  name: string
+  description?: string | null
+  repeatability?: PerkRepeatability
+  sort_order?: number
+}
+
+export type VipPerkUpdate = Partial<VipPerkCreate>
+
+export interface VipRow {
+  id: number
+  person_id: number
+  person_name: string
+  tier_id: number | null
+  tier_name: string
+  started_at: string
+  expires_at: string | null
+  ended_at: string | null
+  ended_reason: string | null
+  granted_by_person_id: number | null
+  notes: string | null
+  is_active: boolean
+}
+
+export interface VipGrant {
+  person_id: number
+  tier_id: number
+  expires_at?: string | null
+  notes?: string | null
+}
+
+export interface VipUpdate {
+  expires_at?: string | null
+  notes?: string | null
+}
+
+export interface VipReassign {
+  tier_id: number
+}
+
+export interface VipPerkStanding {
+  perk: VipPerkRow
+  redeemable: boolean
+  free_at: string | null
+}
+
+export interface VipRedemptionRow {
+  id: number
+  membership_id: number
+  perk_id: number | null
+  perk_name: string
+  note: string | null
+  redeemed_at: string
+  fulfilled_at: string | null
+  fulfilled_by_person_id: number | null
+}
+
+export interface VipRedeemCreate {
+  perk_id: number
+  note?: string | null
+}
+
+export interface VipSettings {
+  warning_days?: number | null
+}
+
+export interface VipSettingsUpdate {
+  warning_days?: number | null
+}
+
+export interface VipPostRow {
+  kind: VipPostKind
+  channel_id: string
+  message_id: string | null
+  posted_at: string | null
+}
+
+export interface VipPostCreate {
+  kind: VipPostKind
+  channel_id: string
+}
+
+export async function resolveDiscordPerson(personToken: string, venueId: string, data: DiscordPersonResolve): Promise<PersonRow> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<PersonRow>(`/venues/${venueId}/people/resolve`, { method: "POST", body: JSON.stringify(data) }, personToken)
+}
+
+export async function listVipTiers(personToken: string, venueId: string): Promise<VipTierRow[]> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<VipTierRow[]>(`/venues/${venueId}/vips/tiers`, {}, personToken)
+}
+
+export async function createVipTier(personToken: string, venueId: string, data: VipTierCreate): Promise<VipTierRow> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<VipTierRow>(`/venues/${venueId}/vips/tiers`, { method: "POST", body: JSON.stringify(data) }, personToken)
+}
+
+export async function updateVipTier(personToken: string, venueId: string, tierId: number, data: VipTierUpdate): Promise<VipTierRow> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<VipTierRow>(`/venues/${venueId}/vips/tiers/${tierId}`, { method: "PATCH", body: JSON.stringify(data) }, personToken)
+}
+
+export async function deleteVipTier(personToken: string, venueId: string, tierId: number): Promise<void> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<void>(`/venues/${venueId}/vips/tiers/${tierId}`, { method: "DELETE" }, personToken)
+}
+
+export async function createVipPerk(personToken: string, venueId: string, tierId: number, data: VipPerkCreate): Promise<VipPerkRow> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<VipPerkRow>(`/venues/${venueId}/vips/tiers/${tierId}/perks`, { method: "POST", body: JSON.stringify(data) }, personToken)
+}
+
+export async function updateVipPerk(personToken: string, venueId: string, perkId: number, data: VipPerkUpdate): Promise<VipPerkRow> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<VipPerkRow>(`/venues/${venueId}/vips/perks/${perkId}`, { method: "PATCH", body: JSON.stringify(data) }, personToken)
+}
+
+export async function deleteVipPerk(personToken: string, venueId: string, perkId: number): Promise<void> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<void>(`/venues/${venueId}/vips/perks/${perkId}`, { method: "DELETE" }, personToken)
+}
+
+export async function listVips(personToken: string, venueId: string, options: { includeEnded?: boolean } = {}): Promise<VipRow[]> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  const qs = options.includeEnded ? "?include_ended=true" : ""
+  return xvmFetch<VipRow[]>(`/venues/${venueId}/vips${qs}`, {}, personToken)
+}
+
+export async function grantVip(personToken: string, venueId: string, data: VipGrant): Promise<VipRow> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<VipRow>(`/venues/${venueId}/vips`, { method: "POST", body: JSON.stringify(data) }, personToken)
+}
+
+export async function updateVip(personToken: string, venueId: string, vipId: number, data: VipUpdate): Promise<VipRow> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<VipRow>(`/venues/${venueId}/vips/${vipId}`, { method: "PATCH", body: JSON.stringify(data) }, personToken)
+}
+
+export async function reassignVip(personToken: string, venueId: string, vipId: number, data: VipReassign): Promise<VipRow> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<VipRow>(`/venues/${venueId}/vips/${vipId}/reassign`, { method: "POST", body: JSON.stringify(data) }, personToken)
+}
+
+export async function endVip(personToken: string, venueId: string, vipId: number): Promise<VipRow> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<VipRow>(`/venues/${venueId}/vips/${vipId}/end`, { method: "POST" }, personToken)
+}
+
+export async function listVipPerks(personToken: string, venueId: string, vipId: number): Promise<VipPerkStanding[]> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<VipPerkStanding[]>(`/venues/${venueId}/vips/${vipId}/perks`, {}, personToken)
+}
+
+export async function listVipRedemptions(personToken: string, venueId: string, vipId: number): Promise<VipRedemptionRow[]> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<VipRedemptionRow[]>(`/venues/${venueId}/vips/${vipId}/redemptions`, {}, personToken)
+}
+
+export async function redeemVipPerk(personToken: string, venueId: string, vipId: number, data: VipRedeemCreate): Promise<VipRedemptionRow> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<VipRedemptionRow>(`/venues/${venueId}/vips/${vipId}/redeem`, { method: "POST", body: JSON.stringify(data) }, personToken)
+}
+
+export async function fulfillVipRedemption(personToken: string, venueId: string, redemptionId: number): Promise<VipRedemptionRow> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<VipRedemptionRow>(`/venues/${venueId}/vips/redemptions/${redemptionId}/fulfill`, { method: "POST" }, personToken)
+}
+
+export async function getVipSettings(personToken: string, venueId: string): Promise<VipSettings> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<VipSettings>(`/venues/${venueId}/vips/settings`, {}, personToken)
+}
+
+export async function updateVipSettings(personToken: string, venueId: string, data: VipSettingsUpdate): Promise<VipSettings> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<VipSettings>(`/venues/${venueId}/vips/settings`, { method: "PUT", body: JSON.stringify(data) }, personToken)
+}
+
+export async function listVipPosts(personToken: string, venueId: string): Promise<VipPostRow[]> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<VipPostRow[]>(`/venues/${venueId}/vips/posts`, {}, personToken)
+}
+
+export async function createVipPost(personToken: string, venueId: string, data: VipPostCreate): Promise<void> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<void>(`/venues/${venueId}/vips/posts`, { method: "POST", body: JSON.stringify(data) }, personToken)
+}
+
+export async function deleteVipPost(personToken: string, venueId: string, kind: VipPostKind, channelId: string): Promise<void> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<void>(`/venues/${venueId}/vips/posts/${kind}/${channelId}`, { method: "DELETE" }, personToken)
+}
+
 export async function listModules(personToken: string, venueId: string): Promise<ModuleRow[]> {
   if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
   return xvmFetch<ModuleRow[]>(`/venues/${venueId}/modules`, {}, personToken)

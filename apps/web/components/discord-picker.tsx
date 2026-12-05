@@ -131,9 +131,12 @@ export function DiscordOptionPicker({
   id,
   className,
   actions,
+  onCommit,
 }: {
   value: string
   onChange: (value: string) => void
+  /** Called with a chosen dropdown value, or a typed value when the field loses focus. Typing alone only calls onChange. */
+  onCommit?: (value: string) => void
   disabled?: boolean
   placeholder: string
   ariaLabel: string
@@ -158,6 +161,7 @@ export function DiscordOptionPicker({
             id={id}
             value={value}
             onChange={(event) => onChange(event.target.value)}
+            onBlur={() => value !== "" && onCommit?.(value)}
             placeholder={placeholder}
             disabled={disabled}
             maxLength={20}
@@ -193,7 +197,14 @@ export function DiscordOptionPicker({
   return (
     <div className="w-full space-y-1">
       <div className="flex flex-wrap items-center gap-2">
-        <Select value={value} onValueChange={onChange} disabled={disabled}>
+        <Select
+          value={value}
+          onValueChange={(next) => {
+            onChange(next)
+            onCommit?.(next)
+          }}
+          disabled={disabled}
+        >
           <SelectTrigger id={id} size="sm" className={cn("w-44", className)} aria-label={ariaLabel}>
             <SelectValue placeholder={placeholder} />
           </SelectTrigger>
@@ -283,10 +294,12 @@ export function ChannelPicker({
   disabled,
   id,
   className,
+  onCommit,
 }: {
   venueId: string
   value: string
   onChange: (value: string) => void
+  onCommit?: (value: string) => void
   disabled?: boolean
   id?: string
   className?: string
@@ -297,6 +310,7 @@ export function ChannelPicker({
     <DiscordOptionPicker
       value={value}
       onChange={onChange}
+      onCommit={onCommit}
       options={options}
       loading={loading}
       problem={problem}

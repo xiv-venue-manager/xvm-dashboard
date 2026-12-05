@@ -325,6 +325,13 @@ describe("requireRoleInGuild", () => {
     ).toEqual({ ok: true })
   })
 
+  it("accepts a role the bot only mentions even when it has Administrator, but still not one outside the server", async () => {
+    expect(await requireRoleInGuild("user-1", "vn_1", ADMIN_ROLE, null, { mentionOnly: true })).toEqual({ ok: true })
+    expect(
+      await refusal(await requireRoleInGuild("user-1", "vn_1", "1409616350337962011", null, { mentionOnly: true }))
+    ).toMatchObject({ status: 400, body: { error: "role_not_in_guild" } })
+  })
+
   it("keeps an unsafe role the row already holds, so an unrelated edit is not refused", async () => {
     expect(await check(ADMIN_ROLE, ADMIN_ROLE)).toEqual({ ok: true })
   })

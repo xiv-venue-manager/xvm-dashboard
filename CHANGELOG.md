@@ -4,6 +4,19 @@ All notable changes to the XIV Venue Manager dashboard are listed here, newest f
 
 ## [Unreleased]
 
+### Added
+- A Discord group in the venue sidebar, and sidebar groups that collapse. Only the group holding the current page starts open, and your choice is remembered in the browser.
+- Activity Log page: managers can see who did what at the venue, in which part of the app, and when.
+- Audit Log page: managers choose the channel that mirrors the server's Discord events, and which events it mirrors.
+- Embeds page: write a rich embed beside a live preview that looks like Discord, then post it.
+- Forms page: build applications and questionnaires, post them, and read the responses.
+- Leveling page: the leaderboard, the XP rules and the tiers, with a way for managers to grant XP by hand.
+- Profiles page: members' character sheets, with managers able to require approval, send a sheet back with a reason, and approve it.
+- Quote Board page: set up the board and browse or remove its quotes.
+- Sticky Messages page: set up the embeds the bot keeps at the bottom of a channel.
+- Stream Alerts page: choose the Twitch streamers the bot announces, the channel, and a role to ping.
+- VIPs page: tiers, members, perks and redemptions.
+
 ## [2026-12-01]
 
 ### Added

@@ -292,3 +292,11 @@ export function allGlyphSymbols(): GlyphSymbol[] {
 export function glyphSymbolByKey(key: string): GlyphSymbol | undefined {
   return allGlyphSymbols().find((symbol) => symbol.key === key)
 }
+
+export function searchGlyphSymbols(query: string): GlyphSymbol[] {
+  const needle = query.trim().toLowerCase()
+  if (!needle) return []
+  return allGlyphSymbols().filter(
+    (symbol) => symbol.name.toLowerCase().includes(needle) || symbol.key.toLowerCase().includes(needle)
+  )
+}

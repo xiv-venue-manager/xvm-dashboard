@@ -18,6 +18,8 @@ From FroggeSchemas `glyph_builder.py`; the page must match them exactly.
 - A message is an ordered list of tokens: `{type: "text", value}` or `{type: "symbol", value: <catalog key>}`.
 - Rendered string: text values verbatim, each symbol replaced by its codepoint, a key missing from the catalog skipped.
 - Length: text counts its own length, each known symbol counts 3. Cap 192, from in-game testing of the Party Finder description box.
+- Confirmed in game on 2026-12-05 with GlyphProbe: 20 letters leave 172 of 192, and 20 of a boxed letter, of an extra (BoxedE) and of a box-drawing line each leave 132. Every symbol kind costs 3, including box-drawing.
+- The description box also shows only about two lines. A paste of 117 letters stopped there with 75 left. The counter bounds characters, not width, so the page tells people a long message may not fit on screen even under the cap.
 - A PATCH replaces the whole token list. Up to 100 messages a venue, names unique ignoring case.
 
 ## Editor
@@ -64,7 +66,7 @@ From FroggeSchemas `glyph_builder.py`; the page must match them exactly.
 - Vitest on `lib/glyph-message.ts`: round trip, stale keys skipped, box-drawing characters, adjacent text merged, no empty text tokens, the 192 boundary, a length check against hand-computed bot values.
 - Vitest on the route handlers and API wrappers, following the existing rooms tests.
 - Live check on the local dev server: insert, backspace, copy, save, reopen, over-limit, duplicate name, member view.
-- One in-game check, done by Ehno, before the page is called finished: paste a long message with symbols into the Party Finder description box and confirm the cut-off matches the counter. This also settles whether box-drawing symbols cost 3.
+- The in-game cost check is done (see Rules). After the page is built, paste one saved message from it into the description box and confirm the box's "left" number equals 192 minus the page's counter.
 - `pnpm run typecheck`, `pnpm run lint`, and the full `vitest run`.
 
 ## Out of scope

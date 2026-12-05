@@ -40,7 +40,7 @@ From FroggeSchemas `glyph_builder.py`; the page must match them exactly.
 
 - Left: saved messages, each with name and used/192. "New message" at the top, and "n of 100".
 - Right, top: name field, text box, counter (neutral, amber from 90%, red over 192), Copy. Managers also get Save and Delete.
-- Right, bottom: palette. Category tabs, a search-by-name field, a grid of `GlyphIcon` buttons with the symbol name as tooltip and accessible label. All 179 symbols appear; the extras sit in their own categories.
+- Right, bottom: palette. A category dropdown (17 categories do not fit a row of tabs), a search-by-name field that searches every category, a grid of `GlyphIcon` buttons with the symbol name as tooltip and accessible label. All 179 symbols appear; the extras sit in their own categories.
 - Over 192: Save is disabled and the counter is red. Copy stays enabled.
 - Stacks to one column on narrow screens.
 

@@ -18,7 +18,7 @@ From FroggeSchemas `glyph_builder.py`; the page must match them exactly.
 - A message is an ordered list of tokens: `{type: "text", value}` or `{type: "symbol", value: <catalog key>}`.
 - Rendered string: text values verbatim, each symbol replaced by its codepoint, a key missing from the catalog skipped.
 - Length: text counts its own length, each known symbol counts 3. Cap 192, from in-game testing of the Party Finder description box.
-- Confirmed in game on 2026-12-05 with GlyphProbe: 20 letters leave 172 of 192, and 20 of a boxed letter, of an extra (BoxedE) and of a box-drawing line each leave 132. Every symbol kind costs 3, including box-drawing.
+- Confirmed in game on 2026-12-05 with GlyphProbe: 20 letters leave 172 of 192, and 20 of a boxed letter, of an extra (BoxedE) each leave 132, and the box-drawing line tested (U+2500) also left 132. Every symbol kind costs 3. The catalog's box-drawing symbols are the heavy lines from U+2501, same Unicode block; U+2501 itself is still to be re-checked.
 - The description box also shows only about two lines. A paste of 117 letters stopped there with 75 left. The counter bounds characters, not width, so the page tells people a long message may not fit on screen even under the cap.
 - A PATCH replaces the whole token list. Up to 100 messages a venue, names unique ignoring case.
 
@@ -27,7 +27,7 @@ From FroggeSchemas `glyph_builder.py`; the page must match them exactly.
 - A text box holds one string. Symbols are real characters drawn with the game font: `font-family` lists `--font-ffxiv-glyphs` first, then the page font, so letters fall through to the page font.
 - A palette inserts the chosen symbol at the caret. Nobody types codes.
 - Backspace, selection, paste and undo are the browser's. Every catalog symbol is one UTF-16 unit.
-- The 24 box-drawing symbols are ordinary Unicode, not in the subset font, so they draw in the fallback font. Cosmetic only.
+- The 14 box-drawing symbols are ordinary Unicode, not in the subset font, so they draw in the fallback font. Cosmetic only.
 - A typed or pasted box-drawing character counts as a symbol (3), the same as a symbol token.
 
 ### Conversion
@@ -48,14 +48,14 @@ From FroggeSchemas `glyph_builder.py`; the page must match them exactly.
 
 - Opening one replaces the box. With unsaved edits, ask first.
 - Save: POST for a new message, PATCH with the full token list for an existing one.
-- A duplicate name (409) shows next to the name field. Other failures show a toast.
+- A duplicate name (409) shows next to the name field. Other failures show in an Alert, as the rooms board does.
 - Delete asks for confirmation. Rename is a name edit plus Save.
 
 ## Code
 
 - `lib/glyph-message.ts`: `textToTokens`, `tokensToText`, `glyphLength`, `GLYPH_MESSAGE_LIMIT = 192`, `GLYPH_SYMBOL_COST = 3`, token types. Pure, no React.
 - `lib/api/xvm-api.ts`: `listGlyphMessages`, `createGlyphMessage`, `updateGlyphMessage`, `deleteGlyphMessage`, shaped like `listRooms` and friends.
-- `app/api/venues/[slug]/glyph-messages` route handlers, shaped like the rooms routes.
+- `app/api/venues/[venueId]/glyph-messages` route handlers (collection and `[messageId]`), shaped like the rooms routes.
 - `app/dashboard/[slug]/glyph-builder/page.tsx`: server page that loads the list, as the rooms page does, then renders the board.
 - `components/glyph-builder-board.tsx` (list, name, counter, actions) and `components/glyph-palette.tsx` (tabs, search, grid).
 - `components/venue-sidebar.tsx`: the nav item in the Discord group.

@@ -8,11 +8,21 @@ const GROUP_DEFINITIONS: { name: string; categories: string[] }[] = [
   { name: "Roman Numerals", categories: ["Boxed Roman Numerals"] },
   { name: "Number Symbols", categories: ["Number Symbols"] },
   { name: "Octagonal Numerals", categories: ["Octagonal Numerals"] },
-  { name: "Markers", categories: ["Markers"] },
-  { name: "Mouse Symbols", categories: ["Mouse Symbols"] },
-  { name: "Symbols", categories: ["Regular Symbols", "Unique Glyphs", "More Symbols", "Other Symbols"] },
-  { name: "Box Drawing", categories: ["Unicode Box Drawing"] },
-  { name: "Tags", categories: ["IME Mode Tags", "Level Tags", "Clock Tags"] },
+  {
+    name: "Symbols",
+    categories: [
+      "Regular Symbols",
+      "Unique Glyphs",
+      "More Symbols",
+      "Other Symbols",
+      "Markers",
+      "Mouse Symbols",
+      "Unicode Box Drawing",
+      "IME Mode Tags",
+      "Level Tags",
+      "Clock Tags",
+    ],
+  },
 ]
 
 export const GLYPH_GROUPS: GlyphGroup[] = GROUP_DEFINITIONS.map((definition) => ({

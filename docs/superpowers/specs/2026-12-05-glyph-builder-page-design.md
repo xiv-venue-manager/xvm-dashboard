@@ -18,7 +18,7 @@ From FroggeSchemas `glyph_builder.py`; the page must match them exactly.
 - A message is an ordered list of tokens: `{type: "text", value}` or `{type: "symbol", value: <catalog key>}`.
 - Rendered string: text values verbatim, each symbol replaced by its codepoint, a key missing from the catalog skipped.
 - Length: text counts its own length, each known symbol counts 3. Cap 192, from in-game testing of the Party Finder description box.
-- Confirmed in game on 2026-12-05 with GlyphProbe: 20 letters leave 172 of 192, and 20 of a boxed letter, of an extra (BoxedE) each leave 132, and the box-drawing line tested (U+2500) also left 132. Every symbol kind costs 3. The catalog's box-drawing symbols are the heavy lines from U+2501, same Unicode block; U+2501 itself is still to be re-checked.
+- Confirmed in game on 2026-12-05 with GlyphProbe: 20 letters leave 172 of 192, and 20 of a boxed letter, of an extra (BoxedE) each leave 132, and the box-drawing line tested (U+2500) also left 132. Every symbol kind costs 3. The catalog's box-drawing symbols are the heavy lines from U+2501, same Unicode block; U+2501 itself also leaves 132.
 - The description box also shows only about two lines. A paste of 117 letters stopped there with 75 left. The counter bounds characters, not width, so the page tells people a long message may not fit on screen even under the cap.
 - A PATCH replaces the whole token list. Up to 100 messages a venue, names unique ignoring case.
 

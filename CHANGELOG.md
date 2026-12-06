@@ -16,6 +16,7 @@ All notable changes to the XIV Venue Manager dashboard are listed here, newest f
 - Sticky Messages page: set up the embeds the bot keeps at the bottom of a channel.
 - Stream Alerts page: choose the Twitch streamers the bot announces, the channel, and a role to ping.
 - VIPs page: tiers, members, perks and redemptions.
+- Image reports page for platform admins: each reported banner, logo or gallery image is shown with the venue, the reason and the date. An admin keeps the image, which shows it again, or removes it, which deletes it and its file. Needs the report endpoints from xvm-api #285. (#428)
 
 ## [2026-12-01]
 

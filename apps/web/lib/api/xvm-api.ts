@@ -4875,6 +4875,33 @@ export async function triageFeedback(
   )
 }
 
+export interface ContentReportRow {
+  id: number
+  person_id: number
+  venue_id: string
+  venue_name: string
+  image_kind: "banner" | "logo" | "gallery"
+  image_id: number | null
+  image_url: string | null
+  reason: string
+  status: string
+  created_at: string
+}
+
+export async function listContentReports(personToken: string): Promise<ContentReportRow[]> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<ContentReportRow[]>(`/admin/content-reports?limit=${FEEDBACK_PAGE_LIMIT}`, {}, personToken)
+}
+
+export async function decideContentReport(
+  personToken: string,
+  reportId: number,
+  decision: "approve" | "decline"
+): Promise<FeedbackRow> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<FeedbackRow>(`/admin/content-reports/${reportId}/${decision}`, { method: "POST" }, personToken)
+}
+
 // ── My characters ──────────────────────────────────────────────
 
 export interface MyCharacterRow {

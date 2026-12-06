@@ -4,15 +4,16 @@ import { useState } from "react"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { GlyphIcon } from "@/components/glyph-icon"
-import { GLYPH_CATEGORIES, searchGlyphSymbols, type GlyphSymbol } from "@/lib/glyph-symbols"
+import { GLYPH_GROUPS } from "@/lib/glyph-groups"
+import { searchGlyphSymbols, type GlyphSymbol } from "@/lib/glyph-symbols"
 
 export function GlyphPalette({ onInsert }: { onInsert: (symbol: GlyphSymbol) => void }) {
-  const [category, setCategory] = useState(GLYPH_CATEGORIES[0].name)
+  const [category, setCategory] = useState(GLYPH_GROUPS[0].name)
   const [query, setQuery] = useState("")
   const searching = query.trim() !== ""
   const symbols = searching
     ? searchGlyphSymbols(query)
-    : (GLYPH_CATEGORIES.find((entry) => entry.name === category)?.symbols ?? [])
+    : (GLYPH_GROUPS.find((entry) => entry.name === category)?.symbols ?? [])
 
   return (
     <div className="space-y-3">
@@ -22,7 +23,7 @@ export function GlyphPalette({ onInsert }: { onInsert: (symbol: GlyphSymbol) => 
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            {GLYPH_CATEGORIES.map((entry) => (
+            {GLYPH_GROUPS.map((entry) => (
               <SelectItem key={entry.name} value={entry.name}>
                 {entry.name}
               </SelectItem>

@@ -860,7 +860,7 @@ export interface DiscordSettings {
   rooms_channel_id: string | null
   verified_role_id: string | null
   verification_captcha: boolean
-  verification_lodestone: "off" | "exists" | "code"
+  verification_lodestone: "off" | "exists" | "code" | "xivauth"
   verification_nickname: boolean
 }
 

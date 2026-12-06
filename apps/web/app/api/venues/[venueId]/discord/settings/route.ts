@@ -17,7 +17,7 @@ const updateSchema = z.object({
   roomsChannelId: channelId,
   verifiedRoleId: channelId,
   verificationCaptcha: z.boolean().optional(),
-  verificationLodestone: z.enum(["off", "exists", "code"]).optional(),
+  verificationLodestone: z.enum(["off", "exists", "code", "xivauth"]).optional(),
   verificationNickname: z.boolean().optional(),
 })
 

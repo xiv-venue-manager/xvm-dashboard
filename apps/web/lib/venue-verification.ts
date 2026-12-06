@@ -1,4 +1,4 @@
-export type LodestoneCheck = "off" | "exists" | "code"
+export type LodestoneCheck = "off" | "exists" | "code" | "xivauth"
 
 export interface VerificationSettings {
   verifiedRoleId: string | null

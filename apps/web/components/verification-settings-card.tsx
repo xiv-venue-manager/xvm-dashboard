@@ -16,6 +16,7 @@ const LODESTONE_OPTIONS: { value: LodestoneCheck; label: string; description: st
   { value: "off", label: "Off", description: "No Lodestone check." },
   { value: "exists", label: "Character exists", description: "The character must exist on the Lodestone." },
   { value: "code", label: "Code in bio", description: "The member puts a code in their Lodestone profile." },
+  { value: "xivauth", label: "XIV Auth", description: "The member proves their characters through XIV Auth on the dashboard." },
 ]
 
 export function VerificationSettingsCard({ venueSlug }: { venueSlug: string }) {

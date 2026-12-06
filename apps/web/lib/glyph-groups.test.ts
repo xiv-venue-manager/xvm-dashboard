@@ -24,11 +24,11 @@ describe("glyph palette groups", () => {
   it("merges the bot's Discord-sized splits into one group each", () => {
     const size = (name: string) => GLYPH_GROUPS.find((group) => group.name === name)?.symbols.length
     expect(size("Boxed Letters")).toBe(26)
-    expect(size("Boxed Numbers")).toBe(32)
+    expect(size("Numbers")).toBe(57)
     expect(size("Symbols")).toBe(96)
   })
 
-  it("has 6 groups", () => {
-    expect(GLYPH_GROUPS).toHaveLength(6)
+  it("has 3 groups", () => {
+    expect(GLYPH_GROUPS).toHaveLength(3)
   })
 })

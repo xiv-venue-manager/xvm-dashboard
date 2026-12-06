@@ -25,11 +25,10 @@ describe("glyph palette groups", () => {
     const size = (name: string) => GLYPH_GROUPS.find((group) => group.name === name)?.symbols.length
     expect(size("Boxed Letters")).toBe(26)
     expect(size("Boxed Numbers")).toBe(32)
-    expect(size("Tags")).toBe(23)
-    expect(size("Symbols")).toBe(38)
+    expect(size("Symbols")).toBe(96)
   })
 
-  it("has 10 groups", () => {
-    expect(GLYPH_GROUPS).toHaveLength(10)
+  it("has 6 groups", () => {
+    expect(GLYPH_GROUPS).toHaveLength(6)
   })
 })

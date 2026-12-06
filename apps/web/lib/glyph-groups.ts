@@ -4,10 +4,16 @@ export type GlyphGroup = { name: string; categories: string[]; symbols: GlyphSym
 
 const GROUP_DEFINITIONS: { name: string; categories: string[] }[] = [
   { name: "Boxed Letters", categories: ["Boxed Letters 1", "Boxed Letters 2"] },
-  { name: "Boxed Numbers", categories: ["Boxed Numbers", "Boxed Numbers 11-31"] },
-  { name: "Roman Numerals", categories: ["Boxed Roman Numerals"] },
-  { name: "Number Symbols", categories: ["Number Symbols"] },
-  { name: "Octagonal Numerals", categories: ["Octagonal Numerals"] },
+  {
+    name: "Numbers",
+    categories: [
+      "Boxed Numbers",
+      "Boxed Numbers 11-31",
+      "Boxed Roman Numerals",
+      "Number Symbols",
+      "Octagonal Numerals",
+    ],
+  },
   {
     name: "Symbols",
     categories: [

@@ -26,10 +26,10 @@ describe("glyph palette groups", () => {
     expect(size("Boxed Letters")).toBe(26)
     expect(size("Boxed Numbers")).toBe(32)
     expect(size("Tags")).toBe(23)
-    expect(size("Other")).toBe(8)
+    expect(size("Symbols")).toBe(38)
   })
 
-  it("has 12 groups", () => {
-    expect(GLYPH_GROUPS).toHaveLength(12)
+  it("has 10 groups", () => {
+    expect(GLYPH_GROUPS).toHaveLength(10)
   })
 })

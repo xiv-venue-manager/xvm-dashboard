@@ -4,16 +4,18 @@ import { useState } from "react"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
 import { stepIndex } from "@/lib/gallery-nav"
+import { ReportImageButton } from "@/components/report-image-button"
 
 interface VenueGalleryProps {
-  images: string[]
+  images: { id: number; url: string }[]
   name: string
+  venueId: string
 }
 
 const ARROW_CLASS =
   "absolute top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-black/60 text-white transition-colors hover:bg-primary focus-visible:bg-primary"
 
-export function VenueGallery({ images, name }: VenueGalleryProps) {
+export function VenueGallery({ images, name, venueId }: VenueGalleryProps) {
   const [openIndex, setOpenIndex] = useState<number | null>(null)
 
   const step = (by: number) => setOpenIndex((i) => (i === null ? i : stepIndex(i, images.length, by)))
@@ -26,7 +28,7 @@ export function VenueGallery({ images, name }: VenueGalleryProps) {
   return (
     <>
       <div className="gallery">
-        {images.map((url, i) => (
+        {images.map(({ url }, i) => (
           <button
             key={url}
             type="button"
@@ -52,10 +54,10 @@ export function VenueGallery({ images, name }: VenueGalleryProps) {
           </DialogDescription>
           {openIndex !== null && (
             <div className="relative">
-              <a href={images[openIndex]} target="_blank" rel="noopener noreferrer" className="block">
+              <a href={images[openIndex].url} target="_blank" rel="noopener noreferrer" className="block">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={images[openIndex]}
+                  src={images[openIndex].url}
                   alt={`${name} gallery ${openIndex + 1}`}
                   className="max-h-[80vh] w-full rounded-md object-contain"
                 />
@@ -73,6 +75,9 @@ export function VenueGallery({ images, name }: VenueGalleryProps) {
                   </span>
                 </>
               )}
+              <div className="mt-2 flex justify-end">
+                <ReportImageButton venueId={venueId} kind="gallery" imageId={images[openIndex].id} />
+              </div>
             </div>
           )}
         </DialogContent>

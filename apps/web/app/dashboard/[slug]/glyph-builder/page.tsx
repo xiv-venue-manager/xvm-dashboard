@@ -1,0 +1,54 @@
+import { getServerSession } from "next-auth"
+import { authOptions } from "@/lib/auth"
+import { redirect, notFound } from "next/navigation"
+import { resolveMyVenue } from "@/lib/api/venue-access"
+import { VenueLayout } from "@/components/venue-layout"
+import { GlyphBuilderBoard } from "@/components/glyph-builder-board"
+import { getValidXvmApiToken, invalidateXvmApiCredential, isXvmAuthFailure } from "@/lib/api/xvm-api-store"
+import { listGlyphMessages, type GlyphMessageRow } from "@/lib/api/xvm-api"
+
+export default async function GlyphBuilderPage({ params }: { params: Promise<{ slug: string }> }) {
+  const session = await getServerSession(authOptions)
+  if (!session?.user) redirect("/auth/signin")
+
+  const { slug } = await params
+
+  const venue = await resolveMyVenue(session.user.id, slug)
+  if (!venue) notFound()
+  const userRole = venue.role
+
+  let messages: GlyphMessageRow[] = []
+  const token = await getValidXvmApiToken(session.user.id)
+  if (token) {
+    try {
+      messages = await listGlyphMessages(token, venue.id)
+    } catch (err) {
+      console.error("[glyph-builder page] listGlyphMessages error:", err)
+      if (isXvmAuthFailure(err)) {
+        await invalidateXvmApiCredential(session.user.id)
+      }
+    }
+  }
+
+  return (
+    <VenueLayout venueSlug={venue.slug} venueName={venue.name} userRole={userRole}>
+      <div className="page-inner">
+        <div className="mb-6 md:mb-8">
+          <div className="flex items-center gap-2 mb-1.5">
+            <span className="w-[7px] h-[7px] bg-[rgba(0,180,255,0.7)] rotate-45 shadow-[0_0_10px_rgba(0,180,255,0.5)] flex-shrink-0" />
+            <span className="text-[0.72rem] font-semibold uppercase tracking-[0.14em] text-[var(--xiv-blue)]">
+              {venue.name} &middot; {venue.dataCenter} &middot; {venue.world}
+            </span>
+          </div>
+          <h1 className="page-h1">Glyph Builder</h1>
+        </div>
+
+        <GlyphBuilderBoard
+          venueSlug={venue.slug}
+          canManage={["OWNER", "MANAGER"].includes(userRole)}
+          initialMessages={messages}
+        />
+      </div>
+    </VenueLayout>
+  )
+}

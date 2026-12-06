@@ -13,7 +13,7 @@ export default function TermsPage() {
         <BackLink href="/" to="Home" className="mb-8" />
 
         <h1 className="font-cinzel text-3xl font-bold tracking-wide mb-2">Terms of Use</h1>
-        <p className="text-sm text-muted-foreground mb-10">Last updated: June 2026</p>
+        <p className="text-sm text-muted-foreground mb-10">Last updated: December 2026</p>
 
         <div className="space-y-8 text-[0.95rem] leading-[1.7] text-[var(--fg-subtle)]">
           <section className="space-y-3">
@@ -39,6 +39,34 @@ export default function TermsPage() {
               </li>
               <li>Do not use this service to harass, stalk, or harm other players.</li>
               <li>Do not attempt to access other users&apos; data or venues without authorisation.</li>
+            </ul>
+          </section>
+          <section className="space-y-3">
+            <h2 className="font-[var(--font-outfit)] font-semibold text-lg text-foreground">Images and content</h2>
+            <ul className="space-y-2 list-disc list-inside pl-2">
+              <li>
+                Explicit images are not allowed on XIV Venue Manager. That covers every image on a venue page,
+                including banners, logos and gallery images, whether you upload them or link to them. Public venue
+                pages cannot be age-restricted, so this applies to every venue, including venues marked 18+.
+              </li>
+              <li>
+                Explicit means visible genitalia or nipples, sexual acts, and sexual gestures. An 18+ venue may use
+                suggestive images, but not explicit ones.
+              </li>
+              <li>
+                Sexual content involving minors is never allowed. That includes sexual or suggestive content using
+                Lalafell characters or any character who looks like a child, whatever the character&apos;s stated age.
+              </li>
+              <li>
+                You are responsible for every image on your venue. To mark a venue 18+ you confirm that you are 18 or
+                older.
+              </li>
+              <li>
+                To report an image, use the <strong>Feedback</strong> button in the app or our Discord server, and say
+                which venue and which image. We may hide or remove images that break these rules, and suspend accounts
+                that keep breaking them. If we act on your venue you can appeal on the Discord server by explaining why
+                the image follows these rules. A member of the team reviews it.
+              </li>
             </ul>
           </section>
 

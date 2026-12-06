@@ -17,6 +17,9 @@ All notable changes to the XIV Venue Manager dashboard are listed here, newest f
 - Stream Alerts page: choose the Twitch streamers the bot announces, the channel, and a role to ping.
 - VIPs page: tiers, members, perks and redemptions.
 
+### Changed
+- The Terms of Use now say explicit images are not allowed on any venue, 18+ venues included, and describe how to report an image and appeal. (#427)
+
 ## [2026-12-01]
 
 ### Added

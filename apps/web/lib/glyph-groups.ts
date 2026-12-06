@@ -10,11 +10,9 @@ const GROUP_DEFINITIONS: { name: string; categories: string[] }[] = [
   { name: "Octagonal Numerals", categories: ["Octagonal Numerals"] },
   { name: "Markers", categories: ["Markers"] },
   { name: "Mouse Symbols", categories: ["Mouse Symbols"] },
-  { name: "Regular Symbols", categories: ["Regular Symbols"] },
+  { name: "Symbols", categories: ["Regular Symbols", "Unique Glyphs", "More Symbols", "Other Symbols"] },
   { name: "Box Drawing", categories: ["Unicode Box Drawing"] },
   { name: "Tags", categories: ["IME Mode Tags", "Level Tags", "Clock Tags"] },
-  { name: "Unique Glyphs", categories: ["Unique Glyphs"] },
-  { name: "Other", categories: ["More Symbols", "Other Symbols"] },
 ]
 
 export const GLYPH_GROUPS: GlyphGroup[] = GROUP_DEFINITIONS.map((definition) => ({

@@ -10,7 +10,7 @@ const BASE = "https://xivvenuemanager.com"
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const venues = await listPublicDirectory()
 
-  const venueEntries: MetadataRoute.Sitemap = venues.map((v) => ({
+  const venueEntries: MetadataRoute.Sitemap = venues.filter((v) => !v.is_adult).map((v) => ({
     url: `${BASE}/venues/${v.slug}`,
     changeFrequency: "daily",
     priority: 0.7,

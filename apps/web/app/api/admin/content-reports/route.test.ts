@@ -26,7 +26,7 @@ const row: ContentReportRow = {
   image_id: null,
   image_url: "/media/venues/ven_abc/a.webp",
   reason: "Not safe for work",
-  status: "new",
+  status: "open",
   created_at: "2026-12-06T18:00:00Z",
 }
 const get = () => (GET as unknown as (req: Request) => Promise<Response>)(new Request("http://localhost/api"))

@@ -26,6 +26,7 @@
       "ActivityModule": {
         "description": "Which part of the venue an activity log entry belongs to.",
         "enum": [
+          "buyouts",
           "events",
           "finance",
           "forms",
@@ -1858,6 +1859,419 @@
         "title": "BrandingImage",
         "type": "string"
       },
+      "BuyoutCreate": {
+        "additionalProperties": false,
+        "description": "Starts now and runs for `minutes`.",
+        "properties": {
+          "category_ids": {
+            "items": {
+              "maximum": 2147483647.0,
+              "minimum": 1.0,
+              "type": "integer"
+            },
+            "maxItems": 25,
+            "minItems": 1,
+            "title": "Category Ids",
+            "type": "array"
+          },
+          "minutes": {
+            "maximum": 1440.0,
+            "minimum": 1.0,
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "required": [
+          "category_ids",
+          "minutes"
+        ],
+        "title": "BuyoutCreate",
+        "type": "object"
+      },
+      "BuyoutDetail": {
+        "additionalProperties": false,
+        "properties": {
+          "category_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Category Ids",
+            "type": "array"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "ended_by_person_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended By Person Id"
+          },
+          "ends_at": {
+            "format": "date-time",
+            "title": "Ends At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/BuyoutItemRow"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "started_by_person_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started By Person Id"
+          },
+          "starts_at": {
+            "format": "date-time",
+            "title": "Starts At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "starts_at",
+          "ends_at",
+          "note",
+          "category_ids",
+          "started_by_person_id",
+          "ended_by_person_id",
+          "created_at",
+          "items"
+        ],
+        "title": "BuyoutDetail",
+        "type": "object"
+      },
+      "BuyoutItemRow": {
+        "additionalProperties": false,
+        "description": "A service served under a buyout.",
+        "properties": {
+          "buyout_id": {
+            "title": "Buyout Id",
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "customer_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Customer Name"
+          },
+          "event_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Event Id"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "idempotency_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Idempotency Key"
+          },
+          "membership_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Membership Id"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "recorded_by_person_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recorded By Person Id"
+          },
+          "service_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Service Id"
+          },
+          "service_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Service Name"
+          },
+          "void_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Void Reason"
+          },
+          "voided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Voided At"
+          },
+          "voided_by_person_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Voided By Person Id"
+          }
+        },
+        "required": [
+          "id",
+          "buyout_id",
+          "service_id",
+          "service_name",
+          "membership_id",
+          "recorded_by_person_id",
+          "event_id",
+          "customer_name",
+          "notes",
+          "idempotency_key",
+          "created_at",
+          "voided_at",
+          "voided_by_person_id",
+          "void_reason"
+        ],
+        "title": "BuyoutItemRow",
+        "type": "object"
+      },
+      "BuyoutItemVoid": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "title": "BuyoutItemVoid",
+        "type": "object"
+      },
+      "BuyoutRow": {
+        "additionalProperties": false,
+        "properties": {
+          "category_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Category Ids",
+            "type": "array"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "ended_by_person_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended By Person Id"
+          },
+          "ends_at": {
+            "format": "date-time",
+            "title": "Ends At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "started_by_person_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started By Person Id"
+          },
+          "starts_at": {
+            "format": "date-time",
+            "title": "Starts At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "starts_at",
+          "ends_at",
+          "note",
+          "category_ids",
+          "started_by_person_id",
+          "ended_by_person_id",
+          "created_at"
+        ],
+        "title": "BuyoutRow",
+        "type": "object"
+      },
+      "BuyoutUpdate": {
+        "additionalProperties": false,
+        "description": "`ends_at` must be in the future, and within a day of the start.",
+        "properties": {
+          "ends_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ends At"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "title": "BuyoutUpdate",
+        "type": "object"
+      },
       "CategoryCreate": {
         "additionalProperties": false,
         "properties": {
@@ -2368,7 +2782,7 @@
             "type": "string"
           },
           "status": {
-            "$ref": "#/components/schemas/FeedbackStatus"
+            "$ref": "#/components/schemas/ContentReportStatus"
           },
           "venue_id": {
             "title": "Venue Id",
@@ -2393,6 +2807,17 @@
         ],
         "title": "ContentReportRow",
         "type": "object"
+      },
+      "ContentReportStatus": {
+        "description": "Where a report on a venue's image has got to. `Gone` is a report whose image was replaced or deleted\nbefore anyone decided.",
+        "enum": [
+          "open",
+          "kept",
+          "removed",
+          "gone"
+        ],
+        "title": "ContentReportStatus",
+        "type": "string"
       },
       "ContestKind": {
         "description": "Which draw a row belongs to.",
@@ -16814,7 +17239,8 @@
           "restock",
           "sale",
           "adjustment",
-          "spoilage"
+          "spoilage",
+          "buyout"
         ],
         "title": "StockMovementReason",
         "type": "string"
@@ -20012,6 +20438,13 @@
             "title": "External Links",
             "type": "array"
           },
+          "hidden_image_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Hidden Image Ids",
+            "type": "array"
+          },
           "id": {
             "title": "Id",
             "type": "string"
@@ -20181,6 +20614,7 @@
           "is_active",
           "banner_hidden",
           "logo_hidden",
+          "hidden_image_ids",
           "created_at",
           "updated_at",
           "images",
@@ -22590,7 +23024,7 @@
     },
     "/admin/content-reports": {
       "get": {
-        "description": "Open image reports, newest first, each with the image and the venue's name.",
+        "description": "Open image reports, longest waiting first, each with the image and the venue's name.",
         "operationId": "list_content_reports_admin_content_reports_get",
         "parameters": [
           {
@@ -22665,7 +23099,7 @@
     },
     "/admin/content-reports/{report_id}/approve": {
       "post": {
-        "description": "The image stays and shows again. The report closes as won't fix.",
+        "description": "The image stays and shows again. The report closes as kept. If the image was replaced since it was\nreported, the report closes as gone and the replacement is left alone.",
         "operationId": "approve_content_report_admin_content_reports__report_id__approve_post",
         "parameters": [
           {
@@ -22685,7 +23119,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/FeedbackRow"
+                  "$ref": "#/components/schemas/ContentReportRow"
                 }
               }
             },
@@ -22755,7 +23189,7 @@
     },
     "/admin/content-reports/{report_id}/decline": {
       "post": {
-        "description": "The image is removed, and its stored file dropped. The report closes as completed.",
+        "description": "The image is removed, and its stored file dropped. The report closes as removed. If the image was\nreplaced since it was reported, the report closes as gone and the replacement is left alone.",
         "operationId": "decline_content_report_admin_content_reports__report_id__decline_post",
         "parameters": [
           {
@@ -22775,7 +23209,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/FeedbackRow"
+                  "$ref": "#/components/schemas/ContentReportRow"
                 }
               }
             },
@@ -32133,7 +32567,7 @@
         ]
       },
       "put": {
-        "description": "Multipart upload. Replaces the banner or the logo and drops the old object when it was ours.\n\nManager tier.",
+        "description": "Multipart upload. Replaces the banner or the logo and drops the old object when it was an upload.\n\nManager tier.",
         "operationId": "set_branding_image_venues__venue_id__branding__image__put",
         "parameters": [
           {
@@ -32252,6 +32686,697 @@
         "summary": "Set Branding Image",
         "tags": [
           "Venues"
+        ]
+      }
+    },
+    "/venues/{venue_id}/buyouts": {
+      "get": {
+        "description": "The buyouts running now, with the categories each covers.\n\nReadable by any member.",
+        "operationId": "list_buyouts_venues__venue_id__buyouts_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "venue_id",
+            "required": true,
+            "schema": {
+              "title": "Venue Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Actor-Discord-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 9223372036854775807,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Actor-Discord-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/BuyoutRow"
+                  },
+                  "title": "Response List Buyouts Venues  Venue Id  Buyouts Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, unknown, revoked, or expired credential."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Token narrowed to another venue, or not a member of this venue."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Buyouts",
+        "tags": [
+          "Buyouts"
+        ]
+      },
+      "post": {
+        "description": "Start a buyout of some service categories, from now for `minutes`.\n\nManagers, and members whose positions may sell every active service in the categories.",
+        "operationId": "start_buyout_venues__venue_id__buyouts_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "venue_id",
+            "required": true,
+            "schema": {
+              "title": "Venue Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Actor-Discord-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 9223372036854775807,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Actor-Discord-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BuyoutCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuyoutRow"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, unknown, revoked, or expired credential."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Token narrowed to another venue, not a member of this venue, or neither a manager nor holding positions that may sell everything in the categories."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "A category is not at this venue."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "A category is already in a running buyout."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Start Buyout",
+        "tags": [
+          "Buyouts"
+        ]
+      }
+    },
+    "/venues/{venue_id}/buyouts/{buyout_id}": {
+      "get": {
+        "description": "A buyout, running or ended, with every item served under it, voided ones included.\n\nManager tier.",
+        "operationId": "get_buyout_venues__venue_id__buyouts__buyout_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "buyout_id",
+            "required": true,
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Buyout Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "venue_id",
+            "required": true,
+            "schema": {
+              "title": "Venue Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Actor-Discord-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 9223372036854775807,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Actor-Discord-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuyoutDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, unknown, revoked, or expired credential."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Token narrowed to another venue, not a member of this venue, or insufficient tier."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "No such buyout at this venue."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Buyout",
+        "tags": [
+          "Buyouts"
+        ]
+      },
+      "patch": {
+        "description": "Move the end of a running buyout, to extend or shorten it, or change its note.\n\nManagers, and members whose positions may sell every active service in its categories.",
+        "operationId": "update_buyout_venues__venue_id__buyouts__buyout_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "buyout_id",
+            "required": true,
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Buyout Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "venue_id",
+            "required": true,
+            "schema": {
+              "title": "Venue Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Actor-Discord-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 9223372036854775807,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Actor-Discord-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BuyoutUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuyoutRow"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, unknown, revoked, or expired credential."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Token narrowed to another venue, not a member of this venue, or neither a manager nor holding positions that may sell everything in the categories."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "No such buyout at this venue."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "The buyout has ended."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`ends_at` is not in the future, or is more than a day after the start."
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Buyout",
+        "tags": [
+          "Buyouts"
+        ]
+      }
+    },
+    "/venues/{venue_id}/buyouts/{buyout_id}/end": {
+      "post": {
+        "description": "End a running buyout now.\n\nManagers, and members whose positions may sell every active service in its categories.",
+        "operationId": "end_buyout_venues__venue_id__buyouts__buyout_id__end_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "buyout_id",
+            "required": true,
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Buyout Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "venue_id",
+            "required": true,
+            "schema": {
+              "title": "Venue Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Actor-Discord-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 9223372036854775807,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Actor-Discord-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuyoutRow"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, unknown, revoked, or expired credential."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Token narrowed to another venue, not a member of this venue, or neither a manager nor holding positions that may sell everything in the categories."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "No such buyout at this venue."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "The buyout has ended."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "End Buyout",
+        "tags": [
+          "Buyouts"
+        ]
+      }
+    },
+    "/venues/{venue_id}/buyouts/{buyout_id}/items/{item_id}/void": {
+      "post": {
+        "description": "Void an item logged by mistake.\n\nManager tier.",
+        "operationId": "void_item_venues__venue_id__buyouts__buyout_id__items__item_id__void_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "buyout_id",
+            "required": true,
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Buyout Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Item Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "venue_id",
+            "required": true,
+            "schema": {
+              "title": "Venue Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Actor-Discord-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 9223372036854775807,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Actor-Discord-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BuyoutItemVoid"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuyoutItemRow"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, unknown, revoked, or expired credential."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Token narrowed to another venue, not a member of this venue, or insufficient tier."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "No such buyout at this venue, or no such item on it."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "The item is already voided."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Void Item",
+        "tags": [
+          "Buyouts"
         ]
       }
     },
@@ -39984,7 +41109,15 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/TransactionRow"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/TransactionRow"
+                    },
+                    {
+                      "$ref": "#/components/schemas/BuyoutItemRow"
+                    }
+                  ],
+                  "title": "Response Create Transaction Venues  Venue Id  Finance Transactions Post"
                 }
               }
             },
@@ -39994,11 +41127,19 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/TransactionRow"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/TransactionRow"
+                    },
+                    {
+                      "$ref": "#/components/schemas/BuyoutItemRow"
+                    }
+                  ],
+                  "title": "Response 201 Create Transaction Venues  Venue Id  Finance Transactions Post"
                 }
               }
             },
-            "description": "Created. A replayed idempotency_key answers 200 with the original row."
+            "description": "Created. A sale of a service that a running buyout covers answers with the item served under the buyout instead, which carries buyout_id. A replayed idempotency_key answers 200 with what it first recorded."
           },
           "401": {
             "content": {
@@ -59498,7 +60639,7 @@
                 }
               }
             },
-            "description": "Requires a person credential, or the bot acting for a linked Discord account."
+            "description": "Requires a person credential, or the bot acting for a linked Discord account, and one not narrowed to another venue."
           },
           "404": {
             "content": {

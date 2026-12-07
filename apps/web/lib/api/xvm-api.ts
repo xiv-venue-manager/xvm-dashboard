@@ -4884,7 +4884,7 @@ export interface ContentReportRow {
   image_id: number | null
   image_url: string | null
   reason: string
-  status: string
+  status: "open" | "kept" | "removed" | "gone"
   created_at: string
 }
 
@@ -4897,9 +4897,9 @@ export async function decideContentReport(
   personToken: string,
   reportId: number,
   decision: "approve" | "decline"
-): Promise<FeedbackRow> {
+): Promise<ContentReportRow> {
   if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
-  return xvmFetch<FeedbackRow>(`/admin/content-reports/${reportId}/${decision}`, { method: "POST" }, personToken)
+  return xvmFetch<ContentReportRow>(`/admin/content-reports/${reportId}/${decision}`, { method: "POST" }, personToken)
 }
 
 // ── My characters ──────────────────────────────────────────────

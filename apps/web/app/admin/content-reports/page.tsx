@@ -36,6 +36,7 @@ export default function AdminContentReportsPage() {
   const [reports, setReports] = useState<ContentReportRow[]>([])
   const [loading, setLoading] = useState(true)
   const [deciding, setDeciding] = useState<number | null>(null)
+  const [shown, setShown] = useState<Set<number>>(new Set())
 
   const load = useCallback(async () => {
     try {
@@ -79,8 +80,10 @@ export default function AdminContentReportsPage() {
         const body = await response.json().catch(() => null)
         throw new Error(body?.error ?? "Could not save the decision")
       }
-      setReports((current) => current.filter((item) => item.id !== report.id))
-      toast.success(decision === "approve" ? "Image kept and shown again" : "Image removed")
+      const decided = (await response.json()) as ContentReportRow
+      if (decided.status === "gone") toast.success("The image had been replaced, so the report is closed")
+      else toast.success(decision === "approve" ? "Image kept and shown again" : "Image removed")
+      await load()
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not save the decision")
       load()
@@ -115,11 +118,18 @@ export default function AdminContentReportsPage() {
               </CardHeader>
               <CardContent className="space-y-4">
                 {report.image_url ? (
-                  <img
-                    src={report.image_url}
-                    alt={`${KIND_LABELS[report.image_kind]} reported on ${report.venue_name}`}
-                    className="max-h-72 w-full rounded-lg object-contain bg-muted"
-                  />
+                  <div className="space-y-2">
+                    <img
+                      src={report.image_url}
+                      alt={`${KIND_LABELS[report.image_kind]} reported on ${report.venue_name}`}
+                      className={`max-h-72 w-full rounded-lg object-contain bg-muted ${shown.has(report.id) ? "" : "blur-2xl"}`}
+                    />
+                    {!shown.has(report.id) && (
+                      <Button variant="secondary" size="sm" onClick={() => setShown((current) => new Set(current).add(report.id))}>
+                        Show image
+                      </Button>
+                    )}
+                  </div>
                 ) : (
                   <p className="text-sm text-muted-foreground">The image is no longer there.</p>
                 )}

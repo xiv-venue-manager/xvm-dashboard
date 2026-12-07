@@ -22,6 +22,7 @@ import { MAX_LINES, estimateLines } from "@/lib/glyph-lines"
 import {
   GLYPH_MESSAGE_LIMIT,
   counterTone,
+  hasEmoji,
   glyphLength,
   insertAt,
   textToTokens,
@@ -249,6 +250,11 @@ export function GlyphBuilderBoard({
               <p className="text-xs text-muted-foreground">
                 Each symbol counts as 3, and letters with accents count as 2.
               </p>
+              {hasEmoji(text) && (
+                <p className="text-xs text-amber-400" role="status">
+                  Emoji cannot be typed into the in-game box. Remove them, or the message will not paste.
+                </p>
+              )}
               {lines > MAX_LINES && (
                 <p className="text-xs text-amber-400" role="status">
                   This looks like {lines} lines. The in-game box holds {MAX_LINES}, so the end would be cut off. The

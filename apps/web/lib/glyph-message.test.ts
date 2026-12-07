@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest"
 import {
   GLYPH_MESSAGE_LIMIT,
   counterTone,
+  hasEmoji,
   glyphLength,
   insertAt,
   textToTokens,
@@ -143,5 +144,21 @@ describe("counterTone", () => {
     expect(counterTone(173)).toBe("warn")
     expect(counterTone(192)).toBe("warn")
     expect(counterTone(193)).toBe("over")
+  })
+})
+
+describe("hasEmoji", () => {
+  it("is false for plain text, accents and symbols", () => {
+    expect(hasEmoji(`Hi é ★ ${A}`)).toBe(false)
+  })
+
+  it("is true for an emoji, which the Party Finder box cannot take", () => {
+    expect(hasEmoji("Party 😀")).toBe(true)
+  })
+})
+
+describe("line breaks", () => {
+  it("cost 1 byte, matching the in-game 189 left for a, a line break, b", () => {
+    expect(GLYPH_MESSAGE_LIMIT - glyphLength("a\nb")).toBe(189)
   })
 })

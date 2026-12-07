@@ -49,3 +49,10 @@ export function counterTone(length: number): "ok" | "warn" | "over" {
   if (length > GLYPH_MESSAGE_LIMIT) return "over"
   return length >= Math.ceil(GLYPH_MESSAGE_LIMIT * 0.9) ? "warn" : "ok"
 }
+
+export function hasEmoji(text: string): boolean {
+  for (const char of text) {
+    if (char.codePointAt(0)! > 0xffff) return true
+  }
+  return false
+}

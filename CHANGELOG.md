@@ -22,6 +22,7 @@ All notable changes to the XIV Venue Manager dashboard are listed here, newest f
 - XIV Auth as a fourth way to verify members, next to Off, Character exists and Code in bio. A venue picks it in its Verification settings, and members verify on a new page the bot's Verify button opens. (#425)
 - Glyph Builder page: compose a message from the in-game symbols, see the length the Party Finder counts, and save or delete it. (#424)
 - Glyph Builder warns when a message looks longer than the two lines the Party Finder box shows. It is an estimate, and can be a character or two out.
+- Glyph Builder warns about emoji, which the Party Finder box cannot take.
 
 ### Changed
 - Venues marked 18+ are left out of the sitemap and ask search engines not to index them. Link previews for them show the site image instead of the venue banner.

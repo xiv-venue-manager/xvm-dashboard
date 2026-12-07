@@ -115,7 +115,7 @@ export default async function VenueProfilePage({ params }: { params: Promise<{ s
     name: displayName,
     description: displayDescription ?? `${displayName} is an FFXIV roleplay venue.`,
     url: `https://xivvenuemanager.com/venues/${venue.slug}`,
-    ...(displayBannerUrl ? { image: displayBannerUrl } : {}),
+    ...(displayBannerUrl && !venue.is_adult ? { image: displayBannerUrl } : {}),
     address: {
       "@type": "PostalAddress",
       addressLocality: displayLocation.world,

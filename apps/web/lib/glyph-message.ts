@@ -2,7 +2,6 @@ import type { GlyphToken } from "@/lib/api/xvm-api"
 import { allGlyphSymbols } from "@/lib/glyph-symbols"
 
 export const GLYPH_MESSAGE_LIMIT = 192
-export const GLYPH_SYMBOL_COST = 3
 
 const keyByCodepoint = new Map(allGlyphSymbols().map((symbol) => [symbol.codepoint, symbol.key]))
 const codepointByKey = new Map(allGlyphSymbols().map((symbol) => [symbol.key, symbol.codepoint]))
@@ -36,12 +35,10 @@ export function tokensToText(tokens: GlyphToken[]): string {
     .join("")
 }
 
+const utf8 = new TextEncoder()
+
 export function glyphLength(text: string): number {
-  let total = 0
-  for (const char of text) {
-    total += keyByCodepoint.has(char.codePointAt(0)!) ? GLYPH_SYMBOL_COST : 1
-  }
-  return total
+  return utf8.encode(text).length
 }
 
 export function insertAt(text: string, start: number, end: number, insert: string) {

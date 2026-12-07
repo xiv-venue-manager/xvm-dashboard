@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest"
 import {
   GLYPH_MESSAGE_LIMIT,
-  GLYPH_SYMBOL_COST,
   counterTone,
   glyphLength,
   insertAt,
@@ -18,7 +17,6 @@ const LINE = sym("HorizontalLine")
 describe("constants", () => {
   it("match the game's measured Party Finder rules", () => {
     expect(GLYPH_MESSAGE_LIMIT).toBe(192)
-    expect(GLYPH_SYMBOL_COST).toBe(3)
   })
 })
 
@@ -111,8 +109,12 @@ describe("glyphLength", () => {
     expect(glyphLength(LINE)).toBe(3)
   })
 
-  it("counts a character outside the BMP once, like the bot's Python length", () => {
-    expect(glyphLength("😀")).toBe(1)
+  it("counts UTF-8 bytes, matching the in-game 187 left after pasting é★", () => {
+    expect(GLYPH_MESSAGE_LIMIT - glyphLength("é★")).toBe(187)
+  })
+
+  it("counts a character outside the BMP as 4", () => {
+    expect(glyphLength("😀")).toBe(4)
   })
 
   it("reaches exactly the limit at 64 symbols and at 189 letters plus one symbol", () => {

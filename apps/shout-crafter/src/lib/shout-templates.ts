@@ -1,6 +1,13 @@
 import type { ShoutFields, TemplateId } from "../types"
 
-export const SHOUT_CHAR_LIMIT = 500
+export const SHOUT_BYTE_LIMIT = 500
+export const SHOUT_COMMAND = "/sh "
+
+const utf8 = new TextEncoder()
+
+export function shoutBytes(shout: string): number {
+  return shout ? utf8.encode(SHOUT_COMMAND + shout).length : 0
+}
 
 export type SeparatorId = "dot" | "pipe" | "bullet"
 export type DecorId = "none" | "diamond" | "star" | "doubleStar" | "heart" | "wave" | "arrow"

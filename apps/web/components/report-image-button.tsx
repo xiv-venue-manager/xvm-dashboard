@@ -2,12 +2,14 @@
 
 import { useState } from "react"
 import Link from "next/link"
+import { usePathname } from "next/navigation"
 import { useSession } from "next-auth/react"
 import { Flag } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Textarea } from "@/components/ui/textarea"
+import { signInUrl } from "@/lib/connect-discord"
 
 interface ReportImageButtonProps {
   venueId: string
@@ -20,6 +22,7 @@ const KIND_LABELS = { banner: "banner", logo: "logo", gallery: "image" } as cons
 
 export function ReportImageButton({ venueId, kind, imageId, className }: ReportImageButtonProps) {
   const { status } = useSession()
+  const pathname = usePathname()
   const [open, setOpen] = useState(false)
   const [reason, setReason] = useState("")
   const [sending, setSending] = useState(false)
@@ -29,7 +32,7 @@ export function ReportImageButton({ venueId, kind, imageId, className }: ReportI
   if (status === "unauthenticated") {
     return (
       <Button asChild variant="ghost" size="sm" className={className}>
-        <Link href="/auth/signin">
+        <Link href={signInUrl(pathname)}>
           <Flag className="size-4" /> Sign in to report this {label}
         </Link>
       </Button>

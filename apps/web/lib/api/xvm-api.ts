@@ -1765,9 +1765,9 @@ export async function addEventPosition(
   venueId: string,
   eventId: number,
   positionId: number
-): Promise<void> {
+): Promise<{ id: number }> {
   if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
-  await xvmFetch(
+  return xvmFetch<{ id: number }>(
     `/venues/${venueId}/events/${eventId}/positions`,
     { method: "POST", body: JSON.stringify({ position_id: positionId }) },
     personToken

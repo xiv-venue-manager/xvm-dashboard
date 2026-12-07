@@ -12,7 +12,7 @@ Out of scope: auto-copy when Partake imports an event (needs a hook in the xvm-a
 
 ## No API change
 
-Uses endpoints that already exist: `GET /events/{id}/roster`, `POST /events/{id}/positions`, `POST /events/{id}/positions/{id}/shifts`. The copy is a run of separate calls, not one transaction, so a failure midway leaves a partial roster. Retrying finishes the job: positions already on the target are reused, not duplicated, and a position that already has shifts is left alone.
+Uses endpoints that already exist: `GET /events/{id}/roster`, `POST /events/{id}/positions`, `POST /events/{id}/positions/{id}/shifts`. The copy is a run of separate calls, not one transaction, so a failure midway leaves a partial roster. The route is safe to call again: positions already on the target are reused, not duplicated, and a position that already has shifts is left alone. The UI hides the control once the target has a roster, so after a partial failure the notice says how many failed and the rest are added by hand.
 
 ## Steps
 

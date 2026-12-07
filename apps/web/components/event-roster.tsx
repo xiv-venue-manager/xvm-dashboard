@@ -11,6 +11,7 @@ import { hourLabelFor } from "@/lib/shift-format"
 import { browserTimeZone } from "@/lib/local-day"
 import { useMounted } from "@/lib/use-mounted"
 import type { RosterPosition, RosterShift, ShiftStaffOption } from "@/lib/api/xvm-api"
+import type { CopySource } from "@/lib/api/event-copy-sources"
 
 interface EventRosterProps {
   venueSlug: string
@@ -20,6 +21,7 @@ interface EventRosterProps {
   currentMembershipId: number | null
   roster: RosterPosition[]
   positionOptions: { id: number; name: string }[]
+  copySources: CopySource[]
   staff: ShiftStaffOption[]
   defaultStartsAt: string
   defaultEndsAt: string
@@ -41,7 +43,7 @@ function toLocalInput(iso: string): string {
 }
 
 export function EventRoster(props: EventRosterProps) {
-  const { venueSlug, eventId, inSeries, canManage, currentMembershipId, roster, positionOptions, staff } = props
+  const { venueSlug, eventId, inSeries, canManage, currentMembershipId, roster, positionOptions, copySources, staff } = props
   const router = useRouter()
   const mounted = useMounted()
   const timeZone = mounted ? browserTimeZone() : null
@@ -49,6 +51,7 @@ export function EventRoster(props: EventRosterProps) {
   const [notice, setNotice] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [newPosition, setNewPosition] = useState<string>("")
+  const [copyFrom, setCopyFrom] = useState<string>("")
   const [addingShiftFor, setAddingShiftFor] = useState<number | null>(null)
   const [starts, setStarts] = useState(toLocalInput(props.defaultStartsAt))
   const [ends, setEnds] = useState(toLocalInput(props.defaultEndsAt))
@@ -99,6 +102,33 @@ export function EventRoster(props: EventRosterProps) {
     } finally {
       setBusy(false)
       setConfirming(null)
+    }
+  }
+
+  async function copyRoster() {
+    if (!copyFrom) return
+    setBusy(true)
+    setError(null)
+    setNotice(null)
+    try {
+      const res = await fetch(`${base}/events/${eventId}/roster/copy-from`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sourceEventId: Number(copyFrom) }),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        setError(data.error ?? "Something went wrong")
+        return
+      }
+      const failed = data.failed ? ` ${data.failed} could not be copied. Add the missing ones by hand.` : ""
+      setNotice(
+        `Copied ${data.positions} ${data.positions === 1 ? "position" : "positions"} and ${data.shifts} ${data.shifts === 1 ? "shift" : "shifts"}.${failed}`
+      )
+      setCopyFrom("")
+      router.refresh()
+    } finally {
+      setBusy(false)
     }
   }
 
@@ -305,6 +335,28 @@ export function EventRoster(props: EventRosterProps) {
             Copies these positions and shifts into later occurrences that have no roster. Seats and people stay here.
           </p>
           {confirmable("apply-future", "Apply to future occurrences", applyToFuture)}
+        </div>
+      )}
+
+      {canManage && roster.length === 0 && copySources.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
+          <Select value={copyFrom} onValueChange={setCopyFrom}>
+            <SelectTrigger className="h-8 w-80">
+              <SelectValue placeholder="Copy the roster from another event" />
+            </SelectTrigger>
+            <SelectContent>
+              {copySources.map((source) => (
+                <SelectItem key={source.id} value={source.id.toString()}>
+                  {source.title} ({dayLabel(source.startsAt, timeZone)}, {source.positions}{" "}
+                  {source.positions === 1 ? "position" : "positions"}, {source.shifts}{" "}
+                  {source.shifts === 1 ? "shift" : "shifts"})
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Button size="sm" disabled={busy || !copyFrom} onClick={copyRoster}>
+            Copy roster
+          </Button>
         </div>
       )}
 

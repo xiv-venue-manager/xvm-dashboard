@@ -817,7 +817,7 @@ export default function SettingsPage({ params }: { params: Promise<{ slug: strin
                 <div className="setrow" style={{ paddingLeft: 0, paddingRight: 0, border: "none" }}>
                   <div className="sinfo">
                     <div className="stitle">Adult (18+) venue</div>
-                    <div className="sdesc">Show the 18+ badge on your public listing.</div>
+                    <div className="sdesc">Show the 18+ badge on your public listing. Turning this on confirms you are 18 or older.</div>
                   </div>
                   <button
                     type="button"

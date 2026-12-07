@@ -62,9 +62,11 @@ export default function TermsPage() {
                 older.
               </li>
               <li>
-                To report an image, use the <strong>Feedback</strong> button in the app or our Discord server, and say
-                which venue and which image. We may hide or remove images that break these rules, and suspend accounts
-                that keep breaking them. If we act on your venue you can appeal on the Discord server by explaining why
+                To report a banner or gallery image, use the <strong>Report</strong> button on it. A reported image
+                stays hidden for everyone until a member of the team decides whether it stays. For anything else, use
+                the <strong>Feedback</strong> button in the app or our Discord server, and say which venue and which
+                image. We may hide or remove images that break these rules, and suspend accounts that keep breaking
+                them. If we act on your venue you can appeal on the Discord server by explaining why
                 the image follows these rules. A member of the team reviews it.
               </li>
             </ul>

@@ -125,7 +125,10 @@ export function GlyphBuilderBoard({
       const res = await fetch(selectedId === null ? endpoint : `${endpoint}/${selectedId}`, {
         method: selectedId === null ? "POST" : "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: name.trim(), tokens: textToTokens(text) }),
+        body: JSON.stringify({
+          name: name.trim(),
+          ...(selectedId === null || text !== saved.text ? { tokens: textToTokens(text) } : {}),
+        }),
       })
       if (!res.ok) {
         setError(await describeError(res, "Failed to save message"))

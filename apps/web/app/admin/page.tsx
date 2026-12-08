@@ -1,7 +1,7 @@
 import { getServerSession } from "next-auth"
 import { redirect } from "next/navigation"
 import Link from "next/link"
-import { ChevronRight, MessageSquare, Megaphone, ShieldCheck, SmilePlus, Users, type LucideIcon } from "lucide-react"
+import { ChevronRight, ImageOff, MessageSquare, Megaphone, ShieldCheck, SmilePlus, Users, type LucideIcon } from "lucide-react"
 import { authOptions } from "@/lib/auth"
 import { isPlatformAdmin } from "@/lib/admin-access"
 
@@ -15,6 +15,7 @@ interface AdminPage {
 const ADMIN_PAGES: AdminPage[] = [
   { href: "/admin/announcements", title: "Announcements", description: "Broadcast feature updates and news to all logged-in users.", icon: Megaphone },
   { href: "/admin/feedback", title: "Feedback", description: "Review and manage user feedback submissions.", icon: MessageSquare },
+  { href: "/admin/content-reports", title: "Image reports", description: "Reported venue images, hidden until you keep or remove them.", icon: ImageOff },
   { href: "/admin/reaction-role-templates", title: "Reaction Role Templates", description: "The shared catalog every venue picks from under Reaction Roles.", icon: SmilePlus },
   { href: "/admin/team", title: "Team", description: "Who is on the Meet the team page, and how they are grouped.", icon: Users },
 ]

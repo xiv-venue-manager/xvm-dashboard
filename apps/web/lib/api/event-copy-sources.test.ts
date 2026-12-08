@@ -68,13 +68,27 @@ describe("list the events a roster can be copied from", () => {
     ])
   })
 
-  it("reads at most the ten most recent events", async () => {
-    m.listEvents.mockResolvedValue(
-      Array.from({ length: 14 }, (_, i) => item(i + 1, `2026-11-${String(i + 1).padStart(2, "0")}T18:00:00Z`))
-    )
-    await listCopySources("tok", "ven_1", 99)
-    expect(m.getRoster).toHaveBeenCalledTimes(10)
-    expect(m.getRoster).toHaveBeenCalledWith("tok", "ven_1", 14)
-    expect(m.getRoster).not.toHaveBeenCalledWith("tok", "ven_1", 4)
+  it("lists events that already started before upcoming ones, so past rosters stay in reach", async () => {
+    const day = 24 * 60 * 60 * 1000
+    const at = (days: number) => new Date(Date.now() + days * day).toISOString()
+    m.listEvents.mockResolvedValue([
+      ...Array.from({ length: 12 }, (_, i) => item(100 + i, at(i + 1))),
+      item(1, at(-7)),
+    ])
+    rosters[1] = [position([shift()])]
+    rosters[100] = [position([shift()])]
+    const sources = await listCopySources("tok", "ven_1", 99)
+    expect(sources.map((s) => s.id)).toEqual([1, 100])
+  })
+
+  it("reads on past ten events without a roster and stops once ten have one", async () => {
+    const day = 24 * 60 * 60 * 1000
+    const at = (days: number) => new Date(Date.now() - days * day).toISOString()
+    m.listEvents.mockResolvedValue(Array.from({ length: 30 }, (_, i) => item(i + 1, at(i + 1))))
+    for (let id = 11; id <= 30; id++) rosters[id] = [position([shift()])]
+    const sources = await listCopySources("tok", "ven_1", 99)
+    expect(sources).toHaveLength(10)
+    expect(sources[0].id).toBe(11)
+    expect(m.getRoster).toHaveBeenCalledTimes(20)
   })
 })

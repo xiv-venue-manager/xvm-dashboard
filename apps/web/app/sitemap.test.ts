@@ -22,6 +22,16 @@ describe("sitemap", () => {
     expect(venues.every((entry) => entry.lastModified === undefined)).toBe(true)
   })
 
+  it("leaves adult venues out", async () => {
+    m.directory.mockResolvedValue([
+      { slug: "the-gilded-rose", is_adult: false },
+      { slug: "velvet-room", is_adult: true },
+    ])
+    const urls = (await sitemap()).map((entry) => entry.url)
+    expect(urls).toContain("https://xivvenuemanager.com/venues/the-gilded-rose")
+    expect(urls).not.toContain("https://xivvenuemanager.com/venues/velvet-room")
+  })
+
   it("keeps the static and data centre entries", async () => {
     const urls = (await sitemap()).map((entry) => entry.url)
     expect(urls).toContain("https://xivvenuemanager.com")

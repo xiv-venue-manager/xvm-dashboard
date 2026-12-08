@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
+import { venueSeo } from "@/lib/venue-seo"
 import { notFound } from "next/navigation"
 import Link from "next/link"
 
@@ -13,10 +14,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!publicVenue) return { title: "Venue Not Found" }
 
   const desc = publicVenue.description ?? `${publicVenue.name} is an FFXIV roleplay venue.`
-  const ogImage = publicVenue.banner_url ?? "/og-image.png"
+  const { robots, ogImage } = venueSeo(publicVenue)
   return {
     title: publicVenue.name,
     description: desc,
+    robots,
     alternates: { canonical: `https://xivvenuemanager.com/venues/${slug}` },
     openGraph: {
       type: "website",
@@ -113,7 +115,7 @@ export default async function VenueProfilePage({ params }: { params: Promise<{ s
     name: displayName,
     description: displayDescription ?? `${displayName} is an FFXIV roleplay venue.`,
     url: `https://xivvenuemanager.com/venues/${venue.slug}`,
-    ...(displayBannerUrl ? { image: displayBannerUrl } : {}),
+    ...(displayBannerUrl && !venue.is_adult ? { image: displayBannerUrl } : {}),
     address: {
       "@type": "PostalAddress",
       addressLocality: displayLocation.world,

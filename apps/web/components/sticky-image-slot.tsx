@@ -39,7 +39,7 @@ export function StickyImageSlot({ venueId, stickyId, slot, label, url, canManage
         method: "PUT",
         body: form,
       })
-      onChange(row)
+      onChange({ [`${slot}_url`]: row[`${slot}_url`] })
       setFile(null)
       if (inputRef.current) inputRef.current.value = ""
       toast.success(`${label} saved.`)

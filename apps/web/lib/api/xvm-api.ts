@@ -860,7 +860,7 @@ export interface DiscordSettings {
   rooms_channel_id: string | null
   verified_role_id: string | null
   verification_captcha: boolean
-  verification_lodestone: "off" | "exists" | "code"
+  verification_lodestone: "off" | "exists" | "code" | "xivauth"
   verification_nickname: boolean
 }
 
@@ -4949,6 +4949,51 @@ export async function getVenueByLink(
     if (err instanceof XvmApiError && err.status === 404) return null
     throw err
   }
+}
+
+export interface XivAuthCharacter {
+  lodestone_id: number
+  xivauth_key: string
+  character_name: string
+  world: string
+}
+
+export interface XivAuthOutcome {
+  lodestone_id: number
+  character_name: string
+  world: string
+  outcome: "created" | "verified" | "transferred" | "conflict"
+  character_id: number | null
+  detail?: string | null
+}
+
+export async function getVenueByGuildAsDashboard(guildId: string): Promise<VenueRow | null> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  if (!process.env.XVM_API_DASHBOARD_SERVICE_TOKEN) throw new Error("XVM_API_DASHBOARD_SERVICE_TOKEN is not set")
+  try {
+    return await xvmFetch<VenueRow>(
+      `/venues/by-link/DiscordGuild/${encodeURIComponent(guildId)}`,
+      {},
+      XVM_API_DASHBOARD_SERVICE_TOKEN
+    )
+  } catch (err) {
+    if (err instanceof XvmApiError && err.status === 404) return null
+    throw err
+  }
+}
+
+export async function recordXivAuthProof(
+  venueId: string,
+  personId: number,
+  characters: XivAuthCharacter[]
+): Promise<XivAuthOutcome[]> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  if (!process.env.XVM_API_DASHBOARD_SERVICE_TOKEN) throw new Error("XVM_API_DASHBOARD_SERVICE_TOKEN is not set")
+  return xvmFetch<XivAuthOutcome[]>(
+    `/venues/${venueId}/verification/xivauth`,
+    { method: "POST", body: JSON.stringify({ person_id: personId, characters }) },
+    XVM_API_DASHBOARD_SERVICE_TOKEN
+  )
 }
 
 export async function linkVenueExternal(

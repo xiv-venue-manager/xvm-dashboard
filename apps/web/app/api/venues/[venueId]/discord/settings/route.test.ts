@@ -195,6 +195,11 @@ describe("PUT discord/settings", () => {
     expect(m.write).toHaveBeenCalledWith("tok", "ven_1", { verification_lodestone: "code" })
   })
 
+  it("accepts XIV Auth as the check and leaves the nickname alone", async () => {
+    expect((await put({ verificationLodestone: "xivauth" })).status).toBe(200)
+    expect(m.write).toHaveBeenCalledWith("tok", "ven_1", { verification_lodestone: "xivauth" })
+  })
+
   it("asks for a manager, and writes nothing for a lesser role", async () => {
     m.manager.mockResolvedValue({ ok: false, response: NextResponse.json({ error: "no" }, { status: 403 }) })
     expect((await put({ roomsChannelId: CHANNEL })).status).toBe(403)

@@ -2200,6 +2200,7 @@
           "not_clocked_in",
           "not_employed",
           "not_linked",
+          "not_xivauth",
           "number_needed",
           "number_taken",
           "on_the_clock",
@@ -2225,6 +2226,7 @@
           "shift_closed",
           "shift_ended",
           "shift_full",
+          "shift_open",
           "slug_taken",
           "sort_order_ceiling",
           "task_cancelled",
@@ -3500,6 +3502,35 @@
           }
         },
         "title": "EmbedUpdate",
+        "type": "object"
+      },
+      "EndCorrection": {
+        "additionalProperties": false,
+        "description": "A manager moving the end of a closed shift: after its clock-in, not in the future, and within\nthe shift length cap. The note goes in the audit trail.",
+        "properties": {
+          "ended_at": {
+            "format": "date-time",
+            "title": "Ended At",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 150,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "required": [
+          "ended_at"
+        ],
+        "title": "EndCorrection",
         "type": "object"
       },
       "EntryRow": {
@@ -7780,7 +7811,8 @@
         "enum": [
           "off",
           "exists",
-          "code"
+          "code",
+          "xivauth"
         ],
         "title": "LodestoneCheck",
         "type": "string"
@@ -14936,6 +14968,26 @@
         "title": "RoomsPosted",
         "type": "object"
       },
+      "RosterApplyResult": {
+        "additionalProperties": false,
+        "description": "How many future occurrences took the roster, and how many already had one.",
+        "properties": {
+          "copied": {
+            "title": "Copied",
+            "type": "integer"
+          },
+          "skipped": {
+            "title": "Skipped",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "copied",
+          "skipped"
+        ],
+        "title": "RosterApplyResult",
+        "type": "object"
+      },
       "RosterPosition": {
         "additionalProperties": false,
         "description": "A position on the event, with its shifts by start.",
@@ -20845,6 +20897,134 @@
           "values"
         ],
         "title": "WinnerMessage",
+        "type": "object"
+      },
+      "XivAuthCharacter": {
+        "additionalProperties": false,
+        "description": "One character XIV Auth says the person owns.",
+        "properties": {
+          "character_name": {
+            "maxLength": 32,
+            "minLength": 1,
+            "title": "Character Name",
+            "type": "string"
+          },
+          "lodestone_id": {
+            "maximum": 9.223372036854776e+18,
+            "minimum": 1.0,
+            "title": "Lodestone Id",
+            "type": "integer"
+          },
+          "world": {
+            "maxLength": 32,
+            "minLength": 1,
+            "title": "World",
+            "type": "string"
+          },
+          "xivauth_key": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Xivauth Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "lodestone_id",
+          "xivauth_key",
+          "character_name",
+          "world"
+        ],
+        "title": "XivAuthCharacter",
+        "type": "object"
+      },
+      "XivAuthOutcome": {
+        "additionalProperties": false,
+        "description": "What became of one character: made, brought up to date, taken from an unverified holder, or refused.",
+        "properties": {
+          "character_id": {
+            "anyOf": [
+              {
+                "maximum": 2147483647.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Character Id"
+          },
+          "character_name": {
+            "title": "Character Name",
+            "type": "string"
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "lodestone_id": {
+            "maximum": 9.223372036854776e+18,
+            "minimum": 1.0,
+            "title": "Lodestone Id",
+            "type": "integer"
+          },
+          "outcome": {
+            "enum": [
+              "created",
+              "verified",
+              "transferred",
+              "conflict"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "world": {
+            "title": "World",
+            "type": "string"
+          }
+        },
+        "required": [
+          "lodestone_id",
+          "character_name",
+          "world",
+          "outcome",
+          "character_id"
+        ],
+        "title": "XivAuthOutcome",
+        "type": "object"
+      },
+      "XivAuthProof": {
+        "additionalProperties": false,
+        "description": "The characters XIV Auth vouched for, for the person the dashboard signed in.",
+        "properties": {
+          "characters": {
+            "items": {
+              "$ref": "#/components/schemas/XivAuthCharacter"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Characters",
+            "type": "array"
+          },
+          "person_id": {
+            "maximum": 2147483647.0,
+            "minimum": 1.0,
+            "title": "Person Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "person_id",
+          "characters"
+        ],
+        "title": "XivAuthProof",
         "type": "object"
       },
       "api__schemas__events__TemplateCreate": {
@@ -36676,6 +36856,137 @@
           }
         ],
         "summary": "Event Roster",
+        "tags": [
+          "Roster"
+        ]
+      }
+    },
+    "/venues/{venue_id}/events/{event_id}/roster/apply-to-future": {
+      "post": {
+        "description": "Copy this roster into later occurrences that have no positions yet.\n\nPositions and non-cancelled shifts copy; seats and the people in them do not. Manager tier.",
+        "operationId": "apply_roster_to_future_venues__venue_id__events__event_id__roster_apply_to_future_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "event_id",
+            "required": true,
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Event Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "venue_id",
+            "required": true,
+            "schema": {
+              "title": "Venue Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Actor-Discord-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 9223372036854775807,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Actor-Discord-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RosterApplyResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "The event is not a series occurrence, or has no roster to copy."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, unknown, revoked, or expired credential."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Token narrowed to another venue, not a member of this venue, or insufficient tier for this action."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "No such event at this venue."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictDetail"
+                }
+              }
+            },
+            "description": "The event was cancelled or deleted.",
+            "x-codes": [
+              "event_cancelled",
+              "event_archived"
+            ]
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Apply Roster To Future",
         "tags": [
           "Roster"
         ]
@@ -63133,6 +63444,259 @@
         ]
       }
     },
+    "/venues/{venue_id}/shifts/{shift_id}/correct-end": {
+      "post": {
+        "description": "Move the end of a closed shift, for someone who worked over or whose shift a sweep closed early.\n\nManager tier. The old and new ends go in the audit trail, and the shift's auto-closed mark clears, since\nits end is no longer an estimate. An unpaid payroll entry is recalculated with the new end, and the\ncorrection is refused once the entry is paid.",
+        "operationId": "correct_end_venues__venue_id__shifts__shift_id__correct_end_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "shift_id",
+            "required": true,
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Shift Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "venue_id",
+            "required": true,
+            "schema": {
+              "title": "Venue Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Actor-Discord-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 9223372036854775807,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Actor-Discord-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EndCorrection"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShiftRow"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, unknown, revoked, or expired credential."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Token narrowed to another venue, not a member of this venue, or insufficient tier for this action."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "No such shift at this venue."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictDetail"
+                }
+              }
+            },
+            "description": "Still running, or its payroll entry has been paid.",
+            "x-codes": [
+              "paid",
+              "shift_open"
+            ]
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`ended_at` is not after the clock-in, is in the future, or makes the shift longer than the cap."
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Correct End",
+        "tags": [
+          "Shifts"
+        ]
+      }
+    },
+    "/venues/{venue_id}/shifts/{shift_id}/credit-scheduled": {
+      "post": {
+        "description": "Record a rostered shift nobody clocked into as worked exactly as scheduled, for someone who was\nthere and forgot to clock in.\n\nManager tier. The shift's clock times become its scheduled times, and a payroll entry follows when\nthe venue writes them on clock-out.",
+        "operationId": "credit_scheduled_venues__venue_id__shifts__shift_id__credit_scheduled_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "shift_id",
+            "required": true,
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Shift Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "venue_id",
+            "required": true,
+            "schema": {
+              "title": "Venue Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Actor-Discord-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 9223372036854775807,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Actor-Discord-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShiftRow"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, unknown, revoked, or expired credential."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Token narrowed to another venue, not a member of this venue, or insufficient tier for this action."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "No such shift at this venue."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictDetail"
+                }
+              }
+            },
+            "description": "Already has clock times, still pending approval, or cancelled.",
+            "x-codes": [
+              "already_clocked_in",
+              "pending_approval",
+              "shift_cancelled"
+            ]
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "The shift has not ended yet."
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Credit Scheduled",
+        "tags": [
+          "Shifts"
+        ]
+      }
+    },
     "/venues/{venue_id}/shifts/{shift_id}/reject": {
       "post": {
         "description": "Take someone off before they start, pending or approved: the row is cancelled, with the note\nas its reason.\n\nManager tier.",
@@ -67819,6 +68383,121 @@
           }
         ],
         "summary": "Look Up Character",
+        "tags": [
+          "Verification"
+        ]
+      }
+    },
+    "/venues/{venue_id}/verification/xivauth": {
+      "post": {
+        "description": "Records characters XIV Auth vouched for, for the person the dashboard signed in, through the\nsame rules as a Lodestone check: a verified claim takes a character from an unverified holder\nand never from a verified one. One outcome per character, lowest Lodestone id first, so one\nrefusal doesn't hide the rest. Counts as one record toward the venue's XIV Auth rate, apart from its Lodestone reads.\n\nThe dashboard only, and only for a venue that verifies through XIV Auth. The dashboard's\nservice credential names the person and is trusted with it.",
+        "operationId": "record_xivauth_venues__venue_id__verification_xivauth_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "venue_id",
+            "required": true,
+            "schema": {
+              "title": "Venue Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/XivAuthProof"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/XivAuthOutcome"
+                  },
+                  "title": "Response Record Xivauth Venues  Venue Id  Verification Xivauth Post",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, unknown, revoked, or expired credential."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "This endpoint is for the dashboard."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "No such person."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictDetail"
+                }
+              }
+            },
+            "description": "The venue doesn't verify through XIV Auth.",
+            "x-codes": [
+              "not_xivauth"
+            ]
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "This venue has recorded too many XIV Auth proofs in the last minute."
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Record Xivauth",
         "tags": [
           "Verification"
         ]

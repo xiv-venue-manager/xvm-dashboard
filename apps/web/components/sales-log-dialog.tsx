@@ -17,6 +17,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import type { Transaction } from "@/components/transactions-list"
 import { format } from "date-fns"
+import { toast } from "sonner"
 import { pickSaleEvents, type SaleEventOption } from "@/lib/sale-events"
 import { stockLabel } from "@/lib/stock-label"
 
@@ -32,11 +33,12 @@ interface SalesLogDialogProps {
   services: Service[]
   canPickEvent: boolean
   onLogged: (transaction: Transaction) => void
+  onServed: (serviceId: number | null) => void
 }
 
 const eventLabel = (event: SaleEventOption) => `${event.title}, ${format(new Date(event.startTime), "d MMM")}`
 
-export function SalesLogDialog({ venueId, services, canPickEvent, onLogged }: SalesLogDialogProps) {
+export function SalesLogDialog({ venueId, services, canPickEvent, onLogged, onServed }: SalesLogDialogProps) {
   const [isOpen, setIsOpen] = useState(false)
   const [formData, setFormData] = useState({
     serviceId: "",
@@ -95,15 +97,30 @@ export function SalesLogDialog({ venueId, services, canPickEvent, onLogged }: Sa
         throw new Error(data.error || "Failed to log sale")
       }
 
-      const created: {
-        id: number
-        amount: number
-        customerName: string | null
-        serviceId: number | null
-        service: { id: number; name: string | null } | null
-        notes: string | null
-        createdAt: string
-      } = await response.json()
+      const created:
+        | {
+            served: true
+            serviceId: number | null
+            service: { id: number; name: string | null } | null
+          }
+        | {
+            served: false
+            id: number
+            amount: number
+            customerName: string | null
+            serviceId: number | null
+            service: { id: number; name: string | null } | null
+            notes: string | null
+            createdAt: string
+          } = await response.json()
+
+      if (created.served) {
+        onServed(created.serviceId)
+        toast.success(`${created.service?.name ?? "The item"} was served under a buyout, not sold`)
+        setIsOpen(false)
+        setFormData({ serviceId: "", type: "SALE", amount: "", customerName: "", notes: "" })
+        return
+      }
 
       onLogged({
         id: created.id,

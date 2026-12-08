@@ -4302,6 +4302,27 @@ export interface FinanceTransactionRow {
   void_reason: string | null
 }
 
+export interface BuyoutItemRow {
+  id: number
+  buyout_id: number
+  service_id: number | null
+  service_name: string | null
+  membership_id: number | null
+  recorded_by_person_id: number | null
+  event_id: number | null
+  customer_name: string | null
+  notes: string | null
+  idempotency_key: string | null
+  created_at: string
+  voided_at: string | null
+  voided_by_person_id: number | null
+  void_reason: string | null
+}
+
+export function isBuyoutItem(row: FinanceTransactionRow | BuyoutItemRow): row is BuyoutItemRow {
+  return "buyout_id" in row
+}
+
 export interface FinanceTransactionCreate {
   kind?: FinanceTransactionKind
   amount: number
@@ -4427,9 +4448,9 @@ export async function createFinanceTransaction(
   personToken: string,
   venueId: string,
   data: FinanceTransactionCreate
-): Promise<FinanceTransactionRow> {
+): Promise<FinanceTransactionRow | BuyoutItemRow> {
   if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
-  return xvmFetch<FinanceTransactionRow>(
+  return xvmFetch<FinanceTransactionRow | BuyoutItemRow>(
     `/venues/${venueId}/finance/transactions`,
     { method: "POST", body: JSON.stringify(data) },
     personToken

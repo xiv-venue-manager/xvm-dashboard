@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { SHOUT_CHAR_LIMIT } from "../lib/shout-templates"
+import { SHOUT_BYTE_LIMIT, SHOUT_COMMAND, shoutBytes } from "../lib/shout-templates"
 import { Megaphone, Copy, Check } from "lucide-react"
 
 interface Props {
@@ -9,10 +9,10 @@ interface Props {
 
 export function ShoutPreview({ shout, onChange }: Props) {
   const [copied, setCopied] = useState(false)
-  const len = shout.length
-  const over = len > SHOUT_CHAR_LIMIT
-  const nearLimit = len > SHOUT_CHAR_LIMIT * 0.9
-  const displayValue = shout ? `/sh ${shout}` : ""
+  const len = shoutBytes(shout)
+  const over = len > SHOUT_BYTE_LIMIT
+  const nearLimit = len > SHOUT_BYTE_LIMIT * 0.9
+  const displayValue = shout ? `${SHOUT_COMMAND}${shout}` : ""
 
   const counterColor = over
     ? "text-[var(--destructive)]"
@@ -56,7 +56,7 @@ export function ShoutPreview({ shout, onChange }: Props) {
 
         <div className="flex items-center gap-3">
           <span className={`text-xs ${counterColor}`} style={{ fontFamily: "var(--font-mono)" }}>
-            {len}/{SHOUT_CHAR_LIMIT}
+            {len}/{SHOUT_BYTE_LIMIT}
             {over && " · over limit"}
           </span>
           <button
@@ -86,7 +86,7 @@ export function ShoutPreview({ shout, onChange }: Props) {
 
       {over && (
         <p className="text-xs text-[var(--destructive)]">
-          Shout is {len - SHOUT_CHAR_LIMIT} characters over the limit. Shorten a field to fit.
+          Shout is {len - SHOUT_BYTE_LIMIT} bytes over the limit. Shorten a field to fit.
         </p>
       )}
     </div>

@@ -18,6 +18,13 @@ All notable changes to the XIV Venue Manager dashboard are listed here, newest f
 - VIPs page: tiers, members, perks and redemptions.
 - Image reports page for platform admins: each reported banner, logo or gallery image is shown with the venue, the reason and the date. An admin keeps the image, which shows it again, or removes it, which deletes it and its file. Needs the report endpoints from xvm-api #285. (#428)
 - Anyone can report a venue's banner or gallery image from the venue's page, with a reason. The image is hidden for everyone until a platform admin decides. Needs the report endpoint from xvm-api #285. (#429)
+- XIV Auth as a fourth way to verify members, next to Off, Character exists and Code in bio. A venue picks it in its Verification settings, and members verify on a new page the bot's Verify button opens. (#425)
+
+### Changed
+- Venues marked 18+ are left out of the sitemap and ask search engines not to index them. Link previews for them show the site image instead of the venue banner.
+
+### Fixed
+- Shout Crafter's length counter now counts bytes the way the game does, including the `/sh ` that Copy adds. Symbols such as ♦ and accented letters take more than one, so a shout it showed as under 500 could be cut in game. (#430)
 
 ## [2026-12-01]
 

@@ -21,6 +21,9 @@ All notable changes to the XIV Venue Manager dashboard are listed here, newest f
 ### Changed
 - Venues marked 18+ are left out of the sitemap and ask search engines not to index them. Link previews for them show the site image instead of the venue banner.
 
+### Fixed
+- Shout Crafter's length counter now counts bytes the way the game does, including the `/sh ` that Copy adds. Symbols such as ♦ and accented letters take more than one, so a shout it showed as under 500 could be cut in game. (#430)
+
 ## [2026-12-01]
 
 ### Added

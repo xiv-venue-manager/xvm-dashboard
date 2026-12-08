@@ -4344,8 +4344,11 @@ export interface PotRecipient {
   share_minor: number
 }
 
+export type PotSplitBy = "equal" | "hours"
+
 export interface PotPreview {
   event_id: number
+  split_by: PotSplitBy
   tax_basis_points: number
   include_sales_in_pot: boolean
   default_tip_pooled: boolean
@@ -4358,6 +4361,7 @@ export interface PotPreview {
   recipient_count: number
   per_person_share_minor: number
   recipients: PotRecipient[]
+  worked: { membership_id: number; minutes_worked: number }[]
   contractor_payouts: { membership_id: number; gross_minor: number; payout_minor: number }[]
   kept_tips: PotRecipient[]
 }
@@ -4379,15 +4383,25 @@ export interface PotDistributionRow {
   void_reason: string | null
 }
 
-export async function previewPot(personToken: string, venueId: string, eventId: number): Promise<PotPreview> {
+export async function previewPot(
+  personToken: string,
+  venueId: string,
+  eventId: number,
+  splitBy: PotSplitBy = "equal"
+): Promise<PotPreview> {
   if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
-  return xvmFetch<PotPreview>(`/venues/${venueId}/finance/events/${eventId}/pot`, {}, personToken)
+  return xvmFetch<PotPreview>(`/venues/${venueId}/finance/events/${eventId}/pot?split_by=${splitBy}`, {}, personToken)
 }
 
-export async function generatePot(personToken: string, venueId: string, eventId: number): Promise<PotDistributionRow> {
+export async function generatePot(
+  personToken: string,
+  venueId: string,
+  eventId: number,
+  splitBy: PotSplitBy = "equal"
+): Promise<PotDistributionRow> {
   if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
   return xvmFetch<PotDistributionRow>(
-    `/venues/${venueId}/finance/events/${eventId}/pot`,
+    `/venues/${venueId}/finance/events/${eventId}/pot?split_by=${splitBy}`,
     { method: "POST" },
     personToken
   )

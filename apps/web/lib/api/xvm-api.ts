@@ -5152,3 +5152,13 @@ export async function reorderTeamCatalogue(personToken: string, kind: TeamCatalo
   if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
   return xvmFetch<TeamCatalogueItem[]>(`/admin/team/${kind}/order`, { method: "PUT", body: JSON.stringify({ ids }) }, personToken)
 }
+
+export interface ContentReportCreate {
+  image_kind: "banner" | "logo" | "gallery"
+  image_id?: number | null
+  reason: string
+}
+
+export async function reportVenueImage(personToken: string, venueId: string, data: ContentReportCreate): Promise<void> {
+  await xvmFetch<null>(`/venues/${encodeURIComponent(venueId)}/reports`, { method: "POST", body: JSON.stringify(data) }, personToken)
+}

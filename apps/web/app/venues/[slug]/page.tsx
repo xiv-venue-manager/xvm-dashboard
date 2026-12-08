@@ -36,6 +36,7 @@ import { LocalTime } from "@/components/server-time"
 import { formatVenueAddress, formatLifestreamCommand } from "@/lib/venue-location"
 import { VenueFollowButton } from "@/components/venue-follow-button"
 import { VenueGallery } from "@/components/venue-gallery"
+import { ReportImageButton } from "@/components/report-image-button"
 import { CopyAddressButton, CopyAddressInline } from "@/components/copy-address-button"
 import { SiteFooter } from "@/components/site-footer"
 import { VenueScheduleDisplay } from "@/components/venue-schedule-display"
@@ -83,7 +84,7 @@ export default async function VenueProfilePage({ params }: { params: Promise<{ s
   const displayName = venue.name
   const displayDescription = venue.description
   const displayBannerUrl = venue.banner_url
-  const displayImages = venue.images.map((img) => img.image_url)
+  const displayImages = venue.images.map((img) => ({ id: img.id, url: img.image_url }))
   const displayLocation = {
     dataCenter: venue.data_center,
     world: venue.world,
@@ -151,6 +152,12 @@ export default async function VenueProfilePage({ params }: { params: Promise<{ s
               "linear-gradient(180deg, rgba(7,11,20,0.85) 0%, rgba(7,11,20,0.75) 30%, rgba(7,11,20,0.65) 55%, var(--background) 100%)",
           }}
         />
+
+        {displayBannerUrl && (
+          <div className="absolute top-5 right-6 z-10">
+            <ReportImageButton venueId={venue.id} kind="banner" className="bg-black/50 text-white hover:bg-black/70" />
+          </div>
+        )}
 
         {/* Back link — top left */}
         <div className="absolute top-5 left-6 z-10">
@@ -304,7 +311,7 @@ export default async function VenueProfilePage({ params }: { params: Promise<{ s
                         <div className="block-title">
                           <ImageIcon /> Gallery
                         </div>
-                        <VenueGallery images={displayImages} name={displayName} />
+                        <VenueGallery images={displayImages} name={displayName} venueId={venue.id} />
                       </div>
                     )}
                   </div>

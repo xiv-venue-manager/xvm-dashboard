@@ -18,6 +18,9 @@ All notable changes to the XIV Venue Manager dashboard are listed here, newest f
 - VIPs page: tiers, members, perks and redemptions.
 - XIV Auth as a fourth way to verify members, next to Off, Character exists and Code in bio. A venue picks it in its Verification settings, and members verify on a new page the bot's Verify button opens. (#425)
 
+### Changed
+- Venues marked 18+ are left out of the sitemap and ask search engines not to index them. Link previews for them show the site image instead of the venue banner.
+
 ## [2026-12-01]
 
 ### Added

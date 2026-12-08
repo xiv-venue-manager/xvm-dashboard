@@ -26,6 +26,9 @@ All notable changes to the XIV Venue Manager dashboard are listed here, newest f
 ### Fixed
 - Shout Crafter's length counter now counts bytes the way the game does, including the `/sh ` that Copy adds. Symbols such as ♦ and accented letters take more than one, so a shout it showed as under 500 could be cut in game. (#430)
 
+### Changed
+- The Terms of Use now say explicit images are not allowed on any venue, 18+ venues included, and describe how to report an image and appeal. (#427)
+
 ## [2026-12-01]
 
 ### Added

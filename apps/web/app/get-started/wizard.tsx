@@ -462,7 +462,7 @@ export function GetStartedWizard({ server }: { server: ConnectServer | null }) {
                   <div style={{ flex: 1 }}>
                     <div style={{ fontSize: "0.88rem" }}>Adult (18+) venue</div>
                     <div style={{ fontSize: "0.74rem", color: "var(--fg-faint)", marginTop: 2 }}>
-                      Shows the 18+ badge on your public listing.
+                      Shows the 18+ badge on your public listing. Turning this on confirms you are 18 or older.
                     </div>
                   </div>
                   <button type="button" onClick={() => setAdult(!adult)} className={`toggle${adult ? " on" : ""}`} />

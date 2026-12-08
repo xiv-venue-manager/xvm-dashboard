@@ -28,6 +28,7 @@ import {
   XvmApiError,
 } from "@/lib/api/xvm-api"
 import { eventRevenueGil } from "@/lib/api/event-revenue"
+import { listCopySources } from "@/lib/api/event-copy-sources"
 import { creatorNameOf } from "@/lib/api/event-creator"
 import { toDashboardEventShape } from "@/lib/api/event-shape"
 
@@ -113,8 +114,10 @@ export default async function EventDetailsPage({ params }: { params: Promise<{ s
       getMe(token),
     ])
     const onEvent = new Set(rows.map((row) => row.position_id))
+    const copySources = canEdit && rows.length === 0 ? await listCopySources(token, xvmApiVenueId, Number(eventId)) : []
     return {
       rows,
+      copySources,
       currentMembershipId: memberships.find((m) => m.person.id === me.person?.id)?.id ?? null,
       staff: memberships.filter((m) => m.is_employed).map((m) => ({ id: m.id, name: m.person.display_name, image: null })),
       positionOptions: positions.filter((p) => !onEvent.has(p.id)).map((p) => ({ id: p.id, name: p.name })),
@@ -184,6 +187,7 @@ export default async function EventDetailsPage({ params }: { params: Promise<{ s
                     currentMembershipId={roster.currentMembershipId}
                     roster={roster.rows}
                     positionOptions={roster.positionOptions}
+                    copySources={roster.copySources}
                     staff={roster.staff}
                     defaultStartsAt={new Date(event.startTime).toISOString()}
                     defaultEndsAt={new Date(event.endTime).toISOString()}

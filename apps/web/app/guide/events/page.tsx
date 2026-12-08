@@ -195,6 +195,7 @@ export default function EventsGuidePage() {
             {[
               "Build a repeating series once, then copy its positions and shifts to later occurrences instead of rebuilding the roster.",
               "Partake events sync into the dashboard automatically, so your XIV VM event list stays current with what you post on Partake.gg.",
+              "On an event with no roster, copy the positions and shifts from another night, which also works for events synced from Partake.gg.",
               "Staff log sales from inside the game with a single plugin command, with no spreadsheet handoff at the end of the night.",
               "Revenue and attendance roll into the analytics dashboard so you can compare events side by side over time.",
               "Payroll at the end of the week pulls from shift records, so event tip payouts are calculated, not estimated.",

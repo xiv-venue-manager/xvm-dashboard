@@ -134,3 +134,45 @@ describe("GET timeline access", () => {
     expect(m.listPatronLogs).not.toHaveBeenCalled()
   })
 })
+
+const daysAgo = (n: number) => new Date(Date.now() - n * 86400000).toISOString()
+const minutesInDays = (n: number) => n * 24 * 60
+
+describe("GET timeline with a from/to period", () => {
+  it("asks xvm-api only for the picked period", async () => {
+    const from = daysAgo(10)
+    const to = daysAgo(3)
+    await get(`type=sales&from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`)
+    expect(m.listFinanceTransactions).toHaveBeenCalledTimes(1)
+    expect(m.listFinanceTransactions.mock.calls[0][2]).toMatchObject({ from, to })
+  })
+
+  it("reports nothing more to load once the period has been scanned", async () => {
+    const body = await (await get(`type=sales&from=${encodeURIComponent(daysAgo(10))}`)).json()
+    expect(body.hasMore).toBe(false)
+    expect(body.nextCursor).toBeNull()
+  })
+
+  it("keeps scanning older windows until a page is full", async () => {
+    m.listFinanceTransactions
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([txn(5, "sale", minutesInDays(70))])
+    const body = await (await get(`type=sales&limit=1&from=${encodeURIComponent(daysAgo(300))}`)).json()
+    expect(m.listFinanceTransactions).toHaveBeenCalledTimes(2)
+    expect(body.items).toHaveLength(1)
+  })
+
+  it("stops at the start of the period and never asks for anything older", async () => {
+    const from = daysAgo(100)
+    await get(`type=sales&from=${encodeURIComponent(from)}`)
+    const asked = m.listFinanceTransactions.mock.calls.map((call) => call[2].from as string)
+    expect(Math.min(...asked.map((value) => new Date(value).getTime()))).toBe(new Date(from).getTime())
+  })
+
+  it("hands back a cursor to carry on scanning when a long period is not finished", async () => {
+    const body = await (await get(`type=sales&from=${encodeURIComponent(daysAgo(2000))}`)).json()
+    expect(m.listFinanceTransactions).toHaveBeenCalledTimes(8)
+    expect(body.hasMore).toBe(true)
+    expect(new Date(body.nextCursor).getTime()).toBeLessThan(Date.now() - 8 * 59 * 86400000 + 5000)
+  })
+})

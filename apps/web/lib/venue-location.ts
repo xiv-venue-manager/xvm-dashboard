@@ -15,8 +15,8 @@ export interface VenueLocationFields {
   apartment?: number | null
 }
 
-/** Returns a formatted "Datacenter · World · District · W# · P#/Apt#" string. */
-export function formatVenueAddress(v: VenueLocationFields): string {
+/** Returns "Datacenter · World · District · W# · P#/Apt#", or the same parts joined by `separator`. */
+export function formatVenueAddress(v: VenueLocationFields, separator = " · "): string {
   const parts: string[] = [v.dataCenter, v.world]
 
   if (v.district) parts.push(v.district)
@@ -24,7 +24,7 @@ export function formatVenueAddress(v: VenueLocationFields): string {
   if (v.plot != null) parts.push(`P${v.plot}`)
   else if (v.apartment != null) parts.push(`Apt${v.apartment}`)
 
-  return parts.join(" · ")
+  return parts.join(separator)
 }
 
 /** Pasteable Lifestream `/li` teleport command, e.g. "/li Cactuar Lavender Beds W1 P1". Falls back to the display address if the venue has no structured plot data to build a valid command from. */

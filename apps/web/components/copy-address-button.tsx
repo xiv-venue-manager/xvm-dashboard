@@ -36,7 +36,7 @@ export function CopyAddressButton({ address }: { address: string }) {
       className="copy-addr mt-[14px] w-full xiv-btn-shimmer xiv-cta flex items-center justify-center gap-2 px-5 py-[10px] rounded-[var(--radius-md)] text-[0.9rem] font-semibold transition-all"
     >
       {copied ? <Check className="w-4 h-4" /> : <Navigation className="w-4 h-4" />}
-      {copied ? "Copied!" : "Copy travel address"}
+      {copied ? "Copied!" : "Copy teleport command"}
     </button>
   )
 }

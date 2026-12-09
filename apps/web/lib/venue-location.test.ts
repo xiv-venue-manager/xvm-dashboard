@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { addressProblem } from "./venue-location"
+import { addressProblem, formatVenueAddress } from "./venue-location"
 
 const house = { district: "Mist", ward: 12, plot: 7 }
 const apartment = { district: "Goblet", ward: 3, apartment: 14, subdivision: false }
@@ -34,5 +34,21 @@ describe("addressProblem", () => {
   it("rejects an apartment that does not say main or subdivision", () => {
     expect(addressProblem({ district: "Goblet", ward: 3, apartment: 14 })).toMatch(/main|subdivision/i)
     expect(addressProblem({ district: "Goblet", ward: 3, apartment: 14, subdivision: null })).toMatch(/main|subdivision/i)
+  })
+})
+
+describe("formatVenueAddress", () => {
+  const venue = { dataCenter: "Crystal", world: "Balmung", district: "Mist", ward: 12, plot: 30 }
+
+  it("joins the parts with dots by default", () => {
+    expect(formatVenueAddress(venue)).toBe("Crystal · Balmung · Mist · W12 · P30")
+  })
+
+  it("joins the parts with the given separator", () => {
+    expect(formatVenueAddress(venue, " ")).toBe("Crystal Balmung Mist W12 P30")
+  })
+
+  it("ends with the apartment when there is no plot", () => {
+    expect(formatVenueAddress({ ...venue, district: "Goblet", ward: 3, plot: null, apartment: 14 }, " ")).toBe("Crystal Balmung Goblet W3 Apt14")
   })
 })

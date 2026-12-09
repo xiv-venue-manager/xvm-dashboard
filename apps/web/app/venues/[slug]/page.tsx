@@ -108,6 +108,7 @@ export default async function VenueProfilePage({ params }: { params: Promise<{ s
   const upcomingEvents = events.upcoming
   const isOpen = !!liveEvent || (xvmHours?.open_now.open ?? false)
   const address = formatVenueAddress(displayLocation)
+  const locationLine = formatVenueAddress(displayLocation, " ")
   const lifestreamCommand = formatLifestreamCommand(displayLocation)
 
   const jsonLd = {
@@ -333,22 +334,7 @@ export default async function VenueProfilePage({ params }: { params: Promise<{ s
                       <MapPin /> Location
                     </div>
                     <div className="loc-block">
-                      {[
-                        { k: "Data Centre", v: displayLocation.dataCenter },
-                        { k: "World", v: displayLocation.world },
-                        ...(displayLocation.district ? [{ k: "District", v: displayLocation.district }] : []),
-                        ...(displayLocation.ward != null ? [{ k: "Ward", v: String(displayLocation.ward) }] : []),
-                        ...(displayLocation.plot != null
-                          ? [{ k: "Plot", v: String(displayLocation.plot) }]
-                          : displayLocation.apartment != null
-                            ? [{ k: "Room", v: String(displayLocation.apartment) }]
-                            : []),
-                      ].map(({ k, v }) => (
-                        <div key={k} className="loc-line">
-                          <span className="lk">{k}</span>
-                          <span className="lv">{v}</span>
-                        </div>
-                      ))}
+                      <div className="font-mono text-[0.86rem] text-[var(--xiv-blue)]">{locationLine}</div>
                       {lifestreamCommand && <CopyAddressButton address={lifestreamCommand} />}
                     </div>
                   </div>

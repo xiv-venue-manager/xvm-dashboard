@@ -14,6 +14,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { SearchableSelect } from "@/components/searchable-select"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import type { Transaction } from "@/components/transactions-list"
 import { format } from "date-fns"
@@ -174,21 +175,16 @@ export function SalesLogDialog({ venueId, services, canPickEvent, onLogged }: Sa
             {canPickEvent ? (
               <div className="space-y-2">
                 <Label htmlFor="event">Event</Label>
-                <Select value={eventChoice} onValueChange={setEventChoice} disabled={isSubmitting || !eventsLoaded}>
-                  <SelectTrigger id="event">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="auto">
-                      {liveEvent ? `${liveEvent.title} (running now)` : "No event running"}
-                    </SelectItem>
-                    {recentEvents.map((event) => (
-                      <SelectItem key={event.id} value={event.id}>
-                        {eventLabel(event)}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <SearchableSelect
+                  id="event"
+                  value={eventChoice}
+                  onChange={setEventChoice}
+                  disabled={isSubmitting || !eventsLoaded}
+                  options={[
+                    { value: "auto", label: liveEvent ? `${liveEvent.title} (running now)` : "No event running" },
+                    ...recentEvents.map((event) => ({ value: event.id, label: eventLabel(event) })),
+                  ]}
+                />
               </div>
             ) : (
               eventsLoaded && (
@@ -205,24 +201,22 @@ export function SalesLogDialog({ venueId, services, canPickEvent, onLogged }: Sa
             )}
             <div className="space-y-2">
               <Label htmlFor="service">Service (Optional)</Label>
-              <Select
+              <SearchableSelect
+                id="service"
                 value={formData.serviceId || "manual"}
-                onValueChange={handleServiceSelect}
+                onChange={handleServiceSelect}
                 disabled={isSubmitting}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Select a service or enter manual amount" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="manual">Manual Entry</SelectItem>
-                  {services.map((service) => (
-                    <SelectItem key={service.id} value={String(service.id)}>
-                      {service.name} - {service.price} gil
-                      {stockLabel(service.stockCount) && ` (${stockLabel(service.stockCount)})`}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                options={[
+                  { value: "manual", label: "Manual Entry" },
+                  ...services.map((service) => ({
+                    value: String(service.id),
+                    label: `${service.name} - ${service.price} gil${
+                      stockLabel(service.stockCount) ? ` (${stockLabel(service.stockCount)})` : ""
+                    }`,
+                    searchText: service.name,
+                  })),
+                ]}
+              />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-2">

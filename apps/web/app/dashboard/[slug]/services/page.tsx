@@ -42,7 +42,6 @@ import {
 } from "@/components/ui/alert-dialog"
 import { PageLoading } from "@/components/ui/loading-spinner"
 import { ItemSearchCombobox } from "@/components/item-search-combobox"
-import { SalesLogDialog } from "@/components/sales-log-dialog"
 import { canManageVenue, isVenueOwner } from "@/lib/roles"
 import { minorUnitsToGil } from "@/lib/api/position-convert"
 import { sortByName } from "@/lib/sort-by-name"
@@ -85,7 +84,6 @@ export default function ServicesPage({ params }: { params: Promise<{ slug: strin
   const [userRole, setUserRole] = useState<string | null>(null)
   const [inventoryEnabled, setInventoryEnabled] = useState(false)
   const [services, setServices] = useState<Service[]>([])
-  const [sellableIds, setSellableIds] = useState<Set<number>>(new Set())
   const [roles, setRoles] = useState<Role[]>([])
   const [categories, setCategories] = useState<Category[]>([])
   const [isLoading, setIsLoading] = useState(true)
@@ -141,9 +139,6 @@ export default function ServicesPage({ params }: { params: Promise<{ slug: strin
           fetch(`/api/venues/${slug}/services`),
           fetch(`/api/venues/${slug}/roles`),
           fetch(`/api/venues/${slug}/services/categories`),
-          fetch(`/api/venues/${slug}/services/sellable`)
-            .then((r) => (r.ok ? r.json() : []))
-            .then((rows: { id: number }[]) => setSellableIds(new Set(rows.map((row) => row.id)))),
           fetch(`/api/venues/${slug}/inventory-settings`)
             .then((r) => (r.ok ? r.json() : null))
             .then((data) => {
@@ -457,15 +452,6 @@ export default function ServicesPage({ params }: { params: Promise<{ slug: strin
     setIsEditDialogOpen(true)
   }
 
-  const takeStock = (serviceId: number | null) =>
-    setServices((prev) =>
-      prev.map((s) =>
-        s.id === serviceId && s.inventory?.stock_count != null
-          ? { ...s, inventory: { ...s.inventory, stock_count: s.inventory.stock_count - 1 } }
-          : s
-      )
-    )
-
   const openCreateDialog = () => {
     setFormData(emptyFormData)
     setFormError("")
@@ -527,18 +513,6 @@ export default function ServicesPage({ params }: { params: Promise<{ slug: strin
             <h1 className="page-h1">Services</h1>
           </div>
           <div className="flex items-center gap-2">
-            <SalesLogDialog
-              venueId={slug}
-              services={services
-                .filter((s) => s.isActive && sellableIds.has(s.id))
-                .map((s) => ({ id: s.id, name: s.name, price: s.price, stockCount: s.inventory?.stock_count ?? null }))}
-              canPickEvent={canManageVenue(userRole)}
-              onLogged={(t) => {
-                toast.success("Sale logged")
-                takeStock(t.serviceId)
-              }}
-              onServed={takeStock}
-            />
             {canManageVenue(userRole) && (
               <Button onClick={openCreateDialog} size="sm" className="sm:size-default self-start">
                 <span className="hidden sm:inline">Add Service</span>

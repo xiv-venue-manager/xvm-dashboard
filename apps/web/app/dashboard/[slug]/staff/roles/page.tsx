@@ -75,11 +75,12 @@ function PotModeLabel({ htmlFor }: { htmlFor: string }) {
             <strong>Standard:</strong> paid as usual, not part of the pot.
           </p>
           <p>
-            <strong>Pot:</strong> shares the nightly pot equally with everyone else on Pot.
+            <strong>Pot:</strong> shares the nightly pot with everyone else on Pot.
           </p>
           <p>
             <strong>Contractor:</strong> keeps what they sell minus the venue tax, which goes into the pot.
           </p>
+          <p>The pot is pooled tips plus contractor tax, and sales too if turned on in Settings.</p>
         </TooltipContent>
       </Tooltip>
     </div>

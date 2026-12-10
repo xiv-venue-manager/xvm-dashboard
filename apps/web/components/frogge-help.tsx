@@ -28,6 +28,7 @@ export function FroggeHelp({ topic }: { topic: string }) {
   const [open, setOpen] = useState(false)
   const [entries, setEntries] = useState<HelpEntry[]>([])
   const [loadFailed, setLoadFailed] = useState(false)
+  const [loaded, setLoaded] = useState(false)
   const [slug, setSlug] = useState<string | null>(null)
   const [query, setQuery] = useState("")
   const [results, setResults] = useState<HelpEntry[]>([])
@@ -46,6 +47,7 @@ export function FroggeHelp({ topic }: { topic: string }) {
       .then((found) => {
         setEntries(found)
         setLoadFailed(false)
+        setLoaded(true)
       })
       .catch(() => setLoadFailed(true))
   }, [open, topic])
@@ -96,7 +98,7 @@ export function FroggeHelp({ topic }: { topic: string }) {
             <button
               type="button"
               aria-label="Help from Frogge"
-              className="focus-visible:ring-primary hover:ring-primary/60 rounded-full outline-none transition hover:ring-2 focus-visible:ring-2"
+              className="focus-visible:ring-primary hover:ring-primary/60 relative rounded-full outline-none transition after:absolute after:-inset-[11px] after:content-[''] hover:ring-2 focus-visible:ring-2"
             >
               <Image src="/frogge-icon.png" alt="" width={22} height={22} className="size-[22px] rounded-full" />
             </button>
@@ -150,7 +152,11 @@ export function FroggeHelp({ topic }: { topic: string }) {
           ) : (
             loadFailed ? (
               <p className="text-muted-foreground px-1 text-sm">Help could not load right now.</p>
-            ) : selected && (
+            ) : !loaded ? (
+              <p className="text-muted-foreground px-1 text-sm">Loading...</p>
+            ) : !selected ? (
+              <p className="text-muted-foreground px-1 text-sm">No help for this yet. Try searching, or ask the team.</p>
+            ) : (
               <>
                 <div className="bg-card rounded-lg border p-4 text-sm leading-relaxed">
                   <p>{selected.summary}</p>
@@ -186,7 +192,7 @@ export function FroggeHelp({ topic }: { topic: string }) {
 
           <div className="border-t pt-4">
             {sent ? (
-              <p className="text-sm">Thanks, the team will see your question.</p>
+              <p className="text-sm">Thanks. We can&apos;t reply, but we will use it to improve the answers.</p>
             ) : asking ? (
               <div className="space-y-2">
                 <Textarea
@@ -196,6 +202,9 @@ export function FroggeHelp({ topic }: { topic: string }) {
                   rows={3}
                   aria-label="Your question"
                 />
+                <p className="text-muted-foreground text-xs">
+                  Anonymous. We can&apos;t reply, but every question helps us write better answers.
+                </p>
                 {sendError && <p className="text-destructive text-sm">{sendError}</p>}
                 <div className="flex gap-2">
                   <Button size="sm" disabled={question.trim().length === 0} onClick={send}>

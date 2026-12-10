@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 
-import { BackLink } from "@/components/back-link"
+import { HelpBackLink } from "@/components/help-back-link"
 import { SiteFooter } from "@/components/site-footer"
 
 interface Article {
@@ -50,7 +50,7 @@ export default async function HelpArticlePage({ params }: { params: Promise<{ sl
     <div className="min-h-screen">
       <div className="xiv-hero-bg overflow-hidden border-b border-[var(--blue-008)]">
         <div className="container mx-auto max-w-3xl px-4 py-14">
-          <BackLink href="/" to="Home" className="mb-6" />
+          <HelpBackLink />
           <div className="mb-3 flex items-center gap-2">
             <span className="h-[7px] w-[7px] rotate-45 bg-[rgba(0,180,255,0.7)] shadow-[0_0_10px_rgba(0,180,255,0.5)]" />
             <span className="text-[0.72rem] font-semibold tracking-[0.14em] text-[var(--xiv-blue)] uppercase">Help</span>

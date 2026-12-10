@@ -111,8 +111,9 @@ export function FroggeHelp({ topic, header = false }: { topic: string; header?: 
         <TooltipTrigger asChild>
           <SheetTrigger asChild>
             {header ? (
-              <Button variant="ghost" size="sm" className="hover:bg-white/5" aria-label="Help from Frogge">
-                <Image src="/frogge-icon.png" alt="" width={22} height={22} className="size-[22px] rounded-full" />
+              <Button variant="ghost" size="sm" className="font-medium hover:bg-white/5" aria-label="Help from Frogge">
+                <Image src="/frogge-icon.png" alt="" width={22} height={22} className="size-[22px] rounded-full lg:mr-1" />
+                <span className="hidden lg:inline">Help</span>
               </Button>
             ) : (
               <button
@@ -125,7 +126,9 @@ export function FroggeHelp({ topic, header = false }: { topic: string; header?: 
             )}
           </SheetTrigger>
         </TooltipTrigger>
-        <TooltipContent side={header ? undefined : "right"}>Ask Frogge</TooltipContent>
+        <TooltipContent side={header ? undefined : "right"} className={header ? "lg:hidden" : undefined}>
+          Ask Frogge
+        </TooltipContent>
       </Tooltip>
       <SheetContent
         overlayClassName="z-[60]"

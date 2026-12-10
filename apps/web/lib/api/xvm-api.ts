@@ -4976,7 +4976,7 @@ export interface HelpEntryRow {
   summary: string
   body: string
   area: "website" | "plugin" | "bot" | "api"
-  audience: "owner" | "staff" | "patron" | "all"
+  audiences: Array<"owner" | "manager" | "staff" | "patron">
   topics: string[]
   position: number
   published: boolean
@@ -4989,7 +4989,7 @@ export interface HelpEntryWrite {
   summary?: string
   body?: string
   area?: HelpEntryRow["area"]
-  audience?: HelpEntryRow["audience"]
+  audiences?: HelpEntryRow["audiences"]
   topics?: string[]
   position?: number
   published?: boolean

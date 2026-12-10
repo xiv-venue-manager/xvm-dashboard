@@ -45,9 +45,11 @@ describe("admin help routes", () => {
   })
 
   it("rejects a new entry with a bad slug or an over-long short answer", async () => {
-    const ok = { slug: "a-b", title: "T", summary: "S", body: "B", area: "website", audience: "all", topics: [], published: false }
+    const ok = { slug: "a-b", title: "T", summary: "S", body: "B", area: "website", audiences: ["owner", "staff"], topics: [], published: false }
     expect((await call(POST, json({ ...ok, slug: "A B" }))).status).toBe(400)
     expect((await call(POST, json({ ...ok, summary: "x".repeat(281) }))).status).toBe(400)
+    expect((await call(POST, json({ ...ok, audiences: [] }))).status).toBe(400)
+    expect((await call(POST, json({ ...ok, audiences: ["everyone"] }))).status).toBe(400)
     m.create.mockResolvedValue({ slug: "a-b" })
     expect((await call(POST, json(ok))).status).toBe(201)
   })

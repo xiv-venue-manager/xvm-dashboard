@@ -19,7 +19,7 @@ import { Textarea } from "@/components/ui/textarea"
 import type { HelpEntryRow, HelpEntryWrite, HelpMissRow, HelpQuestionRow } from "@/lib/api/xvm-api"
 
 const AREAS: HelpEntryRow["area"][] = ["website", "plugin", "bot", "api"]
-const AUDIENCES: HelpEntryRow["audience"][] = ["all", "owner", "staff", "patron"]
+const AUDIENCES: HelpEntryRow["audiences"] = ["owner", "manager", "staff", "patron"]
 const NO_TOPIC = "(no topic)"
 const SHORT_ANSWER_WORDS = 40
 const MAX_TOPIC_SUGGESTIONS = 8
@@ -31,7 +31,7 @@ interface Draft {
   body: string
   topics: string
   area: HelpEntryRow["area"]
-  audience: HelpEntryRow["audience"]
+  audiences: HelpEntryRow["audiences"]
   published: boolean
 }
 
@@ -42,7 +42,7 @@ const EMPTY_DRAFT: Draft = {
   body: "",
   topics: "",
   area: "website",
-  audience: "all",
+  audiences: AUDIENCES,
   published: false,
 }
 
@@ -161,7 +161,7 @@ export default function AdminHelpPage() {
             body: entry.body,
             topics: entry.topics.join(", "),
             area: entry.area,
-            audience: entry.audience,
+            audiences: entry.audiences,
             published: entry.published,
           }
         : { ...EMPTY_DRAFT, ...prefill }
@@ -177,7 +177,7 @@ export default function AdminHelpPage() {
       summary: draft.summary,
       body: draft.body,
       area: draft.area,
-      audience: draft.audience,
+      audiences: draft.audiences,
       topics: topicList(draft.topics),
       published: draft.published,
     }
@@ -504,25 +504,30 @@ export default function AdminHelpPage() {
                   </SelectContent>
                 </Select>
               </div>
-              <div className="space-y-1.5">
-                <Label>Who it is for</Label>
-                <Select
-                  value={draft.audience}
-                  onValueChange={(value) => setDraft((current) => ({ ...current, audience: value as Draft["audience"] }))}
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {AUDIENCES.map((audience) => (
-                      <SelectItem key={audience} value={audience}>
-                        {audience}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
             </div>
+            <fieldset className="space-y-1.5">
+              <Label asChild>
+                <legend>Who it is for</legend>
+              </Label>
+              <div className="flex flex-wrap gap-x-5 gap-y-2">
+                {AUDIENCES.map((audience) => (
+                  <div key={audience} className="flex items-center gap-2">
+                    <Checkbox
+                      id={`help-audience-${audience}`}
+                      checked={draft.audiences.includes(audience)}
+                      onCheckedChange={(checked) =>
+                        setDraft((current) => ({
+                          ...current,
+                          audiences: AUDIENCES.filter((item) => (item === audience ? checked === true : current.audiences.includes(item))),
+                        }))
+                      }
+                    />
+                    <Label htmlFor={`help-audience-${audience}`}>{audience}</Label>
+                  </div>
+                ))}
+              </div>
+              {draft.audiences.length === 0 && <p className="text-xs text-destructive">Pick at least one.</p>}
+            </fieldset>
             <div className="flex items-center gap-2">
               <Checkbox
                 id="help-published"
@@ -552,7 +557,7 @@ export default function AdminHelpPage() {
               </Button>
               <Button
                 onClick={save}
-                disabled={saving || !draft.title.trim() || !draft.summary.trim() || !draft.body.trim() || (editing === "new" && !draft.slug)}
+                disabled={saving || draft.audiences.length === 0 || !draft.title.trim() || !draft.summary.trim() || !draft.body.trim() || (editing === "new" && !draft.slug)}
               >
                 {saving ? "Saving..." : "Save"}
               </Button>

@@ -6,7 +6,7 @@ import { createHelpEntry, listHelpEntries } from "@/lib/api/xvm-api"
 import { withRateLimit } from "@/lib/middleware/with-rate-limit"
 
 const AREAS = ["website", "plugin", "bot", "api"] as const
-const AUDIENCES = ["owner", "staff", "patron", "all"] as const
+const AUDIENCES = ["owner", "manager", "staff", "patron"] as const
 
 const createSchema = z.object({
   slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(80),
@@ -14,7 +14,7 @@ const createSchema = z.object({
   summary: z.string().trim().min(1).max(280),
   body: z.string().min(1).max(20000),
   area: z.enum(AREAS),
-  audience: z.enum(AUDIENCES),
+  audiences: z.array(z.enum(AUDIENCES)).min(1).max(AUDIENCES.length),
   topics: z.array(z.string().max(64)).max(20),
   published: z.boolean(),
 })

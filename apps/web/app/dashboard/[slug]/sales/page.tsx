@@ -182,6 +182,11 @@ export default function SalesPage({ params }: { params: Promise<{ slug: string }
     )
   }
 
+  const takeStock = (serviceId: number | null) =>
+    setServices((prev) =>
+      prev.map((s) => (s.id === serviceId && s.stockCount != null ? { ...s, stockCount: s.stockCount - 1 } : s))
+    )
+
   const totalRevenue = transactions.reduce((sum, t) => sum + t.amount, 0)
   const todayTransactions = transactions.filter(
     (t) => new Date(t.createdAt).toDateString() === new Date().toDateString()
@@ -234,12 +239,9 @@ export default function SalesPage({ params }: { params: Promise<{ slug: string }
                 canPickEvent={canPickEvent}
                 onLogged={(t) => {
                   setTransactions((prev) => [t, ...prev])
-                  setServices((prev) =>
-                    prev.map((s) =>
-                      s.id === t.serviceId && s.stockCount != null ? { ...s, stockCount: s.stockCount - 1 } : s
-                    )
-                  )
+                  takeStock(t.serviceId)
                 }}
+                onServed={takeStock}
               />
             )}
           </div>

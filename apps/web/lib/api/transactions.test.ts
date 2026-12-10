@@ -257,4 +257,59 @@ describe("createTransaction (xvm-api)", () => {
       expect(mockCreateFinanceTransaction.mock.calls[0][2].event_id).toBeUndefined()
     })
   })
+  describe("a sale served under a buyout", () => {
+    const sale = { serviceId: "3", type: "SALE", amount: 4500, customerName: "Bob" } satisfies CreateTransactionInput
+    const buyoutItem = {
+      id: 91,
+      buyout_id: 12,
+      service_id: 3,
+      service_name: "Drink",
+      membership_id: null,
+      recorded_by_person_id: null,
+      event_id: null,
+      customer_name: "Bob",
+      notes: null,
+      idempotency_key: null,
+      created_at: "2026-12-08T20:00:00.000Z",
+      voided_at: null,
+      voided_by_person_id: null,
+      void_reason: null,
+    }
+
+    beforeEach(() => {
+      mockCreateFinanceTransaction.mockResolvedValue(buyoutItem)
+      mockGetService.mockResolvedValue({ id: 3, name: "Drink", inventory: { stock_count: 4 } })
+    })
+
+    it("answers as served, with no amount, so nothing adds it up as revenue", async () => {
+      const result = await createTransaction("token123", "ven_42", "user1", sale)
+      expect(result).toEqual({
+        served: true,
+        id: 91,
+        buyoutId: 12,
+        serviceId: 3,
+        service: { id: 3, name: "Drink", stockCount: 4 },
+        customerName: "Bob",
+        notes: null,
+        createdAt: "2026-12-08T20:00:00.000Z",
+      })
+      expect(result).not.toHaveProperty("amount")
+    })
+
+    it("sends no live sale event, since nothing was sold", async () => {
+      await createTransaction("token123", "ven_42", "user1", sale)
+      expect(venueEventBus.emit).not.toHaveBeenCalled()
+    })
+
+    it("does not look up the staff name, which only the sale event used", async () => {
+      await createTransaction("token123", "ven_42", "user1", sale)
+      expect(mockListMemberships).not.toHaveBeenCalled()
+    })
+
+    it("marks an ordinary sale as not served", async () => {
+      mockCreateFinanceTransaction.mockResolvedValue(financeTransactionResponse)
+      const result = await createTransaction("token123", "ven_42", "user1", sale)
+      expect(result).toMatchObject({ served: false, amount: 4500 })
+    })
+  })
 })

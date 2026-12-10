@@ -5,6 +5,7 @@ import { resolveDisplayName } from "@/lib/display-name"
 import {
   createFinanceTransaction,
   getService,
+  isBuyoutItem,
   listMemberships,
   XvmApiError,
   type FinanceTransactionKind,
@@ -99,25 +100,6 @@ export async function createTransaction(
     throw error
   }
 
-  let nickname: string | null | undefined
-  try {
-    const memberships = await listMemberships(token, xvmApiVenueId)
-    nickname = memberships.find((m) => m.id === newTransaction.membership_id)?.nickname
-  } catch (error) {
-    console.error("Failed to resolve the staff name for a sale:", error)
-  }
-  const resolvedStaffName = resolveDisplayName({
-    characterName: undefined,
-    nickname,
-    displayName: undefined,
-    discordName: undefined,
-  })
-
-  const amountDollars = minorUnitsToGil(newTransaction.amount)!
-  const serviceForEmbed = newTransaction.service_id
-    ? { id: newTransaction.service_id, name: newTransaction.service_name ?? "" }
-    : null
-
   // Fetch live stock count for the plugin's post-sale confirmation (bartenders
   // see "3 left" immediately after logging a sale). Only when a service was
   // actually involved - tips/cover-charges never had a stock count. This is
@@ -139,6 +121,40 @@ export async function createTransaction(
     }
   }
 
+  if (isBuyoutItem(newTransaction)) {
+    return {
+      served: true as const,
+      id: newTransaction.id,
+      buyoutId: newTransaction.buyout_id,
+      serviceId: newTransaction.service_id,
+      service: newTransaction.service_id
+        ? { id: newTransaction.service_id, name: newTransaction.service_name, stockCount }
+        : null,
+      customerName: newTransaction.customer_name,
+      notes: newTransaction.notes,
+      createdAt: newTransaction.created_at,
+    }
+  }
+
+  let nickname: string | null | undefined
+  try {
+    const memberships = await listMemberships(token, xvmApiVenueId)
+    nickname = memberships.find((m) => m.id === newTransaction.membership_id)?.nickname
+  } catch (error) {
+    console.error("Failed to resolve the staff name for a sale:", error)
+  }
+  const resolvedStaffName = resolveDisplayName({
+    characterName: undefined,
+    nickname,
+    displayName: undefined,
+    discordName: undefined,
+  })
+
+  const amountDollars = minorUnitsToGil(newTransaction.amount)!
+  const serviceForEmbed = newTransaction.service_id
+    ? { id: newTransaction.service_id, name: newTransaction.service_name ?? "" }
+    : null
+
   venueEventBus.emit(xvmApiVenueId, {
     id: `sale_${newTransaction.id}`,
     type: "sale",
@@ -154,6 +170,7 @@ export async function createTransaction(
   })
 
   return {
+    served: false as const,
     id: newTransaction.id,
     amount: amountDollars,
     customerName: newTransaction.customer_name,

@@ -24,6 +24,7 @@ All notable changes to the XIV Venue Manager dashboard are listed here, newest f
 - Glyph Builder warns when a message looks longer than the two lines the Party Finder box shows. It is an estimate, and can be a character or two out. (#431)
 - Glyph Builder warns about emoji, which the Party Finder box cannot take. (#431)
 - Pot Payroll can be switched on in venue Settings, and roles can then be set to Pot or Contractor.
+- A hover tip on Pot Payroll Mode explains Standard, Pot and Contractor.
 
 ### Changed
 - Venues marked 18+ are left out of the sitemap and ask search engines not to index them. Link previews for them show the site image instead of the venue banner.

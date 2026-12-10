@@ -3,13 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
+import { SearchableSelect } from "@/components/searchable-select"
 import {
   pickerProblem,
   offeredRoles,
@@ -95,17 +89,6 @@ export function useDiscordOptions(venueId: string, resource: Resource, enabled =
   }, [load, enabled, key])
 
   return { options, loading, problem, refresh: () => void load(true) }
-}
-
-function Swatch({ color }: { color?: number }) {
-  if (!color) return null
-  return (
-    <span
-      aria-hidden
-      className="size-2.5 shrink-0 rounded-full"
-      style={{ backgroundColor: `#${color.toString(16).padStart(6, "0")}` }}
-    />
-  )
 }
 
 /**
@@ -197,26 +180,19 @@ export function DiscordOptionPicker({
   return (
     <div className="w-full space-y-1">
       <div className="flex flex-wrap items-center gap-2">
-        <Select
+        <SearchableSelect
+          id={id}
+          ariaLabel={ariaLabel}
           value={value}
-          onValueChange={(next) => {
+          onChange={(next) => {
             onChange(next)
             onCommit?.(next)
           }}
+          options={options}
+          placeholder={placeholder}
           disabled={disabled}
-        >
-          <SelectTrigger id={id} size="sm" className={cn("w-44", className)} aria-label={ariaLabel}>
-            <SelectValue placeholder={placeholder} />
-          </SelectTrigger>
-          <SelectContent align="start">
-            {options.map((option) => (
-              <SelectItem key={option.value} value={option.value}>
-                <Swatch color={option.color} />
-                <span className="truncate">{option.label}</span>
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+          className={cn("w-44", className)}
+        />
         {actions}
         <button type="button" onClick={onRefresh} className="text-xs text-[var(--xiv-blue)] hover:underline">
           Refresh

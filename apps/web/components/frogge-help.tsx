@@ -25,7 +25,7 @@ async function getEntries(path: string): Promise<HelpEntry[]> {
   return data.entries ?? data.results
 }
 
-export function FroggeHelp({ topic }: { topic: string }) {
+export function FroggeHelp({ topic, header = false }: { topic: string; header?: boolean }) {
   const [open, setOpen] = useState(false)
   const [entries, setEntries] = useState<HelpEntry[]>([])
   const [loadFailed, setLoadFailed] = useState(false)
@@ -110,16 +110,22 @@ export function FroggeHelp({ topic }: { topic: string }) {
       <Tooltip>
         <TooltipTrigger asChild>
           <SheetTrigger asChild>
-            <button
-              type="button"
-              aria-label="Help from Frogge"
-              className="focus-visible:ring-primary hover:ring-primary/60 relative rounded-full outline-none transition after:absolute after:-inset-[11px] after:content-[''] hover:ring-2 focus-visible:ring-2"
-            >
-              <Image src="/frogge-icon.png" alt="" width={22} height={22} className="size-[22px] rounded-full" />
-            </button>
+            {header ? (
+              <Button variant="ghost" size="sm" className="hover:bg-white/5" aria-label="Help from Frogge">
+                <Image src="/frogge-icon.png" alt="" width={22} height={22} className="size-[22px] rounded-full" />
+              </Button>
+            ) : (
+              <button
+                type="button"
+                aria-label="Help from Frogge"
+                className="focus-visible:ring-primary hover:ring-primary/60 relative rounded-full outline-none transition after:absolute after:-inset-[11px] after:content-[''] hover:ring-2 focus-visible:ring-2"
+              >
+                <Image src="/frogge-icon.png" alt="" width={22} height={22} className="size-[22px] rounded-full" />
+              </button>
+            )}
           </SheetTrigger>
         </TooltipTrigger>
-        <TooltipContent side="right">Ask Frogge</TooltipContent>
+        <TooltipContent side={header ? undefined : "right"}>Ask Frogge</TooltipContent>
       </Tooltip>
       <SheetContent
         overlayClassName="z-[60]"

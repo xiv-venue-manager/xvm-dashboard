@@ -233,8 +233,6 @@ export function NavbarClient({ session, venues, isPlatformAdmin = false }: Navba
 
               {teamLink}
 
-              {helpTopic && <FroggeHelp topic={helpTopic} />}
-
               <FeedbackDialog iconOnlyBelowLg />
 
               <Tooltip>
@@ -258,6 +256,8 @@ export function NavbarClient({ session, venues, isPlatformAdmin = false }: Navba
                 </TooltipTrigger>
                 <TooltipContent className="lg:hidden">Support</TooltipContent>
               </Tooltip>
+
+              {helpTopic && <FroggeHelp topic={helpTopic} header />}
 
               <UserMenu
                 user={session.user}

@@ -695,7 +695,7 @@ export default function ServicesPage({ params }: { params: Promise<{ slug: strin
             </div>
 
             {/* Service catalogue — auto-fill 3-col grid matching prototype svc-grid */}
-            <div className="grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(264px, 1fr))" }}>
+            <div className="grid gap-2" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(264px, 1fr))" }}>
               {sortByName(services)
                 .filter((s) => roleFilter === "All" || s.position_ids.includes(roleFilter))
                 .filter((s) => categoryFilter === "All" || s.category_id === categoryFilter)
@@ -708,7 +708,7 @@ export default function ServicesPage({ params }: { params: Promise<{ slug: strin
                 .map((service) => (
                   <div
                     key={service.id}
-                    className={`rounded-xl border border-[var(--blue-018)] bg-[var(--card)] overflow-hidden transition-all duration-[250ms] hover:border-[rgba(0,180,255,0.45)] hover:shadow-[0_0_20px_rgba(0,180,255,0.07),inset_0_1px_0_rgba(0,180,255,0.12)] hover:-translate-y-0.5 flex flex-col gap-3 p-5 ${!service.isActive ? "opacity-50" : ""}`}
+                    className={`rounded-xl border border-[var(--blue-018)] bg-[var(--card)] overflow-hidden transition-all duration-[250ms] hover:border-[rgba(0,180,255,0.45)] hover:shadow-[0_0_20px_rgba(0,180,255,0.07),inset_0_1px_0_rgba(0,180,255,0.12)] hover:-translate-y-0.5 flex flex-col gap-2 p-3 ${!service.isActive ? "opacity-50" : ""}`}
                   >
                     {/* Top: icon badge + name + category */}
                     <div className="flex items-start gap-3">

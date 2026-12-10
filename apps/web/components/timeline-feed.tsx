@@ -1,11 +1,24 @@
 "use client"
 
-import { useState, useEffect, useCallback, useRef } from "react"
+import { useState, useEffect, useRef } from "react"
 import type { MembershipRole } from "@/lib/roles"
 import { formatServerTime } from "@/lib/server-time"
 import { formatLocalTime, LocalTime } from "@/components/server-time"
 import { Button } from "@/components/ui/button"
 import { useMounted } from "@/lib/use-mounted"
+import { useDensity } from "@/lib/use-density"
+import { DensityToggle } from "@/components/density-toggle"
+import {
+  browserDateOrder,
+  dateFormatHint,
+  describeRange,
+  filterByDates,
+  parseTypedDates,
+  rangeBounds,
+  searchItems,
+  timelineQuery,
+} from "@/lib/timeline-search"
+import { TimelineSearchBar, type SearchMode } from "@/components/timeline-search-bar"
 
 type TimelineFilter = "all" | "sales" | "patrons" | "staff"
 
@@ -97,39 +110,49 @@ function matchesFilter(item: TimelineItem, filter: TimelineFilter): boolean {
   return true
 }
 
+async function fetchTimeline(venueId: string, query: string, cursor?: string) {
+  const params = new URLSearchParams(query)
+  if (cursor) params.set("cursor", cursor)
+
+  const res = await fetch("/api/venues/" + venueId + "/timeline?" + params)
+  if (!res.ok) return null
+  return res.json()
+}
+
 export function TimelineFeed({ venueId, initialFilter = "all" }: TimelineFeedProps) {
   const [items, setItems] = useState<TimelineItem[]>([])
   const [filter, setFilter] = useState<TimelineFilter>(initialFilter)
+  const [search, setSearch] = useState("")
+  const [searchMode, setSearchMode] = useState<SearchMode>("keywords")
+  const [dateText, setDateText] = useState("")
   const [nextCursor, setNextCursor] = useState<string | null>(null)
   const [hasMore, setHasMore] = useState(false)
   const [loading, setLoading] = useState(true)
   const [loadingMore, setLoadingMore] = useState(false)
   const [liveCount, setLiveCount] = useState(0)
+  const [density, setDensity] = useDensity()
   const mounted = useMounted()
   const filterRef = useRef(filter)
   useEffect(() => {
     filterRef.current = filter
   }, [filter])
 
-  const fetchItems = useCallback(
-    async (cursor?: string) => {
-      const params = new URLSearchParams({ limit: "50" })
-      if (filter !== "all") params.set("type", filter)
-      if (cursor) params.set("cursor", cursor)
-
-      const res = await fetch("/api/venues/" + venueId + "/timeline?" + params)
-      if (!res.ok) return null
-      return res.json()
-    },
-    [venueId, filter]
-  )
+  const dateOrder = search.trim() || dateText.trim() ? browserDateOrder() : "dayFirst"
+  const typedInKeywords = search.trim() ? parseTypedDates(search, dateOrder) : null
+  const typedInDates = dateText.trim() ? parseTypedDates(dateText, dateOrder) : null
+  const typedDates = typedInKeywords ?? typedInDates
+  const activeRange = typedDates?.range
+  const bounds = rangeBounds(activeRange)
+  const query = timelineQuery(filter, bounds)
 
   useEffect(() => {
-    // Resets the spinner/live-count for the in-flight fetchItems() call below, not derivable from props/state during render.
+    // Resets the spinner/live-count for the in-flight fetchTimeline() call below, not derivable from props/state during render.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setLoading(true)
     setLiveCount(0)
-    fetchItems().then((data) => {
+    let stale = false
+    fetchTimeline(venueId, query).then((data) => {
+      if (stale) return
       if (data) {
         setItems(data.items)
         setNextCursor(data.nextCursor)
@@ -137,7 +160,10 @@ export function TimelineFeed({ venueId, initialFilter = "all" }: TimelineFeedPro
       }
       setLoading(false)
     })
-  }, [fetchItems])
+    return () => {
+      stale = true
+    }
+  }, [venueId, query])
 
   // SSE subscription
   useEffect(() => {
@@ -172,7 +198,7 @@ export function TimelineFeed({ venueId, initialFilter = "all" }: TimelineFeedPro
   const loadMore = async () => {
     if (!nextCursor || loadingMore) return
     setLoadingMore(true)
-    const data = await fetchItems(nextCursor)
+    const data = await fetchTimeline(venueId, query, nextCursor)
     if (data) {
       setItems((prev) => [...prev, ...data.items])
       setNextCursor(data.nextCursor)
@@ -181,9 +207,11 @@ export function TimelineFeed({ venueId, initialFilter = "all" }: TimelineFeedPro
     setLoadingMore(false)
   }
 
-  const visibleItems = items.filter((item) => matchesFilter(item, filter))
-
   const formatDay = mounted ? formatLocalTime : formatServerTime
+  const filteredItems = items.filter((item) => matchesFilter(item, filter))
+  const searching = search.trim() !== "" || !!typedInDates
+  const visibleItems = searchItems(filterByDates(filteredItems, activeRange, formatDay), typedInKeywords ? "" : search)
+
   const grouped = visibleItems.reduce<{ day: string; items: TimelineItem[] }[]>((acc, item) => {
     const day = formatDay(item.timestamp, "dayheader")
     const last = acc[acc.length - 1]
@@ -193,7 +221,7 @@ export function TimelineFeed({ venueId, initialFilter = "all" }: TimelineFeedPro
   }, [])
 
   return (
-    <div>
+    <div data-density={density}>
       {/* Filter tabs */}
       <div className="flex items-center gap-3 mb-6 flex-wrap">
         <div className="flex gap-1 bg-[var(--card)] border border-[var(--blue-015)] rounded-full p-1">
@@ -219,7 +247,32 @@ export function TimelineFeed({ venueId, initialFilter = "all" }: TimelineFeedPro
             <span className="xiv-live-dot scale-75" />+{liveCount} live
           </span>
         )}
+        <TimelineSearchBar
+          mode={searchMode}
+          onModeChange={setSearchMode}
+          search={search}
+          onSearchChange={setSearch}
+          dateText={dateText}
+          onDateTextChange={setDateText}
+        />
+        <DensityToggle value={density} onChange={setDensity} />
       </div>
+      {searchMode === "dates" && dateText.trim() !== "" && !typedInDates && (
+        <p className="text-xs text-muted-foreground mb-3">
+          That isn&apos;t a date yet. Try {dateFormatHint(dateOrder)}, or pick days from the calendar.
+        </p>
+      )}
+      {searching && !loading && (
+        <p className="text-xs text-muted-foreground mb-3">
+          {activeRange?.from
+            ? `${visibleItems.length} ${visibleItems.length === 1 ? "match" : "matches"} for ${
+                describeRange(typedDates?.range)
+              }${hasMore ? " so far. Load more for the rest." : "."}`
+            : `${visibleItems.length} ${visibleItems.length === 1 ? "match" : "matches"} in the ${filteredItems.length} loaded entries${
+                hasMore ? ". Load more to search further back." : "."
+              }`}
+        </p>
+      )}
 
       {/* Timeline */}
       {loading ? (
@@ -227,20 +280,31 @@ export function TimelineFeed({ venueId, initialFilter = "all" }: TimelineFeedPro
       ) : visibleItems.length === 0 ? (
         <div className="rounded-xl border border-[var(--blue-018)] bg-[var(--card)] py-12 text-center">
           <p className="text-sm text-muted-foreground">
-            No activity yet.{filter !== "all" ? " Try a different filter." : ""}
+            {searching
+              ? "Nothing matches in the loaded entries."
+              : `No activity yet.${filter !== "all" ? " Try a different filter." : ""}`}
           </p>
+          {searching && hasMore && (
+            <Button variant="outline" className="mt-4" onClick={loadMore} disabled={loadingMore}>
+              {loadingMore ? "Loading…" : "Load more"}
+            </Button>
+          )}
         </div>
       ) : (
         <div className="rounded-xl border border-[var(--blue-018)] bg-[var(--card)] overflow-hidden">
           <div className="py-2">
-            {grouped.map(({ day, items: dayItems }) => (
-              <div key={day}>
-                <div className="tl-day">{day}</div>
-                {dayItems.map((item, idx) => (
-                  <TimelineRow key={item.id} item={item} isLast={idx === dayItems.length - 1} />
+            {density === "compact"
+              ? visibleItems.map((item, idx) => (
+                  <TimelineRow key={item.id} item={item} isLast={idx === visibleItems.length - 1} withDate />
+                ))
+              : grouped.map(({ day, items: dayItems }) => (
+                  <div key={day}>
+                    <div className="tl-day">{day}</div>
+                    {dayItems.map((item, idx) => (
+                      <TimelineRow key={item.id} item={item} isLast={idx === dayItems.length - 1} />
+                    ))}
+                  </div>
                 ))}
-              </div>
-            ))}
           </div>
 
           {hasMore && (
@@ -256,8 +320,8 @@ export function TimelineFeed({ venueId, initialFilter = "all" }: TimelineFeedPro
   )
 }
 
-function TimelineRow({ item, isLast }: { item: TimelineItem; isLast: boolean }) {
-  const timeEl = <LocalTime date={item.timestamp} formatStr="time" />
+function TimelineRow({ item, isLast, withDate = false }: { item: TimelineItem; isLast: boolean; withDate?: boolean }) {
+  const timeEl = <LocalTime date={item.timestamp} formatStr={withDate ? "datetime" : "time"} />
 
   if (item.type === "sale") {
     const { amount, customerName, service, staff } = item.data

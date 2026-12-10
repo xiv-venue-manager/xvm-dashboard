@@ -17,6 +17,13 @@ import {
 import { patronItems, REVENUE_KINDS, saleItems, shiftItems, type TimelineApiItem } from "@/lib/timeline-items"
 
 const TIMELINE_WINDOW_MS = 59 * 24 * 60 * 60 * 1000
+const MAX_RANGE_WINDOWS = 8
+
+function parseInstant(value: string | null): Date | null {
+  if (!value) return null
+  const date = new Date(value)
+  return Number.isNaN(date.getTime()) ? null : date
+}
 
 async function listRevenueRows(
   token: string,
@@ -46,15 +53,17 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   const limit = Math.min(parseInt(searchParams.get("limit") || "50"), 100)
   const type = searchParams.get("type") // "sales" | "patrons" | "staff" | null (all)
   const eventId = searchParams.get("eventId") // filter to a specific event
+  const rangeFrom = parseInstant(searchParams.get("from")) // only entries from this instant on
+  const rangeTo = parseInstant(searchParams.get("to")) // only entries before this instant
 
   const lookup = await requireMyVenue(session.user.id, venueId, "[timeline] /me/venues read error")
   if (!lookup.ok) return lookup.response
 
-  const items: TimelineApiItem[] = []
-
   const readXvm = await xvmPageReader(session.user.id, lookup.venue.id)
-  let windowTo = cursor ? new Date(cursor) : new Date()
+  let windowTo = cursor ? new Date(cursor) : (rangeTo ?? new Date())
+  if (rangeTo && windowTo > rangeTo) windowTo = rangeTo
   let windowFrom = new Date(windowTo.getTime() - TIMELINE_WINDOW_MS)
+  if (rangeFrom && windowFrom < rangeFrom) windowFrom = rangeFrom
   if (eventId) {
     const event = /^\d+$/.test(eventId)
       ? await readXvm("timeline event", null, (t, v) => getEvent(t, v, Number(eventId)))
@@ -62,12 +71,13 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     if (event && new Date(event.starts_at) > windowFrom) windowFrom = new Date(event.starts_at)
     if (event && new Date(event.ends_at) < windowTo) windowTo = new Date(event.ends_at)
   }
-  const range = { from: windowFrom.toISOString(), to: windowTo.toISOString() }
   const wantSales = !type || type === "sales"
   const wantShifts = !type || type === "staff"
   const wantPatrons = (!type || type === "patrons") && (!eventId || /^\d+$/.test(eventId))
 
-  if (windowFrom < windowTo && (wantSales || wantShifts || wantPatrons)) {
+  const loadWindow = async (from: Date, to: Date): Promise<TimelineApiItem[]> => {
+    if (from >= to || !(wantSales || wantShifts || wantPatrons)) return []
+    const range = { from: from.toISOString(), to: to.toISOString() }
     const [roster, transactions, shifts, patronLogs] = await Promise.all([
       readXvm("timeline roster", [] as MembershipRow[], (t, v) => listMemberships(t, v)),
       wantSales
@@ -83,24 +93,36 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
         : Promise.resolve([] as PatronLogRow[]),
     ])
     const members = new Map(roster.map((m) => [m.id, m]))
-    items.push(
+    return [
       ...patronItems(eventId ? patronLogs.filter((l) => l.event_id === Number(eventId)) : patronLogs).filter(
-        (i) => i.timestamp >= windowFrom && i.timestamp < windowTo
+        (i) => i.timestamp >= from && i.timestamp < to
       ),
       ...saleItems(transactions, members),
-      ...shiftItems(shifts, members).filter((i) => i.timestamp >= windowFrom && i.timestamp < windowTo)
-    )
+      ...shiftItems(shifts, members).filter((i) => i.timestamp >= from && i.timestamp < to),
+    ]
   }
 
+  const upperBound = windowTo
+  const items = await loadWindow(windowFrom, windowTo)
+  if (rangeFrom && !eventId) {
+    for (let scanned = 1; scanned < MAX_RANGE_WINDOWS && items.length < limit && windowFrom > rangeFrom; scanned++) {
+      windowTo = windowFrom
+      windowFrom = new Date(Math.max(rangeFrom.getTime(), windowTo.getTime() - TIMELINE_WINDOW_MS))
+      items.push(...(await loadWindow(windowFrom, windowTo)))
+    }
+  }
+  const moreWindows = !!rangeFrom && !eventId && windowFrom > rangeFrom
+
   const trimmed = items
-    .filter((i) => !cursor || i.timestamp < windowTo)
+    .filter((i) => !cursor || i.timestamp < upperBound)
     .sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime())
     .slice(0, limit)
-  const nextCursor = trimmed.length === limit ? trimmed[trimmed.length - 1].timestamp.toISOString() : null
+  const full = trimmed.length === limit
+  const nextCursor = full ? trimmed[trimmed.length - 1].timestamp.toISOString() : moreWindows ? windowFrom.toISOString() : null
 
   return NextResponse.json({
     items: trimmed,
     nextCursor,
-    hasMore: trimmed.length === limit,
+    hasMore: full || moreWindows,
   })
 }

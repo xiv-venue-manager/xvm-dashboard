@@ -1046,6 +1046,27 @@
   color: var(--muted-foreground);
   margin-top: 3px;
 }
+[data-density="compact"] .tl-item {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+[data-density="compact"] .tl-item .tl-time {
+  padding-top: 6px;
+}
+[data-density="compact"] .tl-item .tl-node {
+  padding-top: 5px;
+  padding-bottom: 5px;
+}
+[data-density="compact"] .tl-item .tl-node::before {
+  top: 8px;
+}
+[data-density="compact"] .tl-item:not(:last-child) .tl-node::after {
+  top: 12px;
+  bottom: -2px;
+}
+[data-density="compact"] .tl-item {
+  grid-template-columns: 118px 1fr;
+}
 
 /* Navbar HUD — crystal bottom accent line */
 .xiv-nav::after {

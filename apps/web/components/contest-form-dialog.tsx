@@ -37,7 +37,7 @@ export function ContestFormDialog({ venueId, trigger, onCreated }: ContestFormDi
   const [prize, setPrize] = useState("")
   const [description, setDescription] = useState("")
   const [costPerTicket, setCostPerTicket] = useState("100000")
-  const [winnerBasisPoints, setWinnerBasisPoints] = useState("5000")
+  const [winnerPercent, setWinnerPercent] = useState("50")
   const [numWinners, setNumWinners] = useState("1")
   const [endAt, setEndAt] = useState<Date | undefined>(undefined)
   const [autoNotify, setAutoNotify] = useState(true)
@@ -48,10 +48,17 @@ export function ContestFormDialog({ venueId, trigger, onCreated }: ContestFormDi
     setPrize("")
     setDescription("")
     setCostPerTicket("100000")
-    setWinnerBasisPoints("5000")
+    setWinnerPercent("50")
     setNumWinners("1")
     setEndAt(undefined)
     setAutoNotify(true)
+  }
+
+  const percentValue = Math.min(100, Math.max(0, Math.round(Number(winnerPercent) || 0)))
+
+  function typePercent(raw: string) {
+    const typed = Number(raw)
+    setWinnerPercent(raw === "" || Number.isNaN(typed) ? raw : String(Math.min(100, Math.max(0, Math.trunc(typed)))))
   }
 
   async function handleSubmit() {
@@ -85,14 +92,15 @@ export function ContestFormDialog({ venueId, trigger, onCreated }: ContestFormDi
         onCreated("giveaway", giveaway)
       } else {
         const cost = Number(costPerTicket)
-        const basisPoints = Number(winnerBasisPoints)
+        const percent = Number(winnerPercent)
+        const basisPoints = percent * 100
         if (!Number.isInteger(cost) || cost < 1) {
           toast.error("Cost per ticket must be a positive number")
           setSubmitting(false)
           return
         }
-        if (!Number.isInteger(basisPoints) || basisPoints < 0 || basisPoints > 10_000) {
-          toast.error("Winner share must be between 0 and 10000 basis points")
+        if (winnerPercent.trim() === "" || !Number.isInteger(percent) || percent < 0 || percent > 100) {
+          toast.error("Winners' share must be a whole number from 0 to 100")
           setSubmitting(false)
           return
         }
@@ -176,15 +184,36 @@ export function ContestFormDialog({ venueId, trigger, onCreated }: ContestFormDi
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="contest-basis-points">Winner share (basis points, 5000 = 50%)</Label>
-                <Input
-                  id="contest-basis-points"
-                  type="number"
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="contest-winner-percent">Winners&apos; share of the pot</Label>
+                  <div className="flex items-center gap-1">
+                    <Input
+                      type="number"
+                      inputMode="numeric"
+                      min={0}
+                      max={100}
+                      step={1}
+                      aria-label="Winners' share in percent"
+                      value={winnerPercent}
+                      onChange={(e) => typePercent(e.target.value)}
+                      className="h-8 w-20 text-right tabular-nums"
+                    />
+                    <span className="text-sm">%</span>
+                  </div>
+                </div>
+                <input
+                  id="contest-winner-percent"
+                  type="range"
                   min={0}
-                  max={10_000}
-                  value={winnerBasisPoints}
-                  onChange={(e) => setWinnerBasisPoints(e.target.value)}
+                  max={100}
+                  step={1}
+                  value={percentValue}
+                  onChange={(e) => setWinnerPercent(e.target.value)}
+                  className="w-full accent-[var(--xiv-blue)]"
                 />
+                <p className="text-sm text-muted-foreground" data-testid="split-preview">
+                  Winners share {percentValue}%, the venue keeps {100 - percentValue}%.
+                </p>
               </div>
             </>
           )}

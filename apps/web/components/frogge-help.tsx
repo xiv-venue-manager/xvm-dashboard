@@ -15,13 +15,14 @@ interface HelpEntry {
   slug: string
   title: string
   summary: string
+  area: string
 }
 
 async function getEntries(path: string): Promise<HelpEntry[]> {
   const response = await fetch(`/api/help/${path}`)
   if (!response.ok) throw new Error("help request failed")
   const data = await response.json()
-  return data.entries ?? data.results
+  return (data.entries ?? data.results).filter((entry: HelpEntry) => entry.area === "website")
 }
 
 export function FroggeHelp({ topic }: { topic: string }) {

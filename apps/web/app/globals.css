@@ -1136,6 +1136,10 @@
   border: 1px solid var(--blue-018);
   border-radius: var(--radius-lg);
 }
+.iconbadge.ii svg {
+  width: 24px;
+  height: 24px;
+}
 .meta {
   display: inline-flex;
   align-items: center;

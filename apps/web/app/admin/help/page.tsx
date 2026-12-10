@@ -219,6 +219,9 @@ export default function AdminHelpPage() {
   if (status === "loading" || loading) return <PageLoading text="Loading help..." />
 
   const words = wordCount(draft.summary)
+  const knownTopics = [...new Set(entries.flatMap((entry) => entry.topics))].sort()
+  const chosen = topicList(draft.topics)
+  const newTopics = chosen.filter((topic) => !knownTopics.includes(topic))
   const openQuestions = questions.filter((question) => !question.handled_at)
 
   return (
@@ -441,6 +444,28 @@ export default function AdminHelpPage() {
                 onChange={(event) => setDraft((current) => ({ ...current, topics: event.target.value }))}
               />
               <p className="text-xs text-muted-foreground">Comma separated. The first one decides which group it sits in here.</p>
+              {newTopics.length > 0 && (
+                <p className="text-xs text-amber-400">
+                  New topic: {newTopics.join(", ")}. No helper uses it unless the name matches exactly. Check for a typo.
+                </p>
+              )}
+              {knownTopics.length > 0 && (
+                <div className="flex flex-wrap gap-1.5 pt-1">
+                  {knownTopics.map((topic) => (
+                    <button
+                      key={topic}
+                      type="button"
+                      disabled={chosen.includes(topic)}
+                      onClick={() =>
+                        setDraft((current) => ({ ...current, topics: [...topicList(current.topics), topic].join(", ") }))
+                      }
+                      className="rounded-full border px-2 py-0.5 font-mono text-xs hover:bg-muted disabled:opacity-40"
+                    >
+                      {topic}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1.5">

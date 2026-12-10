@@ -18,7 +18,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea"
 import type { HelpEntryRow, HelpEntryWrite, HelpMissRow, HelpQuestionRow } from "@/lib/api/xvm-api"
 
-const AREAS: HelpEntryRow["area"][] = ["website", "plugin", "bot", "api"]
+const AREAS: HelpEntryRow["area"][] = ["website", "plugin", "bot"]
 const AUDIENCES: HelpEntryRow["audiences"] = ["owner", "manager", "staff", "public"]
 const NO_TOPIC = "(no topic)"
 const SHORT_ANSWER_WORDS = 40

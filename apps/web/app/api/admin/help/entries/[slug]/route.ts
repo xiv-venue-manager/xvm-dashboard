@@ -11,7 +11,7 @@ const updateSchema = z.object({
   title: z.string().trim().min(1).max(200).optional(),
   summary: z.string().trim().min(1).max(280).optional(),
   body: z.string().min(1).max(20000).optional(),
-  area: z.enum(["website", "plugin", "bot", "api"]).optional(),
+  area: z.enum(["website", "plugin", "bot"]).optional(),
   audiences: z.array(z.enum(["owner", "manager", "staff", "public"])).min(1).max(4).optional(),
   topics: z.array(z.string().max(64)).max(20).optional(),
   published: z.boolean().optional(),

@@ -5,7 +5,7 @@ import { xvmApiErrorResponse } from "@/lib/api/xvm-api-store"
 import { createHelpEntry, listHelpEntries } from "@/lib/api/xvm-api"
 import { withRateLimit } from "@/lib/middleware/with-rate-limit"
 
-const AREAS = ["website", "plugin", "bot", "api"] as const
+const AREAS = ["website", "plugin", "bot"] as const
 const AUDIENCES = ["owner", "manager", "staff", "public"] as const
 
 const createSchema = z.object({

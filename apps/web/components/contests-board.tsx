@@ -18,9 +18,11 @@ import { ContestFormDialog } from "@/components/contest-form-dialog"
 import { ContestEntriesDrawer } from "@/components/contest-entries-drawer"
 import { ChannelPicker } from "@/components/discord-picker"
 import { useResolvedMembers } from "@/components/discord-members"
+import { Trash2 } from "lucide-react"
 import { toast } from "sonner"
 import { ApiError, apiRoute } from "@/lib/api-fetch"
-import { contestCall } from "@/lib/contest-api"
+import { contestCall, deleteContest } from "@/lib/contest-api"
+import { formatGilExact, raffleSplit } from "@/lib/raffle-split"
 import { memberLabel } from "@/lib/discord-member-state"
 import { formatServerTime, SERVER_TIME_LABEL } from "@/lib/server-time"
 import { SNOWFLAKE_PATTERN } from "@/lib/validation"
@@ -86,6 +88,8 @@ export function ContestsBoard({ venueId, canManage, giveaways, raffles }: Contes
   const [rolling, setRolling] = useState(false)
   const [openEntries, setOpenEntries] = useState<Contest | null>(null)
   const [winnersByContest, setWinnersByContest] = useState<Record<string, Winner[]>>({})
+  const [deleteTarget, setDeleteTarget] = useState<Contest | null>(null)
+  const [deleting, setDeleting] = useState(false)
   const [postTarget, setPostTarget] = useState<Contest | null>(null)
   const [postChannelId, setPostChannelId] = useState("")
   const [posting, setPosting] = useState(false)
@@ -168,6 +172,34 @@ export function ContestsBoard({ venueId, canManage, giveaways, raffles }: Contes
     }
   }
 
+  function applyTotals(target: Contest, totals: { entries: number; tickets: number }) {
+    const key = contestKey(target)
+    setContests((prev) =>
+      prev.map((c) =>
+        contestKey(c) === key && c.kind === "raffle"
+          ? { ...c, entry_count: totals.entries, ticket_count: totals.tickets, pot: totals.tickets * c.cost_per_ticket }
+          : c
+      )
+    )
+  }
+
+  async function confirmDelete() {
+    if (!deleteTarget) return
+    setDeleting(true)
+    try {
+      await deleteContest(venueId, deleteTarget.kind, deleteTarget.id)
+      const key = contestKey(deleteTarget)
+      setContests((prev) => prev.filter((c) => contestKey(c) !== key))
+      setOpenEntries((open) => (open && contestKey(open) === key ? null : open))
+      toast.success("Contest deleted.")
+      setDeleteTarget(null)
+    } catch (e) {
+      toast.error(e instanceof ApiError ? e.message : "Failed to delete contest.")
+    } finally {
+      setDeleting(false)
+    }
+  }
+
   async function confirmPost() {
     if (!postTarget) return
     if (!SNOWFLAKE_PATTERN.test(postChannelId)) {
@@ -229,6 +261,7 @@ export function ContestsBoard({ venueId, canManage, giveaways, raffles }: Contes
           {visibleContests.map((c) => {
             const isRolled = c.rolled_at !== null
             const entryCount = c.entry_count
+            const split = c.kind === "raffle" ? raffleSplit(c.ticket_count, c.cost_per_ticket, c.winner_basis_points) : null
             return (
               <Card key={contestKey(c)} className="cursor-pointer" onClick={() => setOpenEntries(c)}>
                 <CardHeader className="flex flex-row items-center justify-between">
@@ -240,12 +273,18 @@ export function ContestsBoard({ venueId, canManage, giveaways, raffles }: Contes
                 <CardContent>
                   <p className="font-semibold">{c.name ?? `#${c.id}`}</p>
                   <p className="text-sm text-muted-foreground">
-                    {c.kind === "giveaway"
-                      ? c.prize ?? "No prize set"
-                      : `${(c.pot / 1_000_000).toFixed(2)}M gil pot · ${(c.cost_per_ticket / 1000).toFixed(0)}k/ticket`}
-                    {" · "}
-                    {entryCount} entries
+                    {c.kind === "giveaway" ? c.prize ?? "No prize set" : `${formatGilExact(c.pot)} pot`}
                   </p>
+                  <p className="text-sm text-muted-foreground">
+                    {c.kind === "raffle" && `${(c.cost_per_ticket / 1000).toFixed(0)}k/ticket · `}
+                    {entryCount} {entryCount === 1 ? "entry" : "entries"}
+                  </p>
+                  {split && (
+                    <>
+                      <p className="text-sm text-muted-foreground">Winners {split.winnersTake.toLocaleString("en-GB")}</p>
+                      <p className="text-sm text-muted-foreground">Venue {split.venueTake.toLocaleString("en-GB")}</p>
+                    </>
+                  )}
                   {endState(c, now) && (
                     <p className="text-sm mt-1 text-muted-foreground">{endState(c, now)?.label}</p>
                   )}
@@ -279,6 +318,17 @@ export function ContestsBoard({ venueId, canManage, giveaways, raffles }: Contes
                       >
                         {isRolled ? "Re-roll" : "Roll"}
                       </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        aria-label="Delete contest"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          setDeleteTarget(c)
+                        }}
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
                     </div>
                   )}
                 </CardContent>
@@ -287,6 +337,28 @@ export function ContestsBoard({ venueId, canManage, giveaways, raffles }: Contes
           })}
         </div>
       )}
+
+      <AlertDialog open={!!deleteTarget} onOpenChange={(open) => !open && setDeleteTarget(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete &quot;{deleteTarget?.name ?? `#${deleteTarget?.id}`}&quot;?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This removes the {deleteTarget?.kind === "giveaway" ? "giveaway" : "raffle"}, its{" "}
+              {deleteTarget?.entry_count ?? 0} entries and any Discord posts of it. This cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={confirmDelete}
+              disabled={deleting}
+              className="bg-destructive text-white hover:bg-destructive/90"
+            >
+              {deleting ? "Deleting..." : "Delete"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <AlertDialog open={!!rollTarget} onOpenChange={(open) => !open && setRollTarget(null)}>
         <AlertDialogContent>
@@ -360,6 +432,12 @@ export function ContestsBoard({ venueId, canManage, giveaways, raffles }: Contes
         contestName={openEntries?.name ?? ""}
         rolled={openEntries?.rolled_at !== null && openEntries?.rolled_at !== undefined}
         canManage={canManage}
+        raffle={
+          openEntries?.kind === "raffle"
+            ? { costPerTicket: openEntries.cost_per_ticket, winnerBasisPoints: openEntries.winner_basis_points }
+            : undefined
+        }
+        onTotals={(totals) => openEntries && applyTotals(openEntries, totals)}
         onOpenChange={(open) => !open && setOpenEntries(null)}
       />
     </div>

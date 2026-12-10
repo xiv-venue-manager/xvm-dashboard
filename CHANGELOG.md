@@ -32,6 +32,7 @@ All notable changes to the XIV Venue Manager dashboard are listed here, newest f
 ### Fixed
 - Logging a sale of a service that a running buyout covers no longer breaks the Sales page. It is confirmed as served under the buyout, left out of revenue, and takes one from stock. (#433)
 - Shout Crafter's length counter now counts bytes the way the game does, including the `/sh ` that Copy adds. Symbols such as ♦ and accented letters take more than one, so a shout it showed as under 500 could be cut in game. (#430)
+- The icons on the venue Settings cards are all the same size.
 
 ## [2026-12-01]
 

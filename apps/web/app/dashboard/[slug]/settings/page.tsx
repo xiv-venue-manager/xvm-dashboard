@@ -41,6 +41,7 @@ import type { VenueSettings } from "@xiv-venue-manager/types"
 import type { ListingLinkRow, ListingSummary } from "@/lib/api/xvm-api"
 import { FFXIV_DISTRICTS, addressProblem, isDistrict } from "@/lib/venue-location"
 import { canManageVenue } from "@/lib/roles"
+import { FroggeHelp } from "@/components/frogge-help"
 
 const SETTINGS_LOAD_TIMEOUT_MS = 8000
 const NO_VENUE_TYPE = "none"
@@ -1140,7 +1141,10 @@ export default function SettingsPage({ params }: { params: Promise<{ slug: strin
                   </svg>
                 </span>
                 <div className="iinfo">
-                  <div className="iname">Pot Payroll</div>
+                  <div className="iname flex items-center gap-1.5">
+                    Pot Payroll
+                    <FroggeHelp topic="settings.pot-payroll" />
+                  </div>
                   <div className="idesc">Nightly revenue/tip pooling instead of (or alongside) hourly pay</div>
                 </div>
                 <Label className="ml-auto shrink-0 cursor-pointer font-normal">

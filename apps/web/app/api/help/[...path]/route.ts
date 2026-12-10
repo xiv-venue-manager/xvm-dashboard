@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server"
+import { helpReaderHeaders } from "@/lib/help-reader"
 
 const ALLOWED = [/^entries$/, /^entries\/[a-z0-9-]+$/, /^search$/, /^questions$/]
 
@@ -12,7 +13,7 @@ async function forward(req: NextRequest, path: string[]) {
   if (!base || !ALLOWED.some((rule) => rule.test(target))) {
     return NextResponse.json({ error: "Not found" }, { status: 404 })
   }
-  const headers: Record<string, string> = {}
+  const headers: Record<string, string> = await helpReaderHeaders()
   const forwarded = req.headers.get("x-forwarded-for")
   if (forwarded) headers["x-forwarded-for"] = forwarded
   const body = req.method === "POST" ? await req.text() : undefined

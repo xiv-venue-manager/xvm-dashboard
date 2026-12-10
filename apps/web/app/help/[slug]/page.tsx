@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 
+import { helpReaderHeaders } from "@/lib/help-reader"
 import { HelpBackLink } from "@/components/help-back-link"
 import { SiteFooter } from "@/components/site-footer"
 
@@ -14,7 +15,10 @@ interface Article {
 async function getArticle(slug: string): Promise<Article | null> {
   const base = process.env.XVM_HELP_API_URL ?? process.env.XVM_API_BASE_URL
   if (!base || !/^[a-z0-9-]+$/.test(slug)) return null
-  const response = await fetch(`${base.replace(/\/$/, "")}/help/entries/${slug}`, { cache: "no-store" })
+  const response = await fetch(`${base.replace(/\/$/, "")}/help/entries/${slug}`, {
+    headers: await helpReaderHeaders(),
+    cache: "no-store",
+  })
   return response.ok ? response.json() : null
 }
 

@@ -113,7 +113,7 @@ export default function SalesPage({ params }: { params: Promise<{ slug: string }
 
         const [transactionResponses, servicesResponse, staffResponse] = await Promise.all([
           Promise.all(kindQueries.map((kind) => fetch(`/api/venues/${slug}/transactions?${dates}${kind}`))),
-          fetch(`/api/venues/${slug}/services`),
+          fetch(`/api/venues/${slug}/services/sellable`),
           fetch(`/api/venues/${slug}/staff`),
         ])
 

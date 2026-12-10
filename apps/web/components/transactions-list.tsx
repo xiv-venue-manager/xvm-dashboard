@@ -35,6 +35,7 @@ export interface Transaction {
   serviceName: string | null
   recordedByPersonId?: number | null
   customerName: string | null
+  categoryName?: string | null
   notes: string | null
   createdAt: string
 }
@@ -202,6 +203,8 @@ export function TransactionsList({
                   <p className="font-semibold">{transaction.serviceName || fallbackLabel}</p>
                 </div>
                 <div className="flex items-center gap-2 flex-wrap text-xs text-muted-foreground">
+                  {transaction.categoryName && <span className="text-foreground/70">{transaction.categoryName}</span>}
+                  {transaction.categoryName && <span>·</span>}
                   {transaction.customerName && <span className="text-foreground/70">{transaction.customerName}</span>}
                   {transaction.customerName && <span>·</span>}
                   <span>{formatLocalTime(transaction.createdAt, "datetimelong")}</span>

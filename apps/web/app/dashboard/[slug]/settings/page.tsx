@@ -1169,11 +1169,17 @@ export default function SettingsPage({ params }: { params: Promise<{ slug: strin
               {/* Finance Categories */}
               {venueId && (
                 <div className="introw" style={{ flexWrap: "wrap", gap: 14 }}>
-                  <div className="iinfo w-full">
+                  <span className="iconbadge ii" style={{ width: 40, height: 40 }}>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" />
+                      <line x1="7" y1="7" x2="7.01" y2="7" />
+                    </svg>
+                  </span>
+                  <div className="iinfo">
                     <div className="iname">Finance Categories</div>
-                    <div className="idesc">Group transactions for reporting — optional, sales work without one</div>
+                    <div className="idesc">Optional labels you can pick when logging a sale, shown in the transaction history</div>
                   </div>
-                  <div className="w-full">
+                  <div className="w-full pl-[54px]">
                     <FinanceCategoriesSettings key={xvmApiVenueId ?? "disconnected"} venueSlug={slug} />
                   </div>
                 </div>

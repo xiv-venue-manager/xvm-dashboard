@@ -4976,7 +4976,7 @@ export interface HelpEntryRow {
   summary: string
   body: string
   area: "website" | "plugin" | "bot" | "api"
-  audiences: Array<"owner" | "manager" | "staff" | "patron">
+  audiences: Array<"owner" | "manager" | "staff" | "public">
   topics: string[]
   position: number
   published: boolean

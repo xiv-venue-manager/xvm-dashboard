@@ -6,7 +6,7 @@ import { createHelpEntry, listHelpEntries } from "@/lib/api/xvm-api"
 import { withRateLimit } from "@/lib/middleware/with-rate-limit"
 
 const AREAS = ["website", "plugin", "bot", "api"] as const
-const AUDIENCES = ["owner", "manager", "staff", "patron"] as const
+const AUDIENCES = ["owner", "manager", "staff", "public"] as const
 
 const createSchema = z.object({
   slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(80),

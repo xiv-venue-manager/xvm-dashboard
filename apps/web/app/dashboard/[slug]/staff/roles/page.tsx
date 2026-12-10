@@ -22,13 +22,12 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import { Alert, AlertDescription } from "@/components/ui/alert"
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
+import { FroggeHelp } from "@/components/frogge-help"
 import { Badge } from "@/components/ui/badge"
 import { PageLoading } from "@/components/ui/loading-spinner"
 import { VenueLayoutClient } from "@/components/venue-layout-client"
 import { canManageVenue, isVenueOwner } from "@/lib/roles"
 import { toast } from "sonner"
-import { CircleHelp } from "lucide-react"
 
 import { BackLink } from "@/components/back-link"
 // Preset colors for quick selection
@@ -64,25 +63,7 @@ function PotModeLabel({ htmlFor }: { htmlFor: string }) {
   return (
     <div className="flex items-center gap-1.5">
       <Label htmlFor={htmlFor}>Pot Payroll Mode</Label>
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <button type="button" aria-label="What the modes mean" className="text-muted-foreground hover:text-foreground">
-            <CircleHelp className="size-4" />
-          </button>
-        </TooltipTrigger>
-        <TooltipContent side="right" className="max-w-xs space-y-1.5">
-          <p>
-            <strong>Standard:</strong> paid as usual, not part of the pot.
-          </p>
-          <p>
-            <strong>Pot:</strong> shares the nightly pot with everyone else on Pot.
-          </p>
-          <p>
-            <strong>Contractor:</strong> keeps what they sell minus the venue tax, which goes into the pot.
-          </p>
-          <p>The pot is pooled tips plus contractor tax, and sales too if turned on in Settings.</p>
-        </TooltipContent>
-      </Tooltip>
+      <FroggeHelp topic="roles.pot-mode" />
     </div>
   )
 }

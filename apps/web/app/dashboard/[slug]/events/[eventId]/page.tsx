@@ -294,7 +294,7 @@ export default async function EventDetailsPage({ params }: { params: Promise<{ s
               <Card>
                 <CardHeader>
                   <CardTitle>Pot Payroll</CardTitle>
-                  <CardDescription>Generate the nightly pot split for this event.</CardDescription>
+                  <CardDescription>Generate the nightly pot split for this event, shared equally or by hours worked.</CardDescription>
                 </CardHeader>
                 <CardContent>
                   <GeneratePotPayrollButton
@@ -305,7 +305,7 @@ export default async function EventDetailsPage({ params }: { params: Promise<{ s
                         ? {
                             generatedAt: potDistribution.generated_at,
                             recipientCount: potDistribution.recipient_count,
-                            perPersonShare: potDistribution.per_person_share_minor.toLocaleString("en-US"),
+                            potTotal: potDistribution.pot_total_minor.toLocaleString("en-US"),
                           }
                         : null
                     }

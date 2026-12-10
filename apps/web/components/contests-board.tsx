@@ -270,7 +270,7 @@ export function ContestsBoard({ venueId, canManage, giveaways, raffles }: Contes
                   </Badge>
                   <Badge variant={isRolled ? "tag" : "status-open"}>{isRolled ? "Rolled" : "Open"}</Badge>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="flex flex-1 flex-col">
                   <p className="font-semibold">{c.name ?? `#${c.id}`}</p>
                   <p className="text-sm text-muted-foreground">
                     {c.kind === "giveaway" ? c.prize ?? "No prize set" : `${formatGilExact(c.pot)} pot`}
@@ -295,7 +295,7 @@ export function ContestsBoard({ venueId, canManage, giveaways, raffles }: Contes
                     </p>
                   )}
                   {canManage && (
-                    <div className="flex gap-2 mt-3">
+                    <div className="mt-auto flex gap-2 pt-3">
                       <Button
                         size="sm"
                         variant="outline-blue"

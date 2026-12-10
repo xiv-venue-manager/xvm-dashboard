@@ -54,7 +54,7 @@ export function ContestFormDialog({ venueId, trigger, onCreated }: ContestFormDi
     setAutoNotify(true)
   }
 
-  const percentValue = Number(winnerPercent)
+  const percentValue = Math.min(100, Math.max(0, Math.round(Number(winnerPercent) || 0)))
 
   async function handleSubmit() {
     const trimmedName = name.trim()
@@ -87,9 +87,15 @@ export function ContestFormDialog({ venueId, trigger, onCreated }: ContestFormDi
         onCreated("giveaway", giveaway)
       } else {
         const cost = Number(costPerTicket)
-        const basisPoints = Number(winnerPercent) * 100
+        const percent = Number(winnerPercent)
+        const basisPoints = percent * 100
         if (!Number.isInteger(cost) || cost < 1) {
           toast.error("Cost per ticket must be a positive number")
+          setSubmitting(false)
+          return
+        }
+        if (winnerPercent.trim() === "" || !Number.isInteger(percent) || percent < 0 || percent > 100) {
+          toast.error("Winners' share must be a whole number from 0 to 100")
           setSubmitting(false)
           return
         }
@@ -175,7 +181,20 @@ export function ContestFormDialog({ venueId, trigger, onCreated }: ContestFormDi
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <Label htmlFor="contest-winner-percent">Winners&apos; share of the pot</Label>
-                  <span className="text-sm font-medium tabular-nums">{percentValue}%</span>
+                  <div className="flex items-center gap-1">
+                    <Input
+                      type="number"
+                      inputMode="numeric"
+                      min={0}
+                      max={100}
+                      step={1}
+                      aria-label="Winners' share in percent"
+                      value={winnerPercent}
+                      onChange={(e) => setWinnerPercent(e.target.value)}
+                      className="h-8 w-16 text-right tabular-nums"
+                    />
+                    <span className="text-sm">%</span>
+                  </div>
                 </div>
                 <input
                   id="contest-winner-percent"
@@ -183,7 +202,7 @@ export function ContestFormDialog({ venueId, trigger, onCreated }: ContestFormDi
                   min={0}
                   max={100}
                   step={1}
-                  value={winnerPercent}
+                  value={percentValue}
                   onChange={(e) => setWinnerPercent(e.target.value)}
                   className="w-full accent-[var(--xiv-blue)]"
                 />

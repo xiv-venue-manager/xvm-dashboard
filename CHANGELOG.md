@@ -23,10 +23,12 @@ All notable changes to the XIV Venue Manager dashboard are listed here, newest f
 - Glyph Builder page: compose a message from the in-game symbols, see the length the Party Finder counts, and save or delete it. (#424)
 - Glyph Builder warns when a message looks longer than the two lines the Party Finder box shows. It is an estimate, and can be a character or two out. (#431)
 - Glyph Builder warns about emoji, which the Party Finder box cannot take. (#431)
+- Managers can delete a giveaway or raffle from its card, with a confirmation.
 
 ### Changed
 - Venues marked 18+ are left out of the sitemap and ask search engines not to index them. Link previews for them show the site image instead of the venue banner.
 - The Terms of Use now say explicit images are not allowed on any venue, 18+ venues included, and describe how to report an image and appeal. (#427)
+- The raffle winners' share is set in percent, by typing or with a slider, and raffles show the exact pot with the winners' and venue's take.
 
 ### Fixed
 - Logging a sale of a service that a running buyout covers no longer breaks the Sales page. It is confirmed as served under the buyout, left out of revenue, and takes one from stock. (#433)

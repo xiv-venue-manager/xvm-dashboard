@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest"
 import { NextResponse } from "next/server"
 
-const m = vi.hoisted(() => ({ gate: vi.fn(), order: vi.fn(), create: vi.fn(), update: vi.fn(), dismiss: vi.fn() }))
+const m = vi.hoisted(() => ({ gate: vi.fn(), order: vi.fn(), create: vi.fn(), update: vi.fn(), dismiss: vi.fn(), dismissQuestion: vi.fn() }))
 
 vi.mock("@/lib/admin-access", () => ({ requirePlatformAdmin: m.gate }))
 vi.mock("@/lib/middleware/with-rate-limit", () => ({ withRateLimit: (handler: unknown) => handler }))
@@ -11,12 +11,14 @@ vi.mock("@/lib/api/xvm-api", async (importOriginal) => ({
   createHelpEntry: m.create,
   updateHelpEntry: m.update,
   dismissHelpMiss: m.dismiss,
+  dismissHelpQuestion: m.dismissQuestion,
 }))
 
 import { PUT } from "./order/route"
 import { POST } from "./entries/route"
 import { PATCH } from "./entries/[slug]/route"
 import { DELETE as DISMISS } from "./search-misses/[id]/route"
+import { DELETE as DISMISS_QUESTION } from "./questions/[id]/route"
 
 const json = (body: unknown) =>
   new Request("http://localhost/api", { method: "POST", body: JSON.stringify(body) })
@@ -72,5 +74,17 @@ describe("admin help routes", () => {
     m.gate.mockResolvedValue({ error: NextResponse.json({ error: "Forbidden" }, { status: 403 }) })
     expect((await call(DISMISS, new Request("http://localhost/api", { method: "DELETE" }), ctx("12"))).status).toBe(403)
     expect(m.dismiss).toHaveBeenCalledTimes(1)
+  })
+
+  it("dismisses a question by numeric id only", async () => {
+    m.dismissQuestion.mockResolvedValue(undefined)
+    const ctx = (id: string) => ({ params: Promise.resolve({ id }) })
+    const del = () => new Request("http://localhost/api", { method: "DELETE" })
+    expect((await call(DISMISS_QUESTION, del(), ctx("7"))).status).toBe(204)
+    expect(m.dismissQuestion).toHaveBeenCalledWith("tok", 7)
+    expect((await call(DISMISS_QUESTION, del(), ctx("7x"))).status).toBe(404)
+    m.gate.mockResolvedValue({ error: NextResponse.json({ error: "Forbidden" }, { status: 403 }) })
+    expect((await call(DISMISS_QUESTION, del(), ctx("7"))).status).toBe(403)
+    expect(m.dismissQuestion).toHaveBeenCalledTimes(1)
   })
 })

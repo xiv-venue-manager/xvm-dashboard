@@ -5062,6 +5062,11 @@ export async function setHelpQuestionHandled(
   )
 }
 
+export async function dismissHelpQuestion(personToken: string, id: number): Promise<void> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<void>(`/help/admin/questions/${id}`, { method: "DELETE" }, personToken)
+}
+
 export async function dismissHelpMiss(personToken: string, id: number): Promise<void> {
   if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
   return xvmFetch<void>(`/help/admin/search-misses/${id}`, { method: "DELETE" }, personToken)

@@ -263,6 +263,15 @@ export default function AdminHelpPage() {
     }
   }
 
+  const dismissQuestion = async (question: HelpQuestionRow) => {
+    try {
+      await call(`/api/admin/help/questions/${question.id}`, { method: "DELETE" })
+      setQuestions((current) => current.filter((row) => row.id !== question.id))
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not dismiss")
+    }
+  }
+
   const handle = async (question: HelpQuestionRow, handled: boolean) => {
     try {
       await call(`/api/admin/help/questions/${question.id}`, { method: "PATCH", body: JSON.stringify({ handled }) })
@@ -537,9 +546,14 @@ export default function AdminHelpPage() {
                       {format(new Date(question.created_at), "d MMM yyyy")}
                     </p>
                   </div>
-                  <Button variant="outline" size="sm" onClick={() => handle(question, !question.handled_at)}>
-                    {question.handled_at ? "Reopen" : "Mark handled"}
-                  </Button>
+                  <div className="flex shrink-0 gap-2">
+                    <Button variant="ghost" size="sm" onClick={() => dismissQuestion(question)}>
+                      Dismiss
+                    </Button>
+                    <Button variant="outline" size="sm" onClick={() => handle(question, !question.handled_at)}>
+                      {question.handled_at ? "Reopen" : "Mark handled"}
+                    </Button>
+                  </div>
                 </div>
               ))}
             </CardContent>

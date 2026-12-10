@@ -111,7 +111,7 @@ export function FroggeHelp({ topic, header = false }: { topic: string; header?: 
         <TooltipTrigger asChild>
           <SheetTrigger asChild>
             {header ? (
-              <Button variant="ghost" size="sm" className="font-medium hover:bg-white/5" aria-label="Help from Frogge">
+              <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground hover:bg-[var(--blue-007)]" aria-label="Help from Frogge">
                 <Image src="/frogge-icon.png" alt="" width={22} height={22} className="size-[22px] rounded-full lg:mr-1" />
                 <span className="hidden lg:inline">Help</span>
               </Button>

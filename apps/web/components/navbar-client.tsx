@@ -233,7 +233,7 @@ export function NavbarClient({ session, venues, isPlatformAdmin = false }: Navba
 
               {teamLink}
 
-              <FeedbackDialog iconOnlyBelowLg />
+              <FeedbackDialog iconOnlyBelowLg className="text-muted-foreground hover:text-foreground hover:bg-[var(--blue-007)]" />
 
               <Tooltip>
                 <TooltipTrigger asChild>

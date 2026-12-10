@@ -79,7 +79,7 @@ export function VerificationSettingsCard({ venueSlug }: { venueSlug: string }) {
       )}
       {warnings.length > 0 && (
         <div className="introw" style={{ flexWrap: "wrap", gap: 14 }}>
-          <ul className="list-disc space-y-1 pl-[72px] text-xs text-[var(--fg-faint)]">
+          <ul className="space-y-1 pl-[54px] text-xs text-[var(--fg-faint)]">
             {warnings.map((warning) => (
               <li key={warning}>{warning}</li>
             ))}

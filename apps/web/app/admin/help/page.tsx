@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react"
 import { useSession } from "next-auth/react"
 import { useRouter } from "next/navigation"
 import { format } from "date-fns"
-import { ChevronDown, ChevronUp, ChevronsUp, GripVertical, Plus } from "lucide-react"
+import { ChevronDown, ChevronRight, ChevronUp, ChevronsUp, GripVertical, Plus, Search } from "lucide-react"
 import { toast } from "sonner"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -23,6 +23,8 @@ const AUDIENCES: HelpEntryRow["audiences"] = ["owner", "manager", "staff", "patr
 const NO_TOPIC = "(no topic)"
 const SHORT_ANSWER_WORDS = 40
 const MAX_TOPIC_SUGGESTIONS = 8
+const OPEN_BY_DEFAULT_UP_TO = 8
+const ANY = "any"
 
 interface Draft {
   slug: string
@@ -87,6 +89,12 @@ export default function AdminHelpPage() {
   const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT)
   const [saving, setSaving] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
+  const [search, setSearch] = useState("")
+  const [areaFilter, setAreaFilter] = useState<string>(ANY)
+  const [audienceFilter, setAudienceFilter] = useState<string>(ANY)
+  const [statusFilter, setStatusFilter] = useState<string>(ANY)
+  const [expanded, setExpanded] = useState<Set<string> | null>(null)
+  const [selected, setSelected] = useState<Set<string>>(new Set())
 
   const load = useCallback(async () => {
     try {
@@ -99,6 +107,7 @@ export default function AdminHelpPage() {
       setQuestions(asked)
       setMisses(missed)
       setOrder({})
+      setSelected(new Set())
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not load help")
       if (error instanceof Error && /admins/.test(error.message)) router.push("/dashboard")
@@ -133,6 +142,43 @@ export default function AdminHelpPage() {
         return { topic, rows: sorted, dirty: !!wanted }
       })
   }, [entries, order])
+
+  const needle = search.trim().toLowerCase()
+  const filtering = needle !== "" || areaFilter !== ANY || audienceFilter !== ANY || statusFilter !== ANY
+  const matchesFilters = (entry: HelpEntryRow) =>
+    (needle === "" ||
+      [entry.title, entry.summary, entry.slug, ...entry.topics].some((text) => text.toLowerCase().includes(needle))) &&
+    (areaFilter === ANY || entry.area === areaFilter) &&
+    (audienceFilter === ANY || entry.audiences.includes(audienceFilter as HelpEntryRow["audiences"][number])) &&
+    (statusFilter === ANY || entry.published === (statusFilter === "published"))
+  const shown = filtering ? groups.map((group) => ({ ...group, rows: group.rows.filter(matchesFilters) })).filter((group) => group.rows.length > 0) : groups
+  const shownCount = shown.reduce((total, group) => total + group.rows.length, 0)
+  const isOpen = (topic: string) => filtering || (expanded ? expanded.has(topic) : groups.length <= OPEN_BY_DEFAULT_UP_TO)
+  const toggleGroup = (topic: string) =>
+    setExpanded((current) => {
+      const next = new Set(current ?? (groups.length <= OPEN_BY_DEFAULT_UP_TO ? groups.map((group) => group.topic) : []))
+      if (!next.delete(topic)) next.add(topic)
+      return next
+    })
+  const toggleSelected = (slug: string, on: boolean) =>
+    setSelected((current) => {
+      const next = new Set(current)
+      if (on) next.add(slug)
+      else next.delete(slug)
+      return next
+    })
+  const bulkPublish = async (published: boolean) => {
+    const slugs = [...selected]
+    try {
+      await Promise.all(
+        slugs.map((slug) => call(`/api/admin/help/entries/${slug}`, { method: "PATCH", body: JSON.stringify({ published }) }))
+      )
+      toast.success(`${slugs.length} ${slugs.length === 1 ? "entry" : "entries"} ${published ? "published" : "set to draft"}`)
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not update every entry")
+    }
+    await load()
+  }
 
   const move = (topic: string, slugs: string[], slug: string, to: number) => {
     const next = slugs.filter((item) => item !== slug)
@@ -249,33 +295,127 @@ export default function AdminHelpPage() {
         </Button>
       </div>
 
+      <div className="mb-6 flex flex-wrap items-center gap-2">
+        <div className="relative min-w-56 flex-1">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Search title, answer, slug or topic"
+            aria-label="Search entries"
+            className="pl-9"
+          />
+        </div>
+        <Select value={areaFilter} onValueChange={setAreaFilter}>
+          <SelectTrigger className="w-36" aria-label="Filter by where it shows">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={ANY}>Any area</SelectItem>
+            {AREAS.map((area) => (
+              <SelectItem key={area} value={area}>
+                {area}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Select value={audienceFilter} onValueChange={setAudienceFilter}>
+          <SelectTrigger className="w-40" aria-label="Filter by who it is for">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={ANY}>Any audience</SelectItem>
+            {AUDIENCES.map((audience) => (
+              <SelectItem key={audience} value={audience}>
+                {audience}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Select value={statusFilter} onValueChange={setStatusFilter}>
+          <SelectTrigger className="w-36" aria-label="Filter by status">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={ANY}>Any status</SelectItem>
+            <SelectItem value="published">Published</SelectItem>
+            <SelectItem value="draft">Draft</SelectItem>
+          </SelectContent>
+        </Select>
+        {!filtering && groups.length > 1 && (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setExpanded(groups.every((group) => isOpen(group.topic)) ? new Set() : new Set(groups.map((group) => group.topic)))}
+          >
+            {groups.every((group) => isOpen(group.topic)) ? "Collapse all" : "Expand all"}
+          </Button>
+        )}
+      </div>
+      {filtering && (
+        <p className="-mt-3 mb-4 text-xs text-muted-foreground">
+          {shownCount} of {entries.length} shown. Reordering is off while filtering.
+        </p>
+      )}
+      {selected.size > 0 && (
+        <div className="fixed bottom-6 left-1/2 z-40 flex -translate-x-1/2 flex-wrap items-center gap-2 rounded-lg border bg-card px-4 py-2.5 text-sm shadow-lg">
+          <span>{selected.size} selected</span>
+          <Button size="sm" onClick={() => bulkPublish(true)}>
+            Publish
+          </Button>
+          <Button size="sm" variant="outline" onClick={() => bulkPublish(false)}>
+            Set to draft
+          </Button>
+          <Button size="sm" variant="ghost" onClick={() => setSelected(new Set())}>
+            Clear
+          </Button>
+        </div>
+      )}
+
       <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
-        <div className="space-y-6">
+        <div className="space-y-2">
           {groups.length === 0 && (
             <Card>
               <CardContent className="py-10 text-center text-muted-foreground">No entries yet.</CardContent>
             </Card>
           )}
-          {groups.map(({ topic, rows, dirty }) => {
+          {groups.length > 0 && shown.length === 0 && (
+            <Card>
+              <CardContent className="py-10 text-center text-muted-foreground">Nothing matches those filters.</CardContent>
+            </Card>
+          )}
+          {shown.map(({ topic, rows, dirty }) => {
             const slugs = rows.map((row) => row.slug)
+            const open_ = isOpen(topic)
             return (
-              <Card key={topic}>
-                <CardHeader className="flex-row items-center justify-between space-y-0">
-                  <div>
-                    <CardTitle className="font-mono text-sm text-[var(--xiv-blue)]">{topic}</CardTitle>
-                    <CardDescription>{rows.length === 1 ? "1 entry" : `${rows.length} entries`}</CardDescription>
-                  </div>
-                  {dirty && (
+              <Card key={topic} className="gap-0 py-0">
+                <CardHeader className="flex-row items-center justify-between space-y-0 px-4 py-2.5">
+                  <button
+                    type="button"
+                    onClick={() => toggleGroup(topic)}
+                    aria-expanded={open_}
+                    disabled={filtering}
+                    className="flex items-center gap-2 text-left"
+                  >
+                    {open_ ? <ChevronDown className="h-4 w-4 shrink-0" /> : <ChevronRight className="h-4 w-4 shrink-0" />}
+                    <span>
+                      <CardTitle className="font-mono text-sm text-[var(--xiv-blue)]">
+                        {topic} <span className="font-sans font-normal text-muted-foreground">· {rows.length}</span>
+                      </CardTitle>
+                    </span>
+                  </button>
+                  {dirty && !filtering && (
                     <Button size="sm" onClick={() => saveOrder(slugs)}>
                       Save order
                     </Button>
                   )}
                 </CardHeader>
-                <CardContent className="space-y-1.5">
+                {open_ && (
+                <CardContent className="space-y-1 px-4 pb-3">
                   {rows.map((entry, index) => (
                     <div
                       key={entry.slug}
-                      draggable
+                      draggable={!filtering}
                       onDragStart={() => setDragging({ group: topic, slug: entry.slug })}
                       onDragOver={(event) => dragging?.group === topic && event.preventDefault()}
                       onDrop={() => {
@@ -285,9 +425,14 @@ export default function AdminHelpPage() {
                         setDragging(null)
                       }}
                       onDragEnd={() => setDragging(null)}
-                      className={`flex items-center gap-2 rounded-lg border px-3 py-2 ${dragging?.slug === entry.slug ? "opacity-50" : ""}`}
+                      className={`flex items-center gap-2 rounded-md border px-2.5 py-1 ${dragging?.slug === entry.slug ? "opacity-50" : ""}`}
                     >
-                      <GripVertical className="h-4 w-4 shrink-0 cursor-grab text-muted-foreground" aria-hidden />
+                      <Checkbox
+                        checked={selected.has(entry.slug)}
+                        onCheckedChange={(checked) => toggleSelected(entry.slug, checked === true)}
+                        aria-label={`Select ${entry.title}`}
+                      />
+                      {!filtering && <GripVertical className="h-4 w-4 shrink-0 cursor-grab text-muted-foreground" aria-hidden />}
                       <span className="w-9 shrink-0 text-right font-mono text-xs text-muted-foreground">{entry.position}</span>
                       <button
                         type="button"
@@ -296,8 +441,10 @@ export default function AdminHelpPage() {
                       >
                         {entry.title}
                       </button>
-                      {index === 0 && <Badge variant="secondary">top answer</Badge>}
+                      {index === 0 && !filtering && <Badge variant="secondary">top answer</Badge>}
                       {!entry.published && <Badge variant="outline">draft</Badge>}
+                      {!filtering && (
+                        <>
                       <Button
                         variant="ghost"
                         size="icon-sm"
@@ -325,9 +472,12 @@ export default function AdminHelpPage() {
                       >
                         <ChevronDown className="h-4 w-4" />
                       </Button>
+                        </>
+                      )}
                     </div>
                   ))}
                 </CardContent>
+                )}
               </Card>
             )
           })}

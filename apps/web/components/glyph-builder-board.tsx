@@ -18,9 +18,11 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { GlyphPalette } from "@/components/glyph-palette"
 import type { GlyphMessageRow } from "@/lib/api/xvm-api"
+import { MAX_LINES, estimateLines } from "@/lib/glyph-lines"
 import {
   GLYPH_MESSAGE_LIMIT,
   counterTone,
+  hasEmoji,
   glyphLength,
   insertAt,
   textToTokens,
@@ -67,6 +69,7 @@ export function GlyphBuilderBoard({
 
   const length = glyphLength(text)
   const tone = counterTone(length)
+  const lines = estimateLines(text)
   const dirty = name !== saved.name || text !== saved.text
   const roomForNew = selectedId !== null || messages.length < MAX_MESSAGES
   const canSave =
@@ -245,9 +248,19 @@ export function GlyphBuilderBoard({
                 {length} / {GLYPH_MESSAGE_LIMIT}
               </span>
               <p className="text-xs text-muted-foreground">
-                Each symbol counts as 3. The in-game box shows about two lines, so a long message may not fit on
-                screen even under the limit.
+                Each symbol counts as 3, and letters with accents count as 2.
               </p>
+              {hasEmoji(text) && (
+                <p className="text-xs text-amber-400" role="status">
+                  Emoji cannot be typed into the in-game box. Remove them, or the message will not paste.
+                </p>
+              )}
+              {lines > MAX_LINES && (
+                <p className="text-xs text-amber-400" role="status">
+                  This looks like {lines} lines. The in-game box holds {MAX_LINES}, so the end would be cut off. The
+                  estimate can be a character or two out.
+                </p>
+              )}
             </div>
             <div className="flex items-center gap-2">
               {notice && <span className="text-sm text-muted-foreground">{notice}</span>}

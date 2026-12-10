@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { ArrowRight, Search } from "lucide-react"
@@ -37,6 +37,7 @@ export function FroggeHelp({ topic }: { topic: string }) {
   const [question, setQuestion] = useState("")
   const [sent, setSent] = useState(false)
   const [sendError, setSendError] = useState("")
+  const recorded = useRef("")
 
   const searching = query.trim().length >= 2
   const selected = entries.find((entry) => entry.slug === slug) ?? results.find((entry) => entry.slug === slug) ?? entries[0]
@@ -62,6 +63,19 @@ export function FroggeHelp({ topic }: { topic: string }) {
     }, 250)
     return () => clearTimeout(timer)
   }, [query, searching])
+
+  function finishSearch() {
+    const text = query.trim()
+    if (text.length < 3 || recorded.current === text) return
+    recorded.current = text
+    getEntries(`search?q=${encodeURIComponent(text)}&record=true`).catch(() => {})
+  }
+
+  useEffect(() => {
+    const timer = setTimeout(finishSearch, 2000)
+    return () => clearTimeout(timer)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query])
 
   async function send() {
     setSendError("")
@@ -126,6 +140,7 @@ export function FroggeHelp({ topic }: { topic: string }) {
             <Input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
+              onKeyDown={(event) => event.key === "Enter" && finishSearch()}
               placeholder="Search help"
               className="pl-9"
               aria-label="Search help"

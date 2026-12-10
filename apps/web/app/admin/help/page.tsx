@@ -254,6 +254,15 @@ export default function AdminHelpPage() {
     }
   }
 
+  const dismiss = async (miss: HelpMissRow) => {
+    try {
+      await call(`/api/admin/help/search-misses/${miss.id}`, { method: "DELETE" })
+      setMisses((current) => current.filter((row) => row.id !== miss.id))
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not dismiss")
+    }
+  }
+
   const handle = async (question: HelpQuestionRow, handled: boolean) => {
     try {
       await call(`/api/admin/help/questions/${question.id}`, { method: "PATCH", body: JSON.stringify({ handled }) })
@@ -497,9 +506,14 @@ export default function AdminHelpPage() {
                     <p className="truncate text-sm">{miss.query}</p>
                     <p className="text-xs text-muted-foreground">{format(new Date(miss.created_at), "d MMM yyyy")}</p>
                   </div>
-                  <Button variant="outline" size="sm" onClick={() => open("new", { title: miss.query, slug: slugFrom(miss.query) })}>
-                    Write an answer
-                  </Button>
+                  <div className="flex shrink-0 gap-2">
+                    <Button variant="ghost" size="sm" onClick={() => dismiss(miss)}>
+                      Dismiss
+                    </Button>
+                    <Button variant="outline" size="sm" onClick={() => open("new", { title: miss.query, slug: slugFrom(miss.query) })}>
+                      Write an answer
+                    </Button>
+                  </div>
                 </div>
               ))}
             </CardContent>

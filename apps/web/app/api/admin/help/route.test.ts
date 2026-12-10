@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest"
 import { NextResponse } from "next/server"
 
-const m = vi.hoisted(() => ({ gate: vi.fn(), order: vi.fn(), create: vi.fn(), update: vi.fn() }))
+const m = vi.hoisted(() => ({ gate: vi.fn(), order: vi.fn(), create: vi.fn(), update: vi.fn(), dismiss: vi.fn() }))
 
 vi.mock("@/lib/admin-access", () => ({ requirePlatformAdmin: m.gate }))
 vi.mock("@/lib/middleware/with-rate-limit", () => ({ withRateLimit: (handler: unknown) => handler }))
@@ -10,11 +10,13 @@ vi.mock("@/lib/api/xvm-api", async (importOriginal) => ({
   orderHelpEntries: m.order,
   createHelpEntry: m.create,
   updateHelpEntry: m.update,
+  dismissHelpMiss: m.dismiss,
 }))
 
 import { PUT } from "./order/route"
 import { POST } from "./entries/route"
 import { PATCH } from "./entries/[slug]/route"
+import { DELETE as DISMISS } from "./search-misses/[id]/route"
 
 const json = (body: unknown) =>
   new Request("http://localhost/api", { method: "POST", body: JSON.stringify(body) })
@@ -59,5 +61,16 @@ describe("admin help routes", () => {
     const res = await call(PATCH, json({ title: "New" }), { params: Promise.resolve({ slug: "a-b" }) })
     expect(res.status).toBe(200)
     expect(m.update).toHaveBeenCalledWith("tok", "a-b", { title: "New" })
+  })
+
+  it("dismisses an empty search by numeric id only", async () => {
+    m.dismiss.mockResolvedValue(undefined)
+    const ctx = (id: string) => ({ params: Promise.resolve({ id }) })
+    expect((await call(DISMISS, new Request("http://localhost/api", { method: "DELETE" }), ctx("12"))).status).toBe(204)
+    expect(m.dismiss).toHaveBeenCalledWith("tok", 12)
+    expect((await call(DISMISS, new Request("http://localhost/api", { method: "DELETE" }), ctx("1x"))).status).toBe(404)
+    m.gate.mockResolvedValue({ error: NextResponse.json({ error: "Forbidden" }, { status: 403 }) })
+    expect((await call(DISMISS, new Request("http://localhost/api", { method: "DELETE" }), ctx("12"))).status).toBe(403)
+    expect(m.dismiss).toHaveBeenCalledTimes(1)
   })
 })

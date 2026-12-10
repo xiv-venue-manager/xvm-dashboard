@@ -526,6 +526,7 @@ export default function AdminHelpPage() {
                   </div>
                 ))}
               </div>
+              <p className="text-xs text-muted-foreground">Decides where it shows. It does not stop anyone reading it.</p>
               {draft.audiences.length === 0 && <p className="text-xs text-destructive">Pick at least one.</p>}
             </fieldset>
             <div className="flex items-center gap-2">
@@ -534,8 +535,12 @@ export default function AdminHelpPage() {
                 checked={draft.published}
                 onCheckedChange={(checked) => setDraft((current) => ({ ...current, published: checked === true }))}
               />
-              <Label htmlFor="help-published">Published (anyone can read it)</Label>
+              <Label htmlFor="help-published">Published</Label>
             </div>
+            <p className="-mt-2 text-xs text-muted-foreground">
+              Off keeps it as a draft that only shows here. On shows it in help for the readers above. Anyone with the link can
+              still open the article, so keep private details out.
+            </p>
           </div>
           <DialogFooter className="gap-2 sm:justify-between">
             {editing !== "new" ? (

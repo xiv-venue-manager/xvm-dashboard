@@ -22,6 +22,7 @@ const AREAS: HelpEntryRow["area"][] = ["website", "plugin", "bot", "api"]
 const AUDIENCES: HelpEntryRow["audience"][] = ["all", "owner", "staff", "patron"]
 const NO_TOPIC = "(no topic)"
 const SHORT_ANSWER_WORDS = 40
+const MAX_TOPIC_SUGGESTIONS = 8
 
 interface Draft {
   slug: string
@@ -219,9 +220,19 @@ export default function AdminHelpPage() {
   if (status === "loading" || loading) return <PageLoading text="Loading help..." />
 
   const words = wordCount(draft.summary)
-  const knownTopics = [...new Set(entries.flatMap((entry) => entry.topics))].sort()
+  const topicUse = new Map<string, number>()
+  for (const entry of entries) for (const topic of entry.topics) topicUse.set(topic, (topicUse.get(topic) ?? 0) + 1)
+  const knownTopics = [...topicUse.keys()]
   const chosen = topicList(draft.topics)
-  const newTopics = chosen.filter((topic) => !knownTopics.includes(topic))
+  const typing = (draft.topics.split(",").pop() ?? "").trim().toLowerCase()
+  const matches = knownTopics
+    .filter((topic) => !chosen.includes(topic) && topic.toLowerCase().includes(typing))
+    .sort((a, b) => (topicUse.get(b) ?? 0) - (topicUse.get(a) ?? 0) || a.localeCompare(b))
+  const stillTyping = typing !== "" && matches.length > 0
+  const newTopics = chosen.filter(
+    (topic) => !knownTopics.includes(topic) && !(stillTyping && topic.toLowerCase() === typing)
+  )
+  const suggestions = matches.slice(0, MAX_TOPIC_SUGGESTIONS)
   const openQuestions = questions.filter((question) => !question.handled_at)
 
   return (
@@ -449,21 +460,28 @@ export default function AdminHelpPage() {
                   New topic: {newTopics.join(", ")}. No helper uses it unless the name matches exactly. Check for a typo.
                 </p>
               )}
-              {knownTopics.length > 0 && (
-                <div className="flex flex-wrap gap-1.5 pt-1">
-                  {knownTopics.map((topic) => (
+              {suggestions.length > 0 && (
+                <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                  {suggestions.map((topic) => (
                     <button
                       key={topic}
                       type="button"
-                      disabled={chosen.includes(topic)}
                       onClick={() =>
-                        setDraft((current) => ({ ...current, topics: [...topicList(current.topics), topic].join(", ") }))
+                        setDraft((current) => ({
+                          ...current,
+                          topics: `${[...topicList(current.topics.split(",").slice(0, -1).join(",")), topic].join(", ")}, `,
+                        }))
                       }
-                      className="rounded-full border px-2 py-0.5 font-mono text-xs hover:bg-muted disabled:opacity-40"
+                      className="rounded-full border px-2 py-0.5 font-mono text-xs hover:bg-muted"
                     >
                       {topic}
                     </button>
                   ))}
+                  {matches.length > suggestions.length && (
+                    <span className="text-xs text-muted-foreground">
+                      {matches.length - suggestions.length} more, keep typing to narrow
+                    </span>
+                  )}
                 </div>
               )}
             </div>

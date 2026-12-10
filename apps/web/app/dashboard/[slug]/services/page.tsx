@@ -21,7 +21,6 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { ChevronDown, Check } from "lucide-react"
 import { Card, CardContent } from "@/components/ui/card"
-import { StatReadout } from "@/components/ui/stat-readout"
 import {
   Dialog,
   DialogContent,
@@ -549,67 +548,24 @@ export default function ServicesPage({ params }: { params: Promise<{ slug: strin
           </div>
         </div>
 
-        {/* Stats */}
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-6">
-          <Card className="px-[18px] py-4">
-            <StatReadout
-              label="Total services"
-              value={services.length}
-              icon={
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                >
-                  <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
-                  <line x1="3" y1="6" x2="21" y2="6" />
-                  <path d="M16 10a4 4 0 0 1-8 0" />
-                </svg>
-              }
-              iconVariant="blue"
-            />
-          </Card>
-          <Card className="px-[18px] py-4">
-            <StatReadout
-              label="Available"
-              value={activeServices.length}
-              deltaDirection="up"
-              icon={
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                >
-                  <polyline points="20 6 9 17 4 12" />
-                </svg>
-              }
-              iconVariant="success"
-            />
-          </Card>
-          <Card className="px-[18px] py-4">
-            <StatReadout
-              label="Unavailable"
-              value={inactiveServices.length}
-              icon={
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                >
-                  <circle cx="12" cy="12" r="10" />
-                  <line x1="4.93" y1="4.93" x2="19.07" y2="19.07" />
-                </svg>
-              }
-              iconVariant="warning"
-            />
-          </Card>
-        </div>
+        <p className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
+          <span>
+            <span className="font-semibold text-foreground">{services.length}</span>{" "}
+            {services.length === 1 ? "service" : "services"}
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span aria-hidden className="size-2 rounded-full bg-[var(--success-text)]" />
+            <span>
+              <span className="font-semibold text-foreground">{activeServices.length}</span> available
+            </span>
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span aria-hidden className="size-2 rounded-full bg-[var(--warning)]" />
+            <span>
+              <span className="font-semibold text-foreground">{inactiveServices.length}</span> unavailable
+            </span>
+          </span>
+        </p>
 
         {/* Error Message */}
         {error && (

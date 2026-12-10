@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import Image from "next/image"
+import Link from "next/link"
 import { ArrowRight, Search } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -153,9 +154,12 @@ export function FroggeHelp({ topic }: { topic: string }) {
               <>
                 <div className="bg-card rounded-lg border p-4 text-sm leading-relaxed">
                   <p>{selected.summary}</p>
-                  <button type="button" className="text-primary mt-3 inline-flex items-center gap-1 text-sm hover:underline">
+                  <Link
+                    href={`/help/${selected.slug}`}
+                    className="text-primary mt-3 inline-flex items-center gap-1 text-sm hover:underline"
+                  >
                     Read the full article <ArrowRight className="size-3.5" />
-                  </button>
+                  </Link>
                 </div>
 
                 {others.length > 0 && (

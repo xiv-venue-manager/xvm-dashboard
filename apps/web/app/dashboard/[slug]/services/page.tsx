@@ -458,6 +458,15 @@ export default function ServicesPage({ params }: { params: Promise<{ slug: strin
     setIsEditDialogOpen(true)
   }
 
+  const takeStock = (serviceId: number | null) =>
+    setServices((prev) =>
+      prev.map((s) =>
+        s.id === serviceId && s.inventory?.stock_count != null
+          ? { ...s, inventory: { ...s.inventory, stock_count: s.inventory.stock_count - 1 } }
+          : s
+      )
+    )
+
   const openCreateDialog = () => {
     setFormData(emptyFormData)
     setFormError("")
@@ -527,14 +536,9 @@ export default function ServicesPage({ params }: { params: Promise<{ slug: strin
               canPickEvent={canManageVenue(userRole)}
               onLogged={(t) => {
                 toast.success("Sale logged")
-                setServices((prev) =>
-                  prev.map((s) =>
-                    s.id === t.serviceId && s.inventory?.stock_count != null
-                      ? { ...s, inventory: { ...s.inventory, stock_count: s.inventory.stock_count - 1 } }
-                      : s
-                  )
-                )
+                takeStock(t.serviceId)
               }}
+              onServed={takeStock}
             />
             {canManageVenue(userRole) && (
               <Button onClick={openCreateDialog} size="sm" className="sm:size-default self-start">

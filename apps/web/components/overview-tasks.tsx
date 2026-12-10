@@ -11,16 +11,34 @@ interface Task {
   priority?: string | null
 }
 
-export function OverviewTasks({ tasks }: { tasks: Task[] }) {
+export function OverviewTasks({ slug, tasks }: { slug: string; tasks: Task[] }) {
   const [done, setDone] = useState<Set<string>>(new Set())
+  const [error, setError] = useState<string | null>(null)
 
-  const toggle = (id: string) =>
+  const mark = (id: string, isDone: boolean) =>
     setDone((prev) => {
       const next = new Set(prev)
-      if (next.has(id)) next.delete(id)
-      else next.add(id)
+      if (isDone) next.add(id)
+      else next.delete(id)
       return next
     })
+
+  const toggle = async (id: string) => {
+    const completing = !done.has(id)
+    setError(null)
+    mark(id, completing)
+    try {
+      const res = await fetch(`/api/venues/${slug}/tasks/${id}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: completing ? "complete" : "reopen" }),
+      })
+      if (!res.ok) throw new Error((await res.json().catch(() => null))?.error ?? "Could not update the task")
+    } catch (err) {
+      mark(id, !completing)
+      setError(err instanceof Error ? err.message : "Could not update the task")
+    }
+  }
 
   const open = tasks.filter((t) => !done.has(t.id))
 
@@ -31,6 +49,11 @@ export function OverviewTasks({ tasks }: { tasks: Task[] }) {
         Open tasks
         <span className="ml-auto text-xs text-[var(--fg-faint)] font-normal">{open.length} open</span>
       </div>
+      {error && (
+        <p role="alert" className="px-3 pb-1 text-xs text-destructive">
+          {error}
+        </p>
+      )}
       {tasks.map((t) => {
         const checked = done.has(t.id)
         return (

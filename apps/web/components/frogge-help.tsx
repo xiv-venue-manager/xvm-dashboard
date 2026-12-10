@@ -22,7 +22,7 @@ async function getEntries(path: string): Promise<HelpEntry[]> {
   const response = await fetch(`/api/help/${path}`)
   if (!response.ok) throw new Error("help request failed")
   const data = await response.json()
-  return (data.entries ?? data.results).filter((entry: HelpEntry) => entry.area === "website")
+  return data.entries ?? data.results
 }
 
 export function FroggeHelp({ topic }: { topic: string }) {
@@ -45,7 +45,7 @@ export function FroggeHelp({ topic }: { topic: string }) {
 
   useEffect(() => {
     if (!open) return
-    getEntries(`entries?topic=${encodeURIComponent(topic)}`)
+    getEntries(`entries?area=website&topic=${encodeURIComponent(topic)}`)
       .then((found) => {
         setEntries(found)
         setLoadFailed(false)
@@ -57,7 +57,7 @@ export function FroggeHelp({ topic }: { topic: string }) {
   useEffect(() => {
     if (!searching) return
     const timer = setTimeout(() => {
-      getEntries(`search?q=${encodeURIComponent(query.trim())}`)
+      getEntries(`search?area=website&q=${encodeURIComponent(query.trim())}`)
         .then(setResults)
         .catch(() => setResults([]))
     }, 250)
@@ -68,7 +68,7 @@ export function FroggeHelp({ topic }: { topic: string }) {
     const text = query.trim()
     if (text.length < 3 || recorded.current === text) return
     recorded.current = text
-    getEntries(`search?q=${encodeURIComponent(text)}&record=true`).catch(() => {})
+    getEntries(`search?area=website&q=${encodeURIComponent(text)}&record=true`).catch(() => {})
   }
 
   useEffect(() => {

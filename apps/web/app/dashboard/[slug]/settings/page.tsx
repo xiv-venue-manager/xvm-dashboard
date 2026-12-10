@@ -98,6 +98,7 @@ export default function SettingsPage({ params }: { params: Promise<{ slug: strin
   const [ffxivSyncing, setFfxivSyncing] = useState(false)
   const [ffxivUnlinking, setFfxivUnlinking] = useState(false)
   const [xvmApiVenueId, setXvmApiVenueId] = useState<string | null>(null)
+  const [potEnabled, setPotEnabled] = useState(false)
   const [potTaxPercent, setPotTaxPercent] = useState(0)
   const [potIncludeSalesInPot, setPotIncludeSalesInPot] = useState(false)
   const [potDefaultTipPooled, setPotDefaultTipPooled] = useState(false)
@@ -116,6 +117,7 @@ export default function SettingsPage({ params }: { params: Promise<{ slug: strin
     const r = await fetch(`/api/venues/${id}/pot-settings`, { signal: AbortSignal.timeout(SETTINGS_LOAD_TIMEOUT_MS) })
     if (!r.ok) return
     const data = await r.json()
+    setPotEnabled(data.settings.enabled)
     setPotTaxPercent(data.settings.taxPercent)
     setPotIncludeSalesInPot(data.settings.includeSalesInPot)
     setPotDefaultTipPooled(data.settings.defaultTipPooled)
@@ -176,7 +178,7 @@ export default function SettingsPage({ params }: { params: Promise<{ slug: strin
           })
         }
 
-        fetch(`/api/venues/${slug}/partake-link`)
+        const partakeLoad = fetch(`/api/venues/${slug}/partake-link`)
           .then((r) => (r.ok ? r.json() : null))
           .then((link: { teamId: number | null } | null) => {
             if (!link) return
@@ -204,7 +206,7 @@ export default function SettingsPage({ params }: { params: Promise<{ slug: strin
           })
           .catch(() => {})
 
-        await Promise.all([potLoad, inventoryLoad])
+        await Promise.all([partakeLoad, potLoad, inventoryLoad])
       } catch (error: unknown) {
         setXvmUnavailable(true)
         setError(error instanceof Error ? error.message : "Failed to load settings")
@@ -235,6 +237,7 @@ export default function SettingsPage({ params }: { params: Promise<{ slug: strin
     venueApartment,
     venueBuilding,
     housingType,
+    potEnabled,
     potTaxPercent,
     potIncludeSalesInPot,
     potDefaultTipPooled,
@@ -302,6 +305,7 @@ export default function SettingsPage({ params }: { params: Promise<{ slug: strin
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          enabled: potEnabled,
           taxPercent: potTaxPercent,
           includeSalesInPot: potIncludeSalesInPot,
           defaultTipPooled: potDefaultTipPooled,
@@ -1139,6 +1143,10 @@ export default function SettingsPage({ params }: { params: Promise<{ slug: strin
                   <div className="iname">Pot Payroll</div>
                   <div className="idesc">Nightly revenue/tip pooling instead of (or alongside) hourly pay</div>
                 </div>
+                <Label className="ml-auto shrink-0 cursor-pointer font-normal">
+                  <Switch checked={potEnabled} onCheckedChange={setPotEnabled} />
+                  <span className="text-sm">{potEnabled ? "Enabled" : "Disabled"}</span>
+                </Label>
                 <div className="w-full pl-[54px] space-y-4">
                     <div>
                       <Label htmlFor="pot-tax-percent" className="mb-1">

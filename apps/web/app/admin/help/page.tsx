@@ -389,7 +389,7 @@ export default function AdminHelpPage() {
             const open_ = isOpen(topic)
             return (
               <Card key={topic} className="gap-0 py-0">
-                <CardHeader className="flex-row items-center justify-between space-y-0 px-4 py-2.5">
+                <CardHeader className="flex items-center justify-between px-4 py-2.5">
                   <button
                     type="button"
                     onClick={() => toggleGroup(topic)}

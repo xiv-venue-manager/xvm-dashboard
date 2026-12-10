@@ -26,7 +26,7 @@ const get = () => (GET as unknown as Handler)(new Request("http://localhost/api"
 const put = (body: unknown) =>
   (PUT as unknown as Handler)(new Request("http://localhost/api", { method: "PUT", body: JSON.stringify(body) }), ctx)
 
-const settings = { tax_basis_points: 1000, include_sales_in_pot: true, default_tip_pooled: false }
+const settings = { pot_enabled: true, tax_basis_points: 1000, include_sales_in_pot: true, default_tip_pooled: false }
 
 beforeEach(() => {
   vi.resetAllMocks()
@@ -43,16 +43,16 @@ describe("pot-settings", () => {
     expect(res.status).toBe(200)
     expect(m.requireVenue).toHaveBeenCalledWith("u1", "gilded-lily", expect.any(String))
     expect(m.get).toHaveBeenCalledWith("tok", "ven_1")
-    expect(await res.json()).toEqual({ settings: { taxPercent: 10, includeSalesInPot: true, defaultTipPooled: false } })
+    expect(await res.json()).toEqual({ settings: { enabled: true, taxPercent: 10, includeSalesInPot: true, defaultTipPooled: false } })
   })
 
   it("saves settings against the resolved venue, converting percent to basis points", async () => {
-    const res = await put({ taxPercent: 10, includeSalesInPot: true })
+    const res = await put({ enabled: true, taxPercent: 10, includeSalesInPot: true })
     expect(res.status).toBe(200)
     expect(m.update).toHaveBeenCalledWith(
       "tok",
       "ven_1",
-      expect.objectContaining({ tax_basis_points: 1000, include_sales_in_pot: true })
+      expect.objectContaining({ pot_enabled: true, tax_basis_points: 1000, include_sales_in_pot: true })
     )
   })
 

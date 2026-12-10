@@ -9,6 +9,7 @@ import { getFinanceSettings, updateFinanceSettings } from "@/lib/api/xvm-api"
 import { percentToBasisPoints, basisPointsToPercent } from "@/lib/api/position-convert"
 
 const updatePotSettingsSchema = z.object({
+  enabled: z.boolean().optional(),
   taxPercent: z.number().min(0).max(100).optional(),
   includeSalesInPot: z.boolean().optional(),
   defaultTipPooled: z.boolean().optional(),
@@ -37,6 +38,7 @@ export const GET = withRateLimit<{ params: Promise<{ venueId: string }> }>(
       const settings = await getFinanceSettings(token, lookup.venue.id)
       return NextResponse.json({
         settings: {
+          enabled: settings.pot_enabled,
           taxPercent: basisPointsToPercent(settings.tax_basis_points),
           includeSalesInPot: settings.include_sales_in_pot,
           defaultTipPooled: settings.default_tip_pooled,
@@ -80,12 +82,14 @@ export const PUT = withRateLimit<{ params: Promise<{ venueId: string }> }>(
 
     try {
       const settings = await updateFinanceSettings(token, lookup.venue.id, {
+        pot_enabled: data.enabled,
         tax_basis_points: percentToBasisPoints(data.taxPercent ?? null) ?? undefined,
         include_sales_in_pot: data.includeSalesInPot,
         default_tip_pooled: data.defaultTipPooled,
       })
       return NextResponse.json({
         settings: {
+          enabled: settings.pot_enabled,
           taxPercent: basisPointsToPercent(settings.tax_basis_points),
           includeSalesInPot: settings.include_sales_in_pot,
           defaultTipPooled: settings.default_tip_pooled,

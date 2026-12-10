@@ -5,7 +5,7 @@ import { z } from "zod"
 import { withRateLimit } from "@/lib/middleware/with-rate-limit"
 import { requireMyVenue } from "@/lib/api/venue-access"
 import { getValidXvmApiToken, xvmApiErrorResponse } from "@/lib/api/xvm-api-store"
-import { listPositions, updatePosition, deletePosition, type PositionRow } from "@/lib/api/xvm-api"
+import { listPositions, updatePosition, deletePosition, type PositionRow, type PositionUpdate } from "@/lib/api/xvm-api"
 import { hexColorToInt, intColorToHex, gilToMinorUnits, minorUnitsToGil } from "@/lib/api/position-convert"
 import { validators } from "@/lib/validation"
 import { requireRoleInGuild } from "@/lib/api/venue-guild"
@@ -16,6 +16,8 @@ const updateRoleSchema = z.object({
   color: z.string().optional(),
   hourlyRate: z.number().positive().nullable().optional(),
   discordRoleId: validators.snowflake.nullable().optional(),
+  potPayoutMode: z.enum(["STANDARD", "POT", "CONTRACTOR"]).optional(),
+  contractorSharesPot: z.boolean().optional(),
 })
 
 function toRoleShape(position: PositionRow) {
@@ -25,7 +27,7 @@ function toRoleShape(position: PositionRow) {
     color: intColorToHex(position.color),
     responsibilities: position.responsibilities,
     hourlyRate: minorUnitsToGil(position.hourly_rate_minor),
-    potPayoutMode: position.pot_payout_mode,
+    potPayoutMode: position.pot_payout_mode.toUpperCase(),
     contractorSharesPot: position.contractor_shares_pot,
     discordRoleId: position.discord_role_id,
     permissions: null,
@@ -132,6 +134,8 @@ export const PUT = withRateLimit<{ params: Promise<{ venueId: string; roleId: st
         responsibilities: data.responsibilities,
         hourly_rate_minor: data.hourlyRate !== undefined ? gilToMinorUnits(data.hourlyRate) : undefined,
         discord_role_id: data.discordRoleId,
+        pot_payout_mode: data.potPayoutMode?.toLowerCase() as PositionUpdate["pot_payout_mode"],
+        contractor_shares_pot: data.contractorSharesPot,
       })
       return NextResponse.json(toRoleShape(position))
     } catch (err) {

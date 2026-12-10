@@ -62,6 +62,7 @@ export default function RolesPage({ params }: { params: Promise<{ slug: string }
   const [slug, setSlug] = useState<string>("")
   const [roles, setRoles] = useState<Role[]>([])
   const [userRole, setUserRole] = useState<string | null>(null)
+  const [potEnabled, setPotEnabled] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState("")
 
@@ -110,6 +111,9 @@ export default function RolesPage({ params }: { params: Promise<{ slug: string }
 
         const rolesData = await rolesResponse.json()
         setRoles(rolesData)
+
+        const potResponse = await fetch(`/api/venues/${slug}/pot-settings`)
+        if (potResponse.ok) setPotEnabled((await potResponse.json()).settings.enabled)
       } catch (error: unknown) {
         setError(error instanceof Error ? error.message : "Failed to load roles")
       } finally {
@@ -439,7 +443,7 @@ export default function RolesPage({ params }: { params: Promise<{ slug: string }
                   onValueChange={(v) =>
                     setFormData({ ...formData, potPayoutMode: v as typeof formData.potPayoutMode })
                   }
-                  disabled
+                  disabled={!potEnabled}
                 >
                   <SelectTrigger id="create-payout-mode">
                     <SelectValue />
@@ -450,7 +454,9 @@ export default function RolesPage({ params }: { params: Promise<{ slug: string }
                     <SelectItem value="CONTRACTOR">Contractor (own priced services)</SelectItem>
                   </SelectContent>
                 </Select>
-                <p className="text-xs text-muted-foreground">Pot payout settings aren&apos;t available yet</p>
+                {!potEnabled && (
+                  <p className="text-xs text-muted-foreground">Turn on Pot Payroll in venue Settings to change this</p>
+                )}
               </div>
               {formData.potPayoutMode === "CONTRACTOR" && (
                 <div className="flex items-center gap-2">
@@ -458,7 +464,7 @@ export default function RolesPage({ params }: { params: Promise<{ slug: string }
                     id="create-contractor-shares-pot"
                     checked={formData.contractorSharesPot}
                     onCheckedChange={(checked) => setFormData({ ...formData, contractorSharesPot: checked === true })}
-                    disabled
+                    disabled={!potEnabled}
                   />
                   <Label htmlFor="create-contractor-shares-pot">Also shares in the pot split</Label>
                 </div>
@@ -604,7 +610,7 @@ export default function RolesPage({ params }: { params: Promise<{ slug: string }
                   onValueChange={(v) =>
                     setFormData({ ...formData, potPayoutMode: v as typeof formData.potPayoutMode })
                   }
-                  disabled
+                  disabled={!potEnabled}
                 >
                   <SelectTrigger id="edit-payout-mode">
                     <SelectValue />
@@ -615,7 +621,9 @@ export default function RolesPage({ params }: { params: Promise<{ slug: string }
                     <SelectItem value="CONTRACTOR">Contractor (own priced services)</SelectItem>
                   </SelectContent>
                 </Select>
-                <p className="text-xs text-muted-foreground">Pot payout settings aren&apos;t available yet</p>
+                {!potEnabled && (
+                  <p className="text-xs text-muted-foreground">Turn on Pot Payroll in venue Settings to change this</p>
+                )}
               </div>
               {formData.potPayoutMode === "CONTRACTOR" && (
                 <div className="flex items-center gap-2">
@@ -623,7 +631,7 @@ export default function RolesPage({ params }: { params: Promise<{ slug: string }
                     id="edit-contractor-shares-pot"
                     checked={formData.contractorSharesPot}
                     onCheckedChange={(checked) => setFormData({ ...formData, contractorSharesPot: checked === true })}
-                    disabled
+                    disabled={!potEnabled}
                   />
                   <Label htmlFor="edit-contractor-shares-pot">Also shares in the pot split</Label>
                 </div>

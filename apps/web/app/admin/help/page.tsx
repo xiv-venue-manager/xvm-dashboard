@@ -297,7 +297,7 @@ export default function AdminHelpPage() {
 
       <div className="mb-6 flex flex-wrap items-center gap-2">
         <div className="relative min-w-56 flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             value={search}
             onChange={(event) => setSearch(event.target.value)}
@@ -601,7 +601,7 @@ export default function AdminHelpPage() {
               <Input
                 id="help-topics"
                 value={draft.topics}
-                placeholder="roles.pot-mode, settings.pot-payroll"
+                placeholder="e.g. roles.pot-mode"
                 onChange={(event) => setDraft((current) => ({ ...current, topics: event.target.value }))}
               />
               <p className="text-xs text-muted-foreground">Comma separated. The first one decides which group it sits in here.</p>

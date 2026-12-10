@@ -56,6 +56,11 @@ export function ContestFormDialog({ venueId, trigger, onCreated }: ContestFormDi
 
   const percentValue = Math.min(100, Math.max(0, Math.round(Number(winnerPercent) || 0)))
 
+  function typePercent(raw: string) {
+    const typed = Number(raw)
+    setWinnerPercent(raw === "" || Number.isNaN(typed) ? raw : String(Math.min(100, Math.max(0, Math.trunc(typed)))))
+  }
+
   async function handleSubmit() {
     const trimmedName = name.trim()
     if (!trimmedName) {
@@ -190,8 +195,8 @@ export function ContestFormDialog({ venueId, trigger, onCreated }: ContestFormDi
                       step={1}
                       aria-label="Winners' share in percent"
                       value={winnerPercent}
-                      onChange={(e) => setWinnerPercent(e.target.value)}
-                      className="h-8 w-16 text-right tabular-nums"
+                      onChange={(e) => typePercent(e.target.value)}
+                      className="h-8 w-20 text-right tabular-nums"
                     />
                     <span className="text-sm">%</span>
                   </div>

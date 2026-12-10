@@ -285,7 +285,7 @@ export default function AdminHelpPage() {
                       >
                         {entry.title}
                       </button>
-                      {index === 0 && <Badge variant="secondary">leads</Badge>}
+                      {index === 0 && <Badge variant="secondary">top answer</Badge>}
                       {!entry.published && <Badge variant="outline">draft</Badge>}
                       <Button
                         variant="ghost"

@@ -31,6 +31,13 @@ const jetbrainsMono = localFont({
   weight: "400 600",
 })
 
+const ffxivGlyphs = localFont({
+  src: "./fonts/ffxiv-glyphs.woff2",
+  variable: "--font-ffxiv-glyphs",
+  display: "block",
+  preload: false,
+})
+
 export const dynamic = "force-dynamic"
 
 const SITE_URL = "https://xivvenuemanager.com"
@@ -74,7 +81,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${outfit.variable} ${cinzel.variable} ${jetbrainsMono.variable}`}>
+    <html lang="en" className={`${inter.variable} ${outfit.variable} ${cinzel.variable} ${jetbrainsMono.variable} ${ffxivGlyphs.variable}`}>
       <body className="antialiased font-sans">
         <SessionProvider>
           <TooltipProvider>

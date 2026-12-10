@@ -27,6 +27,7 @@ All notable changes to the XIV Venue Manager dashboard are listed here, newest f
 ### Changed
 - Venues marked 18+ are left out of the sitemap and ask search engines not to index them. Link previews for them show the site image instead of the venue banner.
 - The Terms of Use now say explicit images are not allowed on any venue, 18+ venues included, and describe how to report an image and appeal. (#427)
+- On the Rooms page, Reserve and Release are icons with tooltips.
 
 ### Fixed
 - Logging a sale of a service that a running buyout covers no longer breaks the Sales page. It is confirmed as served under the buyout, left out of revenue, and takes one from stock. (#433)

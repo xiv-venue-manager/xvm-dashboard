@@ -9,10 +9,12 @@ export interface SearchableOption {
   value: string
   label: string
   searchText?: string
+  color?: number
 }
 
 interface SearchableSelectProps {
   id?: string
+  ariaLabel?: string
   value: string
   onChange: (value: string) => void
   options: SearchableOption[]
@@ -23,6 +25,7 @@ interface SearchableSelectProps {
 
 export function SearchableSelect({
   id,
+  ariaLabel,
   value,
   onChange,
   options,
@@ -89,6 +92,7 @@ export function SearchableSelect({
         <div ref={anchorRef} className="relative">
           <input
             id={id}
+            aria-label={ariaLabel}
             role="combobox"
             aria-expanded={open}
             aria-controls={listId}
@@ -143,7 +147,16 @@ export function SearchableSelect({
                 onMouseEnter={() => setActive(i)}
                 onClick={() => choose(o)}
               >
-                <span className="truncate">{o.label}</span>
+                <span className="flex min-w-0 items-center gap-2">
+                  {o.color ? (
+                    <span
+                      aria-hidden
+                      className="size-2.5 shrink-0 rounded-full"
+                      style={{ backgroundColor: `#${o.color.toString(16).padStart(6, "0")}` }}
+                    />
+                  ) : null}
+                  <span className="truncate">{o.label}</span>
+                </span>
                 {o.value === value && <Check className="size-4 shrink-0" />}
               </button>
             ))

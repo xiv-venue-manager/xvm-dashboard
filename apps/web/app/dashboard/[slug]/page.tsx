@@ -461,6 +461,7 @@ export default async function VenueDashboardPage({ params }: { params: Promise<{
             <Card className="p-5">
               {openTasks.length > 0 ? (
                 <OverviewTasks
+                  slug={slug}
                   tasks={openTasks.map((t) => ({
                     id: t.id,
                     title: t.title,

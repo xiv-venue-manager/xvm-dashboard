@@ -5,6 +5,7 @@ All notable changes to the XIV Venue Manager dashboard are listed here, newest f
 ## [Unreleased]
 
 ### Added
+- Pot payroll can be split by hours worked instead of equally: pick the split before generating on a completed event. Each person's share follows the minutes they were clocked in, and anyone with no clocked time gets no share. (#434)
 - Copy a roster from another event: on an event with no roster, managers pick an earlier or later night and its positions and shifts are copied over, moved to the new date. This works for events synced from Partake, which could not copy a roster before.
 - A Discord group in the venue sidebar, and sidebar groups that collapse. Only the group holding the current page starts open, and your choice is remembered in the browser.
 - Activity Log page: managers can see who did what at the venue, in which part of the app, and when.
@@ -24,15 +25,21 @@ All notable changes to the XIV Venue Manager dashboard are listed here, newest f
 - Glyph Builder warns when a message looks longer than the two lines the Party Finder box shows. It is an estimate, and can be a character or two out. (#431)
 - Glyph Builder warns about emoji, which the Party Finder box cannot take. (#431)
 - A sale can be given a finance category, shown in the transaction history.
+- Managers can delete a giveaway or raffle.
 
 ### Changed
 - Venues marked 18+ are left out of the sitemap and ask search engines not to index them. Link previews for them show the site image instead of the venue banner.
 - The Terms of Use now say explicit images are not allowed on any venue, 18+ venues included, and describe how to report an image and appeal. (#427)
+- The Services page shows its counts on one line.
+- Raffle winners' share is set in percent, and raffles show the exact split.
+- On the Rooms page, Reserve and Release are icons with tooltips.
+- The Discord role and channel pickers can be searched by typing.
 
 ### Fixed
 - Logging a sale of a service that a running buyout covers no longer breaks the Sales page. It is confirmed as served under the buyout, left out of revenue, and takes one from stock. (#433)
 - Shout Crafter's length counter now counts bytes the way the game does, including the `/sh ` that Copy adds. Symbols such as ♦ and accented letters take more than one, so a shout it showed as under 500 could be cut in game. (#430)
 - The icons on the venue Settings cards are all the same size.
+- Ticking a task on the Overview page now saves.
 
 ## [2026-12-01]
 

@@ -19,6 +19,7 @@ interface FinanceTransactionRow {
   amount: number
   service_id: number | null
   service_name: string | null
+  category_id: number | null
   recorded_by_person_id: number | null
   customer_name: string | null
   notes: string | null
@@ -56,7 +57,7 @@ type ViewId = (typeof VIEWS)[number]["id"]
 
 const EXPENSE_KINDS = ["expense", "payout"] as const
 
-function toUiTransaction(row: FinanceTransactionRow): Transaction {
+function toUiTransaction(row: FinanceTransactionRow, categoryNames: Map<number, string>): Transaction {
   return {
     id: row.id,
     amount: minorUnitsToGil(row.amount) ?? 0,
@@ -64,6 +65,7 @@ function toUiTransaction(row: FinanceTransactionRow): Transaction {
     serviceName: row.service_name,
     recordedByPersonId: row.recorded_by_person_id,
     customerName: row.customer_name,
+    categoryName: row.category_id !== null ? (categoryNames.get(row.category_id) ?? null) : null,
     notes: row.notes,
     createdAt: row.created_at,
   }
@@ -111,10 +113,11 @@ export default function SalesPage({ params }: { params: Promise<{ slug: string }
         const dates = `startDate=${from.toISOString()}&endDate=${to.toISOString()}`
         const kindQueries = isSales ? [""] : EXPENSE_KINDS.map((kind) => `&kind=${kind}`)
 
-        const [transactionResponses, servicesResponse, staffResponse] = await Promise.all([
+        const [transactionResponses, servicesResponse, staffResponse, categoriesResponse] = await Promise.all([
           Promise.all(kindQueries.map((kind) => fetch(`/api/venues/${slug}/transactions?${dates}${kind}`))),
           fetch(`/api/venues/${slug}/services/sellable`),
           fetch(`/api/venues/${slug}/staff`),
+          fetch(`/api/venues/${slug}/finance-categories`),
         ])
 
         for (const response of transactionResponses) {
@@ -145,7 +148,12 @@ export default function SalesPage({ params }: { params: Promise<{ slug: string }
           inventory: { stock_count: number | null } | null
         }> = await servicesResponse.json()
 
-        setTransactions(transactionsData.transactions.map(toUiTransaction))
+        const categoryNames = new Map<number, string>()
+        if (categoriesResponse.ok) {
+          const rows: { id: number; name: string }[] = await categoriesResponse.json()
+          for (const row of rows) categoryNames.set(row.id, row.name)
+        }
+        setTransactions(transactionsData.transactions.map((row) => toUiTransaction(row, categoryNames)))
         setServices(
           servicesData
             .filter((s) => s.is_active)

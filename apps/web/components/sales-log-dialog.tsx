@@ -43,6 +43,7 @@ export function SalesLogDialog({ venueId, services, canPickEvent, onLogged, onSe
   const [isOpen, setIsOpen] = useState(false)
   const [formData, setFormData] = useState({
     serviceId: "",
+    categoryId: "",
     type: "SALE" as "SALE" | "TIP" | "COVER_CHARGE" | "OTHER",
     amount: "",
     customerName: "",
@@ -54,6 +55,7 @@ export function SalesLogDialog({ venueId, services, canPickEvent, onLogged, onSe
   const [recentEvents, setRecentEvents] = useState<SaleEventOption[]>([])
   const [eventsLoaded, setEventsLoaded] = useState(false)
   const [eventChoice, setEventChoice] = useState("auto")
+  const [categories, setCategories] = useState<{ id: number; name: string }[]>([])
 
   const handleServiceSelect = (serviceId: string) => {
     if (serviceId === "manual") {
@@ -85,6 +87,7 @@ export function SalesLogDialog({ venueId, services, canPickEvent, onLogged, onSe
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           serviceId: formData.serviceId || undefined,
+          categoryId: formData.categoryId || undefined,
           type: formData.type,
           amount: parseFloat(formData.amount),
           customerName: formData.customerName || undefined,
@@ -119,7 +122,7 @@ export function SalesLogDialog({ venueId, services, canPickEvent, onLogged, onSe
         onServed(created.serviceId)
         toast.success(`${created.service?.name ?? "The item"} was served under a buyout, not sold`)
         setIsOpen(false)
-        setFormData({ serviceId: "", type: "SALE", amount: "", customerName: "", notes: "" })
+        setFormData({ serviceId: "", categoryId: "", type: "SALE", amount: "", customerName: "", notes: "" })
         return
       }
 
@@ -129,16 +132,28 @@ export function SalesLogDialog({ venueId, services, canPickEvent, onLogged, onSe
         serviceId: created.serviceId,
         serviceName: created.service?.name ?? null,
         customerName: created.customerName,
+        categoryName: categories.find((c) => String(c.id) === formData.categoryId)?.name ?? null,
         notes: created.notes,
         createdAt: created.createdAt,
       })
 
       setIsOpen(false)
-      setFormData({ serviceId: "", type: "SALE", amount: "", customerName: "", notes: "" })
+      setFormData({ serviceId: "", categoryId: "", type: "SALE", amount: "", customerName: "", notes: "" })
     } catch (error: unknown) {
       setFormError(error instanceof Error ? error.message : "Failed to log sale")
     } finally {
       setIsSubmitting(false)
+    }
+  }
+
+  const loadCategories = async () => {
+    try {
+      const response = await fetch(`/api/venues/${venueId}/finance-categories`)
+      if (!response.ok) return
+      const rows: { id: number; name: string; applies_to: string | null }[] = await response.json()
+      setCategories(rows.filter((c) => c.applies_to === null || c.applies_to === "revenue"))
+    } catch {
+      setCategories([])
     }
   }
 
@@ -163,11 +178,12 @@ export function SalesLogDialog({ venueId, services, canPickEvent, onLogged, onSe
   }
 
   const openDialog = () => {
-    setFormData({ serviceId: "", type: "SALE", amount: "", customerName: "", notes: "" })
+    setFormData({ serviceId: "", categoryId: "", type: "SALE", amount: "", customerName: "", notes: "" })
     setFormError("")
     setEventChoice("auto")
     setIsOpen(true)
     void loadEvents()
+    void loadCategories()
   }
 
   return (
@@ -235,6 +251,21 @@ export function SalesLogDialog({ venueId, services, canPickEvent, onLogged, onSe
                 ]}
               />
             </div>
+            {categories.length > 0 && (
+              <div className="space-y-2">
+                <Label htmlFor="category">Category (Optional)</Label>
+                <SearchableSelect
+                  id="category"
+                  value={formData.categoryId || "none"}
+                  onChange={(value) => setFormData({ ...formData, categoryId: value === "none" ? "" : value })}
+                  disabled={isSubmitting}
+                  options={[
+                    { value: "none", label: "No category" },
+                    ...categories.map((c) => ({ value: String(c.id), label: c.name })),
+                  ]}
+                />
+              </div>
+            )}
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-2">
                 <Label htmlFor="amount">Amount (gil) *</Label>

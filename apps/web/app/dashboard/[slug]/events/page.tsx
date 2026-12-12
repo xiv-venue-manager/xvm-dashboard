@@ -15,6 +15,7 @@ import { eventVisibilityFor } from "@/lib/event-visibility"
 import { xvmPageReader } from "@/lib/api/xvm-page-read"
 import { listEvents, EVENT_LIST_WINDOW_MS } from "@/lib/api/xvm-api"
 import { toDashboardEventShape, type DashboardEvent } from "@/lib/api/event-shape"
+import { hasEnded } from "@/lib/api/event-status"
 
 const eventKey = (event: DashboardEvent) => event.id ?? `${event.recurrenceRuleId}-${event.startTime}`
 
@@ -74,8 +75,8 @@ export default async function EventsPage({
     events = events.filter((event) => event.status !== "DRAFT")
   }
 
-  const upcomingEvents = events.filter((e) => new Date(e.startTime) >= now && e.status !== "DRAFT")
-  const pastEvents = events.filter((e) => new Date(e.startTime) < now && e.status !== "DRAFT")
+  const upcomingEvents = events.filter((e) => !hasEnded(e, now) && e.status !== "DRAFT")
+  const pastEvents = events.filter((e) => hasEnded(e, now) && e.status !== "DRAFT")
   const draftEvents = events.filter((e) => e.status === "DRAFT")
 
 

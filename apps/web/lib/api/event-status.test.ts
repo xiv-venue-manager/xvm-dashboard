@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest"
 
-import { deriveEventStatus, type EventStatusInput } from "./event-status"
+import { deriveEventStatus, hasEnded, type EventStatusInput } from "./event-status"
 
 const STARTS = "2026-10-03T19:00:00Z"
 const ENDS = "2026-10-03T22:00:00Z"
@@ -50,5 +50,25 @@ describe("deriveEventStatus", () => {
   it("accepts a list item as well as a full row", () => {
     const item = { ...published, materialized: false, id: null }
     expect(deriveEventStatus(item, at("2026-10-03T20:00:00Z"))).toBe("ACTIVE")
+  })
+})
+
+describe("hasEnded", () => {
+  const event = { endTime: ENDS }
+
+  it("has not ended before the start", () => {
+    expect(hasEnded(event, at("2026-10-03T18:00:00Z"))).toBe(false)
+  })
+
+  it("has not ended while the event is running", () => {
+    expect(hasEnded(event, at("2026-10-03T20:30:00Z"))).toBe(false)
+  })
+
+  it("has not ended at the end instant, matching the ACTIVE rule", () => {
+    expect(hasEnded(event, at(ENDS))).toBe(false)
+  })
+
+  it("has ended just after the end", () => {
+    expect(hasEnded(event, at("2026-10-03T22:00:01Z"))).toBe(true)
   })
 })

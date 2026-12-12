@@ -7,6 +7,10 @@ export interface EventStatusInput {
   cancelled_at: string | null
 }
 
+export function hasEnded(event: { endTime: string }, now: Date): boolean {
+  return now.getTime() > new Date(event.endTime).getTime()
+}
+
 export function deriveEventStatus(event: EventStatusInput, now: Date = new Date()): EventStatus {
   if (event.cancelled_at) return "CANCELLED"
   if (!event.published_at) return "DRAFT"

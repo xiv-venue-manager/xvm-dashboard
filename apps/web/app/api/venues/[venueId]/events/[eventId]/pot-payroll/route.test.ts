@@ -21,8 +21,8 @@ import { GET, POST } from "./route"
 import { XvmApiError } from "@/lib/api/xvm-api"
 
 type Handler = (req: Request, ctx: { params: Promise<{ venueId: string; eventId: string }> }) => Promise<Response>
-const call = (handler: unknown, eventId = "7") =>
-  (handler as Handler)(new Request("http://localhost/api"), {
+const call = (handler: unknown, eventId = "7", query = "") =>
+  (handler as Handler)(new Request(`http://localhost/api${query}`), {
     params: Promise.resolve({ venueId: "venue-1", eventId }),
   })
 
@@ -40,7 +40,18 @@ describe("GET pot-payroll preview", () => {
     const res = await call(GET)
     expect(res.status).toBe(200)
     expect(await res.json()).toEqual({ preview: { event_id: 7, pot_total_minor: 900 } })
-    expect(m.preview).toHaveBeenCalledWith("tok", "xv-1", 7)
+    expect(m.preview).toHaveBeenCalledWith("tok", "xv-1", 7, "equal")
+  })
+
+  it("asks for the hours split when told to", async () => {
+    m.preview.mockResolvedValue({ event_id: 7, split_by: "hours" })
+    await call(GET, "7", "?split_by=hours")
+    expect(m.preview).toHaveBeenCalledWith("tok", "xv-1", 7, "hours")
+  })
+
+  it("refuses a split it does not know without calling xvm-api", async () => {
+    expect((await call(GET, "7", "?split_by=vibes")).status).toBe(400)
+    expect(m.preview).not.toHaveBeenCalled()
   })
 
   it("passes the API's manager-tier refusal through", async () => {
@@ -68,7 +79,18 @@ describe("POST pot-payroll generate", () => {
     const res = await call(POST)
     expect(res.status).toBe(201)
     expect((await res.json()).distribution.id).toBe(3)
-    expect(m.generate).toHaveBeenCalledWith("tok", "xv-1", 7)
+    expect(m.generate).toHaveBeenCalledWith("tok", "xv-1", 7, "equal")
+  })
+
+  it("generates by hours when told to", async () => {
+    m.generate.mockResolvedValue({ id: 3, event_id: 7 })
+    expect((await call(POST, "7", "?split_by=hours")).status).toBe(201)
+    expect(m.generate).toHaveBeenCalledWith("tok", "xv-1", 7, "hours")
+  })
+
+  it("refuses a split it does not know without generating", async () => {
+    expect((await call(POST, "7", "?split_by=vibes")).status).toBe(400)
+    expect(m.generate).not.toHaveBeenCalled()
   })
 
   it("passes the API's refusal for an event that has not ended through as a 409 with its message", async () => {

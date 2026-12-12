@@ -11854,6 +11854,9 @@
             "title": "Regular Sales Minor",
             "type": "integer"
           },
+          "split_by": {
+            "$ref": "#/components/schemas/PotSplitBasis"
+          },
           "tax_basis_points": {
             "title": "Tax Basis Points",
             "type": "integer"
@@ -11865,10 +11868,18 @@
           "unattributed_tips_minor": {
             "title": "Unattributed Tips Minor",
             "type": "integer"
+          },
+          "worked": {
+            "items": {
+              "$ref": "#/components/schemas/PotWorked"
+            },
+            "title": "Worked",
+            "type": "array"
           }
         },
         "required": [
           "event_id",
+          "split_by",
           "tax_basis_points",
           "include_sales_in_pot",
           "default_tip_pooled",
@@ -11881,6 +11892,7 @@
           "recipient_count",
           "per_person_share_minor",
           "recipients",
+          "worked",
           "contractor_payouts",
           "kept_tips"
         ],
@@ -11906,6 +11918,15 @@
         "title": "PotRecipient",
         "type": "object"
       },
+      "PotSplitBasis": {
+        "description": "How a pot is shared among the people who qualify: the same amount each, or in\nproportion to the minutes each was clocked in on the event.",
+        "enum": [
+          "equal",
+          "hours"
+        ],
+        "title": "PotSplitBasis",
+        "type": "string"
+      },
       "PotVoid": {
         "additionalProperties": false,
         "properties": {
@@ -11923,6 +11944,25 @@
           }
         },
         "title": "PotVoid",
+        "type": "object"
+      },
+      "PotWorked": {
+        "additionalProperties": false,
+        "properties": {
+          "membership_id": {
+            "title": "Membership Id",
+            "type": "integer"
+          },
+          "minutes_worked": {
+            "title": "Minutes Worked",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "membership_id",
+          "minutes_worked"
+        ],
+        "title": "PotWorked",
         "type": "object"
       },
       "Presence": {
@@ -39688,7 +39728,7 @@
     },
     "/venues/{venue_id}/finance/events/{event_id}/pot": {
       "get": {
-        "description": "What generate would write, without writing it.\n\nManager tier.",
+        "description": "What generate would write, without writing it.\n\nsplit_by is equal (the same share each) or hours (in proportion to the minutes each was\nclocked in on the event, with nobody who clocked no minutes sharing).\n\nManager tier.",
         "operationId": "preview_pot_venues__venue_id__finance_events__event_id__pot_get",
         "parameters": [
           {
@@ -39709,6 +39749,15 @@
             "schema": {
               "title": "Venue Id",
               "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "split_by",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/PotSplitBasis",
+              "default": "equal"
             }
           },
           {
@@ -39793,7 +39842,7 @@
         ]
       },
       "post": {
-        "description": "Freeze the split and write one payroll entry per person owed.\n\nManager tier.",
+        "description": "Freeze the split and write one payroll entry per person owed.\n\nsplit_by is as in the preview. The distribution does not record which was used: its\nentries carry each person's share.\n\nManager tier.",
         "operationId": "generate_pot_venues__venue_id__finance_events__event_id__pot_post",
         "parameters": [
           {
@@ -39814,6 +39863,15 @@
             "schema": {
               "title": "Venue Id",
               "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "split_by",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/PotSplitBasis",
+              "default": "equal"
             }
           },
           {

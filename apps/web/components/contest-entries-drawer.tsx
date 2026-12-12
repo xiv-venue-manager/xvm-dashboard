@@ -9,6 +9,7 @@ import { Copy } from "lucide-react"
 import { toast } from "sonner"
 import { ApiError, apiRoute } from "@/lib/api-fetch"
 import { contestCall } from "@/lib/contest-api"
+import { formatGilExact, raffleSplit } from "@/lib/raffle-split"
 import type { ResolvedEntry } from "@/lib/api/resolve-entry-names"
 import { memberLabel, type DiscordMember } from "@/lib/discord-member-state"
 import { MemberChip, useResolvedMembers } from "@/components/discord-members"
@@ -20,6 +21,8 @@ interface ContestEntriesDrawerProps {
   contestName: string
   rolled: boolean
   canManage: boolean
+  raffle?: { costPerTicket: number; winnerBasisPoints: number }
+  onTotals?: (totals: { entries: number; tickets: number }) => void
   onOpenChange: (open: boolean) => void
 }
 
@@ -37,6 +40,8 @@ export function ContestEntriesDrawer({
   contestName,
   rolled,
   canManage,
+  raffle,
+  onTotals,
   onOpenChange,
 }: ContestEntriesDrawerProps) {
   const [entries, setEntries] = useState<ResolvedEntry[]>([])
@@ -74,6 +79,10 @@ export function ContestEntriesDrawer({
     }
   }, [venueId, contestType, contestId])
 
+  function report(list: ResolvedEntry[]) {
+    onTotals?.({ entries: list.length, tickets: list.reduce((sum, e) => sum + e.quantity, 0) })
+  }
+
   async function submitCredit(discordUserId: string) {
     if (contestId === null || contestType !== "raffle") return
     const quantity = Number(creditAmount)
@@ -91,7 +100,9 @@ export function ContestEntriesDrawer({
           body: JSON.stringify({ quantity }),
         }
       )
-      setEntries((prev) => prev.map((e) => (e.discord_user_id === discordUserId ? { ...e, ...updated } : e)))
+      const next = entries.map((e) => (e.discord_user_id === discordUserId ? { ...e, ...updated } : e))
+      setEntries(next)
+      report(next)
       toast.success(`Credited ${quantity} ticket(s)`)
       setCreditTarget(null)
       setCreditAmount("1")
@@ -107,7 +118,9 @@ export function ContestEntriesDrawer({
         params: { venueId, raffleId: contestId, discordUserId },
         method: "DELETE",
       })
-      setEntries((prev) => prev.filter((e) => e.discord_user_id !== discordUserId))
+      const next = entries.filter((e) => e.discord_user_id !== discordUserId)
+      setEntries(next)
+      report(next)
       toast.success("Entry removed")
     } catch (e) {
       toast.error(e instanceof ApiError ? e.message : "Failed to remove entry.")
@@ -118,6 +131,10 @@ export function ContestEntriesDrawer({
     venueId,
     entries.filter((entry) => !entry.display_name).map((entry) => entry.discord_user_id)
   )
+
+  const split = raffle
+    ? raffleSplit(entries.reduce((sum, e) => sum + e.quantity, 0), raffle.costPerTicket, raffle.winnerBasisPoints)
+    : null
 
   const sorted = [...entries].sort((a, b) => {
     const rankA = a.winner_rank ?? Number.MAX_SAFE_INTEGER
@@ -131,6 +148,12 @@ export function ContestEntriesDrawer({
         <SheetHeader>
           <SheetTitle>{contestName}</SheetTitle>
           <SheetDescription>{entries.length} entrant(s)</SheetDescription>
+          {split && !loading && (
+            <p className="text-sm" data-testid="raffle-pot">
+              Pot {formatGilExact(split.pot)} · winners {formatGilExact(split.winnersTake)} · venue{" "}
+              {formatGilExact(split.venueTake)}
+            </p>
+          )}
         </SheetHeader>
 
         <div className="px-6 pb-6">

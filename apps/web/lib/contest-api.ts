@@ -25,3 +25,15 @@ export function contestCall<T>(
     return apiRoute<T>("/api/venues/[venueId]/contests/raffles/[raffleId]/roll", { ...init, params })
   return apiRoute<T>("/api/venues/[venueId]/contests/raffles/[raffleId]/posts", { ...init, params })
 }
+
+export function deleteContest(venueId: string, kind: ContestKind, id: number): Promise<void> {
+  if (kind === "giveaway")
+    return apiRoute<void>("/api/venues/[venueId]/contests/giveaways/[giveawayId]", {
+      method: "DELETE",
+      params: { venueId, giveawayId: id },
+    })
+  return apiRoute<void>("/api/venues/[venueId]/contests/raffles/[raffleId]", {
+    method: "DELETE",
+    params: { venueId, raffleId: id },
+  })
+}

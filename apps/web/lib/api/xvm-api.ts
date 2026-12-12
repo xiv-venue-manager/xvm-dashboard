@@ -4583,9 +4583,14 @@ export interface ServiceUpdate {
   sort_order?: number
 }
 
-export async function listServices(personToken: string, venueId: string): Promise<ServiceRow[]> {
+export async function listServices(
+  personToken: string,
+  venueId: string,
+  options: { includeInactive?: boolean } = {}
+): Promise<ServiceRow[]> {
   if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
-  return xvmFetch<ServiceRow[]>(`/venues/${venueId}/services`, {}, personToken)
+  const params = options.includeInactive ? "?include_inactive=true" : ""
+  return xvmFetch<ServiceRow[]>(`/venues/${venueId}/services${params}`, {}, personToken)
 }
 
 export async function getService(personToken: string, venueId: string, serviceId: number): Promise<ServiceRow> {

@@ -823,9 +823,9 @@ export default function PayrollPage() {
                             <p className="text-xs text-destructive">
                               Blocked: {genPreview.summary.unresolvedShiftCount} shift
                               {genPreview.summary.unresolvedShiftCount !== 1 ? "s" : ""} in this period{" "}
-                              {genPreview.summary.unresolvedShiftCount !== 1 ? "have" : "has"} no resolvable rate (no
-                              role rate on the shift, no personal rate, no primary role rate). Set a rate on the
-                              position or member before generating.
+                              {genPreview.summary.unresolvedShiftCount !== 1 ? "have" : "has"} no resolvable rate (the
+                              shift has no role, or its role has no hourly rate). Set an hourly rate on the role before
+                              generating.
                             </p>
                           )}
                         </>

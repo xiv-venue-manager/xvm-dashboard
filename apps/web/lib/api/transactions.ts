@@ -20,6 +20,7 @@ import { findLiveEventId } from "@/lib/api/event-window"
 export const createTransactionSchema = z.object({
   serviceId: z.string().optional(),
   eventId: z.string().optional(),
+  categoryId: z.string().optional(),
   type: z.enum(["SALE", "TIP", "COVER_CHARGE", "OTHER"]).optional().default("SALE"),
   amount: validators.amount,
   customerName: validators.customerName,
@@ -84,6 +85,7 @@ export async function createTransaction(
       kind: TRANSACTION_KIND_MAP[resolvedType],
       amount: gilToMinorUnits(input.amount)!,
       service_id: serviceId,
+      category_id: input.categoryId ? Number(input.categoryId) : undefined,
       customer_name: input.customerName,
       notes: input.notes,
       event_id: eventId,

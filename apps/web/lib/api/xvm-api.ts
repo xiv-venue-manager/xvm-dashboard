@@ -1198,6 +1198,8 @@ export async function listPublicDirectory(options: { dataCenter?: string; limit?
 
 export interface PositionCreate {
   name: string
+  pot_payout_mode?: "standard" | "pot" | "contractor"
+  contractor_shares_pot?: boolean
   color?: number | null
   responsibilities?: string | null
   hourly_rate_minor?: number | null
@@ -1206,6 +1208,8 @@ export interface PositionCreate {
 
 export interface PositionUpdate {
   name?: string | null
+  pot_payout_mode?: "standard" | "pot" | "contractor"
+  contractor_shares_pot?: boolean
   color?: number | null
   responsibilities?: string | null
   hourly_rate_minor?: number | null
@@ -4177,6 +4181,7 @@ export async function deletePayrollEntry(personToken: string, venueId: string, e
 // ── Finance API ────────────────────────────────────────────────
 
 export interface FinanceSettingsRow {
+  pot_enabled: boolean
   tax_basis_points: number
   include_sales_in_pot: boolean
   default_tip_pooled: boolean
@@ -4186,6 +4191,7 @@ export interface FinanceSettingsRow {
 }
 
 export interface FinanceSettingsUpdate {
+  pot_enabled?: boolean
   tax_basis_points?: number
   include_sales_in_pot?: boolean
   default_tip_pooled?: boolean

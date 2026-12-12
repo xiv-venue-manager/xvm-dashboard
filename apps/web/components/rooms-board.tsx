@@ -16,7 +16,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
 import type { Room } from "@/lib/api/xvm-api"
-import { Lock, LockOpen, Pencil, Power, PowerOff, Trash2 } from "lucide-react"
+import { ConciergeBell, DoorOpen, Lock, LockOpen, Pencil, Power, PowerOff, Trash2 } from "lucide-react"
 import { PillToggle } from "@/components/pill-toggle"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import {
@@ -595,28 +595,16 @@ export function RoomsBoard({
                 </td>
                 <td>
                   <div style={{ display: "flex", gap: 6 }}>
-                    <div className={canManage ? "w-[72px]" : undefined}>
+                    <div className={canManage ? "w-8" : undefined}>
                     {canRelease(room.status) && (
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="outline-blue"
-                        disabled={pendingIds.has(room.id)}
-                        onClick={() => releaseRoomAction(room)}
-                      >
-                        Release
-                      </Button>
+                      <RoomIconButton label="Release" disabled={pendingIds.has(room.id)} onClick={() => releaseRoomAction(room)}>
+                        <DoorOpen />
+                      </RoomIconButton>
                     )}
                     {canReserve(room.status) && (
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="outline-blue"
-                        disabled={pendingIds.has(room.id)}
-                        onClick={() => reserveRoom(room)}
-                      >
-                        Reserve
-                      </Button>
+                      <RoomIconButton label="Reserve" disabled={pendingIds.has(room.id)} onClick={() => reserveRoom(room)}>
+                        <ConciergeBell />
+                      </RoomIconButton>
                     )}
                     </div>
                     {canManage && (

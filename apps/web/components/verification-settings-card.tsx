@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { BadgeCheck, Fingerprint, ShieldCheck, Tag } from "lucide-react"
+import { BadgeCheck, Fingerprint, ShieldCheck, Tag, TriangleAlert } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Switch } from "@/components/ui/switch"
@@ -77,15 +77,18 @@ export function VerificationSettingsCard({ venueSlug }: { venueSlug: string }) {
           </p>
         </div>
       )}
-      {warnings.length > 0 && (
-        <div className="introw" style={{ flexWrap: "wrap", gap: 14 }}>
-          <ul className="list-disc space-y-1 pl-[72px] text-xs text-[var(--fg-faint)]">
-            {warnings.map((warning) => (
-              <li key={warning}>{warning}</li>
-            ))}
-          </ul>
+      {warnings.map((warning) => (
+        <div key={warning} className="introw" style={{ gap: 14 }}>
+          <span className="iconbadge ii" style={{ width: 40, height: 40 }}>
+            <TriangleAlert />
+          </span>
+          <div className="iinfo min-w-0 flex-1">
+            <div className="idesc" style={{ marginTop: 0 }}>
+              {warning}
+            </div>
+          </div>
         </div>
-      )}
+      ))}
       <div className="introw" style={{ flexWrap: "wrap", gap: 14 }}>
         <span className="iconbadge ii" style={{ width: 40, height: 40 }}>
           <BadgeCheck />

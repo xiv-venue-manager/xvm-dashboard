@@ -43,6 +43,7 @@ All notable changes to the XIV Venue Manager dashboard are listed here, newest f
 - Venue Settings no longer shows the unsaved changes bar when nothing was changed.
 - The icons on the venue Settings cards are all the same size.
 - Ticking a task on the Overview page now saves.
+- The Payroll page's blocked message no longer lists a personal rate or a primary role rate. Only the role's hourly rate counts. (#454)
 
 ## [2026-12-01]
 

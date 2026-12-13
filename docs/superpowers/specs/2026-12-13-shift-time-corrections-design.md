@@ -18,7 +18,7 @@ All of this is for owners and managers. Staff see no new controls.
 - A COMPLETED shift in the day dialog gets an **Edit end** button. It opens a box with the end time as a time-of-day field in the browser's time zone, an optional note, and a line showing the worked time before and after ("Worked 5h 30m, was 4h 00m"). Saving sends the correction and refreshes the page.
 - A COMPLETED shift whose end was estimated by the auto-close (`auto_closed_at` is set) shows an **Estimated end** badge, so a manager can spot the rows worth fixing.
 - A MISSED shift gets a **Credit as scheduled** button. It asks for confirmation first, stating what will be recorded ("Record <name> as working 20:00 to 23:00?").
-- Any refusal from xvm-api (paid payroll, end in the future, over the length cap, overlapping clock, pending claim) shows in the box as the server's own sentence, and nothing is saved.
+- A refusal from xvm-api shows as the server's own sentence and nothing is saved: in the Edit end box for a correction, and as a toast for Credit as scheduled, which follows the clock buttons.
 
 Out of scope: a change-history view, a separate "needs a look" list, any API change, and editing a shift's start time. The audit trail is already written by xvm-api, so a history view can follow without a migration.
 
@@ -43,7 +43,7 @@ A manager opens a day, presses **Edit end**, enters a time and an optional note.
 ## Error handling
 
 - Invalid time text is caught by the helper and shown under the field before any request.
-- Every API refusal is shown as returned. The component does not translate or retry.
+- Every API refusal is shown as returned, in the Edit end box or a toast. The component does not translate or retry.
 - A failed request leaves the dialog open with the entered values intact.
 
 ## Testing

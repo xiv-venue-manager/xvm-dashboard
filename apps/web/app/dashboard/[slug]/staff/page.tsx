@@ -76,13 +76,15 @@ export default async function StaffPage({ params }: { params: Promise<{ slug: st
   let formerStaff: StaffMember[] = []
   let pendingInvites: PendingInviteShape[] = []
 
+  const canManageStaff = ["OWNER", "MANAGER"].includes(userRole)
+
   const token = await getValidXvmApiToken(session.user.id)
   if (token) {
     try {
       const [memberships, positions, invites] = await Promise.all([
         listMemberships(token, venue.id),
         listPositions(token, venue.id),
-        listInvites(token, venue.id),
+        canManageStaff ? listInvites(token, venue.id) : Promise.resolve([]),
       ])
       const positionsById = new Map(positions.map((p) => [p.id, p]))
       // roster() returns every membership regardless of employment status -
@@ -98,8 +100,6 @@ export default async function StaffPage({ params }: { params: Promise<{ slug: st
       }
     }
   }
-
-  const canManageStaff = ["OWNER", "MANAGER"].includes(userRole)
 
   // Server Component: evaluated once per request, not a re-rendering client component that would need memoization.
   // eslint-disable-next-line react-hooks/purity

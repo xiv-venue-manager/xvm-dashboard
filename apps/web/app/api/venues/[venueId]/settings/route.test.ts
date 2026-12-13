@@ -96,6 +96,31 @@ describe("PUT /api/venues/[venueId]/settings", () => {
     }
   })
 
+  it("lets a manager save everything except revenue visibility", async () => {
+    m.role.mockResolvedValue({ ok: true, venue: { id: "xv-1", role: "MANAGER" } })
+    const res = await put({ tagline: "Cocktails nightly", venueType: null, isAdult: true, taskVisibility: "all" })
+    expect(res.status).toBe(200)
+    expect(m.updateVenue).toHaveBeenCalledWith("tok", "xv-1", {
+      tagline: "Cocktails nightly",
+      is_adult: true,
+      venue_type: null,
+      task_visibility: "all",
+    })
+  })
+
+  it("refuses a manager who sends revenue visibility", async () => {
+    m.role.mockResolvedValue({ ok: true, venue: { id: "xv-1", role: "MANAGER" } })
+    const res = await put({ revenueVisibility: "hide" })
+    expect(res.status).toBe(403)
+    expect(m.updateVenue).not.toHaveBeenCalled()
+  })
+
+  it("refuses staff", async () => {
+    m.role.mockResolvedValue({ ok: true, venue: { id: "xv-1", role: "STAFF" } })
+    const res = await put({ taskVisibility: "all" })
+    expect(res.status).toBe(403)
+  })
+
   it("is 503 when there is no xvm-api credential", async () => {
     m.token.mockResolvedValue(null)
     const res = await put({ tagline: "Cocktails nightly" })

@@ -281,7 +281,7 @@ export default function SettingsPage({ params }: { params: Promise<{ slug: strin
       const settingsRes = await fetch(`/api/venues/${slug}/settings`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(settings),
+        body: JSON.stringify(userRole === "OWNER" ? settings : { ...settings, revenueVisibility: undefined }),
       })
       if (!settingsRes.ok) {
         const d = await settingsRes.json()
@@ -1296,7 +1296,7 @@ export default function SettingsPage({ params }: { params: Promise<{ slug: strin
                       <div className="stitle">{row.label}</div>
                       <div className="sdesc">{row.desc}</div>
                     </div>
-                    <Select value={row.value} onValueChange={row.onChange} disabled={isSaving}>
+                    <Select value={row.value} onValueChange={row.onChange} disabled={isSaving || (row.id === "rev-vis" && userRole !== "OWNER")}>
                       <SelectTrigger className="w-[180px] h-8 text-xs bg-background border-[var(--blue-015)]">
                         <SelectValue />
                       </SelectTrigger>

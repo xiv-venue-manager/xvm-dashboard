@@ -134,15 +134,13 @@ export const PUT = withRateLimit<{ params: Promise<{ venueId: string }> }>(
       const body = await request.json()
       const validatedData = updateSettingsSchema.parse(body)
 
-      // Only OWNER can update most settings; MANAGER can update the operational
-      // staff-visibility fields. Revenue visibility stays owner-only - it's a
-      // financial-disclosure policy call, not day-to-day staff coordination like the other three.
+      // Owners and managers can update everything here except revenue visibility, which stays
+      // owner-only: it's a financial-disclosure policy call, not day-to-day venue setup.
       const isOwner = access.venue.role === "OWNER"
       const isManager = access.venue.role === "MANAGER"
-      const managerAllowedKeys = new Set(["taskVisibility", "salesVisibility", "eventVisibility"])
-      const onlyManagerAllowedFields = Object.keys(validatedData).every((k) => managerAllowedKeys.has(k))
+      const touchesRevenue = validatedData.revenueVisibility !== undefined
 
-      if (!isOwner && !(isManager && onlyManagerAllowedFields)) {
+      if (!isOwner && !(isManager && !touchesRevenue)) {
         return NextResponse.json({ error: "Only venue owners can update settings" }, { status: 403 })
       }
 

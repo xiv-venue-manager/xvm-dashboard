@@ -79,12 +79,20 @@ export function FroggeHelp({ topic, header = false }: { topic: string; header?: 
 
   async function send() {
     setSendError("")
-    const response = await fetch("/api/help/questions", {
+    const text = question.trim()
+    const response = await fetch("/api/feedback", {
       method: "POST",
-      body: JSON.stringify({ text: question.trim(), topic }),
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        category: "QUESTION",
+        subject: text.replace(/\s+/g, " ").slice(0, 200),
+        description: text,
+        url: selected ? `${window.location.origin}/help/${selected.slug}` : window.location.href,
+      }),
     })
     if (response.ok) setSent(true)
-    else if (response.status === 429) setSendError("You have asked a few questions already. Try again in an hour.")
+    else if (response.status === 401) setSendError("Sign in to ask the team.")
+    else if (response.status === 429) setSendError("You have asked a few questions already. Try again in a minute.")
     else setSendError("That did not send. Try again.")
   }
 
@@ -217,22 +225,23 @@ export function FroggeHelp({ topic, header = false }: { topic: string; header?: 
 
           <div className="border-t pt-4">
             {sent ? (
-              <p className="text-sm">Thanks. We can&apos;t reply, but we will use it to improve the answers.</p>
+              <p className="text-sm">Thanks, your question has gone to the team. We can&apos;t promise a reply, but we will use it to improve the answers.</p>
             ) : asking ? (
               <div className="space-y-2">
                 <Textarea
                   value={question}
                   onChange={(event) => setQuestion(event.target.value)}
-                  placeholder="What do you want to know?"
+                  placeholder="What do you want to know? A sentence or so helps us answer it."
                   rows={3}
+                  maxLength={2000}
                   aria-label="Your question"
                 />
                 <p className="text-muted-foreground text-xs">
-                  Anonymous. We can&apos;t reply, but every question helps us write better answers.
+                  Sent with your account. We can&apos;t promise a reply, but every question helps us write better answers.
                 </p>
                 {sendError && <p className="text-destructive text-sm">{sendError}</p>}
                 <div className="flex gap-2">
-                  <Button size="sm" disabled={question.trim().length === 0} onClick={send}>
+                  <Button size="sm" disabled={question.trim().length < 10} onClick={send}>
                     Send
                   </Button>
                   <Button size="sm" variant="ghost" onClick={() => setAsking(false)}>

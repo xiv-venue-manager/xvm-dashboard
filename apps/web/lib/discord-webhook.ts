@@ -175,6 +175,7 @@ export function formatFeedbackSubmittedEmbed(feedback: {
     FEATURE_REQUEST: DiscordColors.Blurple,
     IMPROVEMENT: DiscordColors.Info,
     GENERAL: DiscordColors.Yellow,
+    QUESTION: DiscordColors.Info,
   }
 
   const iconByCategory: Record<string, string> = {
@@ -182,6 +183,7 @@ export function formatFeedbackSubmittedEmbed(feedback: {
     FEATURE_REQUEST: "💡",
     IMPROVEMENT: "✨",
     GENERAL: "💬",
+    QUESTION: "❓",
   }
 
   const fields = [

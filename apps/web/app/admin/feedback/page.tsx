@@ -43,6 +43,7 @@ const categoryColors: Record<string, BadgeVariant> = {
   FEATURE_REQUEST: "default",
   IMPROVEMENT: "secondary",
   GENERAL: "outline",
+  QUESTION: "secondary",
 }
 
 const statusColors: Record<string, BadgeVariant> = {
@@ -59,6 +60,7 @@ const categoryLabels: Record<string, string> = {
   FEATURE_REQUEST: "✨ Feature Request",
   IMPROVEMENT: "💡 Improvement",
   GENERAL: "💬 General",
+  QUESTION: "❓ Question",
 }
 
 export default function AdminFeedbackPage() {
@@ -212,6 +214,7 @@ export default function AdminFeedbackPage() {
               <SelectItem value="FEATURE_REQUEST">Feature Request</SelectItem>
               <SelectItem value="IMPROVEMENT">Improvement</SelectItem>
               <SelectItem value="GENERAL">General</SelectItem>
+              <SelectItem value="QUESTION">Question</SelectItem>
             </SelectContent>
           </Select>
         </div>

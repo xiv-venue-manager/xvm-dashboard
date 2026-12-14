@@ -2,7 +2,7 @@ import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
 import { getValidXvmApiToken } from "@/lib/api/xvm-api-store"
 
-export async function helpReaderHeaders(): Promise<Record<string, string>> {
+async function helpReaderHeaders(): Promise<Record<string, string>> {
   try {
     const session = await getServerSession(authOptions)
     const token = session?.user?.id ? await getValidXvmApiToken(session.user.id) : null
@@ -10,4 +10,16 @@ export async function helpReaderHeaders(): Promise<Record<string, string>> {
   } catch {
     return {}
   }
+}
+
+export async function fetchHelp(path: string, headers: Record<string, string> = {}): Promise<Response | null> {
+  const base = process.env.XVM_HELP_API_URL ?? process.env.XVM_API_BASE_URL
+  if (!base) return null
+  const root = base.replace(/\/$/, "")
+  const reader = await helpReaderHeaders()
+  if (reader.authorization) {
+    const response = await fetch(`${root}/help/${path}`, { headers: { ...headers, ...reader }, cache: "no-store" })
+    if (response.status !== 401) return response
+  }
+  return fetch(`${root}/public/help/${path}`, { headers, cache: "no-store" })
 }

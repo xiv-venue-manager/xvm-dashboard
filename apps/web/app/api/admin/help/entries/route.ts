@@ -14,7 +14,7 @@ const createSchema = z.object({
   summary: z.string().trim().min(1).max(280),
   body: z.string().min(1).max(20000),
   area: z.enum(AREAS),
-  audiences: z.array(z.enum(AUDIENCES)).min(1).max(AUDIENCES.length),
+  audience: z.enum(AUDIENCES),
   topics: z.array(z.string().max(64)).max(20),
   published: z.boolean(),
 })

@@ -12,7 +12,7 @@ const updateSchema = z.object({
   summary: z.string().trim().min(1).max(280).optional(),
   body: z.string().min(1).max(20000).optional(),
   area: z.enum(["website", "plugin", "bot"]).optional(),
-  audiences: z.array(z.enum(["owner", "manager", "staff", "public"])).min(1).max(4).optional(),
+  audience: z.enum(["owner", "manager", "staff", "public"]).optional(),
   topics: z.array(z.string().max(64)).max(20).optional(),
   published: z.boolean().optional(),
   position: z.number().int().min(0).max(1_000_000).optional(),
@@ -41,7 +41,7 @@ export const PATCH = withRateLimit<Context>(
   { requests: 60, window: "1 m" }
 )
 
-// DELETE /api/admin/help/entries/[slug] - Remove an entry and its edit history
+// DELETE /api/admin/help/entries/[slug] - Remove an entry
 export const DELETE = withRateLimit<Context>(
   async (_request: NextRequest, context) => {
     if (!context?.params) return NextResponse.json({ error: "Invalid request" }, { status: 400 })

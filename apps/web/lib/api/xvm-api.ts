@@ -4976,10 +4976,11 @@ export interface HelpEntryRow {
   summary: string
   body: string
   area: "website" | "plugin" | "bot"
-  audiences: Array<"owner" | "manager" | "staff" | "public">
+  audience: "owner" | "manager" | "staff" | "public"
   topics: string[]
   position: number
   published: boolean
+  created_at: string
   updated_at: string
 }
 
@@ -4989,18 +4990,10 @@ export interface HelpEntryWrite {
   summary?: string
   body?: string
   area?: HelpEntryRow["area"]
-  audiences?: HelpEntryRow["audiences"]
+  audience?: HelpEntryRow["audience"]
   topics?: string[]
   position?: number
   published?: boolean
-}
-
-export interface HelpQuestionRow {
-  id: number
-  text: string
-  topic: string | null
-  created_at: string
-  handled_at: string | null
 }
 
 export interface HelpMissRow {
@@ -5011,18 +5004,18 @@ export interface HelpMissRow {
 
 export async function listHelpEntries(personToken: string): Promise<HelpEntryRow[]> {
   if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
-  return (await xvmFetch<{ entries: HelpEntryRow[] }>("/help/admin/entries", {}, personToken)).entries
+  return (await xvmFetch<{ entries: HelpEntryRow[] }>("/admin/help/entries", {}, personToken)).entries
 }
 
 export async function createHelpEntry(personToken: string, data: HelpEntryWrite): Promise<HelpEntryRow> {
   if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
-  return xvmFetch<HelpEntryRow>("/help/admin/entries", { method: "POST", body: JSON.stringify(data) }, personToken)
+  return xvmFetch<HelpEntryRow>("/admin/help/entries", { method: "POST", body: JSON.stringify(data) }, personToken)
 }
 
 export async function updateHelpEntry(personToken: string, slug: string, data: HelpEntryWrite): Promise<HelpEntryRow> {
   if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
   return xvmFetch<HelpEntryRow>(
-    `/help/admin/entries/${slug}`,
+    `/admin/help/entries/${slug}`,
     { method: "PATCH", body: JSON.stringify(data) },
     personToken
   )
@@ -5030,51 +5023,28 @@ export async function updateHelpEntry(personToken: string, slug: string, data: H
 
 export async function deleteHelpEntry(personToken: string, slug: string): Promise<void> {
   if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
-  return xvmFetch<void>(`/help/admin/entries/${slug}`, { method: "DELETE" }, personToken)
+  return xvmFetch<void>(`/admin/help/entries/${slug}`, { method: "DELETE" }, personToken)
 }
 
 export async function orderHelpEntries(personToken: string, slugs: string[]): Promise<HelpEntryRow[]> {
   if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
   return (
     await xvmFetch<{ entries: HelpEntryRow[] }>(
-      "/help/admin/order",
+      "/admin/help/order",
       { method: "PUT", body: JSON.stringify({ slugs }) },
       personToken
     )
   ).entries
 }
 
-export async function listHelpQuestions(personToken: string): Promise<HelpQuestionRow[]> {
-  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
-  return (await xvmFetch<{ questions: HelpQuestionRow[] }>("/help/admin/questions", {}, personToken)).questions
-}
-
-export async function setHelpQuestionHandled(
-  personToken: string,
-  questionId: number,
-  handled: boolean
-): Promise<HelpQuestionRow> {
-  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
-  return xvmFetch<HelpQuestionRow>(
-    `/help/admin/questions/${questionId}`,
-    { method: "PATCH", body: JSON.stringify({ handled }) },
-    personToken
-  )
-}
-
-export async function dismissHelpQuestion(personToken: string, id: number): Promise<void> {
-  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
-  return xvmFetch<void>(`/help/admin/questions/${id}`, { method: "DELETE" }, personToken)
-}
-
 export async function dismissHelpMiss(personToken: string, id: number): Promise<void> {
   if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
-  return xvmFetch<void>(`/help/admin/search-misses/${id}`, { method: "DELETE" }, personToken)
+  return xvmFetch<void>(`/admin/help/search-misses/${id}`, { method: "DELETE" }, personToken)
 }
 
 export async function listHelpMisses(personToken: string): Promise<HelpMissRow[]> {
   if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
-  return (await xvmFetch<{ misses: HelpMissRow[] }>("/help/admin/search-misses", {}, personToken)).misses
+  return (await xvmFetch<{ misses: HelpMissRow[] }>("/admin/help/search-misses", {}, personToken)).misses
 }
 
 // ── My characters ──────────────────────────────────────────────

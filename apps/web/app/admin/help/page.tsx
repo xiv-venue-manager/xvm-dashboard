@@ -16,10 +16,15 @@ import { Label } from "@/components/ui/label"
 import { PageLoading } from "@/components/ui/loading-spinner"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
-import type { HelpEntryRow, HelpEntryWrite, HelpMissRow, HelpQuestionRow } from "@/lib/api/xvm-api"
+import type { HelpEntryRow, HelpEntryWrite, HelpMissRow } from "@/lib/api/xvm-api"
 
 const AREAS: HelpEntryRow["area"][] = ["website", "plugin", "bot"]
-const AUDIENCES: HelpEntryRow["audiences"] = ["owner", "manager", "staff", "public"]
+const AUDIENCES: { value: HelpEntryRow["audience"]; label: string }[] = [
+  { value: "public", label: "Public: anyone, without signing in" },
+  { value: "staff", label: "Staff and above" },
+  { value: "manager", label: "Managers and above" },
+  { value: "owner", label: "Owners only" },
+]
 const NO_TOPIC = "(no topic)"
 const SHORT_ANSWER_WORDS = 40
 const MAX_TOPIC_SUGGESTIONS = 8
@@ -33,7 +38,7 @@ interface Draft {
   body: string
   topics: string
   area: HelpEntryRow["area"]
-  audiences: HelpEntryRow["audiences"]
+  audience: HelpEntryRow["audience"]
   published: boolean
 }
 
@@ -44,7 +49,7 @@ const EMPTY_DRAFT: Draft = {
   body: "",
   topics: "",
   area: "website",
-  audiences: AUDIENCES,
+  audience: "staff",
   published: false,
 }
 
@@ -80,7 +85,6 @@ export default function AdminHelpPage() {
   const { data: session, status } = useSession()
   const router = useRouter()
   const [entries, setEntries] = useState<HelpEntryRow[]>([])
-  const [questions, setQuestions] = useState<HelpQuestionRow[]>([])
   const [misses, setMisses] = useState<HelpMissRow[]>([])
   const [loading, setLoading] = useState(true)
   const [order, setOrder] = useState<Record<string, string[]>>({})
@@ -98,13 +102,11 @@ export default function AdminHelpPage() {
 
   const load = useCallback(async () => {
     try {
-      const [found, asked, missed] = await Promise.all([
+      const [found, missed] = await Promise.all([
         call<HelpEntryRow[]>("/api/admin/help/entries"),
-        call<HelpQuestionRow[]>("/api/admin/help/questions"),
         call<HelpMissRow[]>("/api/admin/help/search-misses"),
       ])
       setEntries(found)
-      setQuestions(asked)
       setMisses(missed)
       setOrder({})
       setSelected(new Set())
@@ -149,7 +151,7 @@ export default function AdminHelpPage() {
     (needle === "" ||
       [entry.title, entry.summary, entry.slug, ...entry.topics].some((text) => text.toLowerCase().includes(needle))) &&
     (areaFilter === ANY || entry.area === areaFilter) &&
-    (audienceFilter === ANY || entry.audiences.includes(audienceFilter as HelpEntryRow["audiences"][number])) &&
+    (audienceFilter === ANY || entry.audience === audienceFilter) &&
     (statusFilter === ANY || entry.published === (statusFilter === "published"))
   const shown = filtering ? groups.map((group) => ({ ...group, rows: group.rows.filter(matchesFilters) })).filter((group) => group.rows.length > 0) : groups
   const shownCount = shown.reduce((total, group) => total + group.rows.length, 0)
@@ -207,7 +209,7 @@ export default function AdminHelpPage() {
             body: entry.body,
             topics: entry.topics.join(", "),
             area: entry.area,
-            audiences: entry.audiences,
+            audience: entry.audience,
             published: entry.published,
           }
         : { ...EMPTY_DRAFT, ...prefill }
@@ -223,7 +225,7 @@ export default function AdminHelpPage() {
       summary: draft.summary,
       body: draft.body,
       area: draft.area,
-      audiences: draft.audiences,
+      audience: draft.audience,
       topics: topicList(draft.topics),
       published: draft.published,
     }
@@ -263,24 +265,6 @@ export default function AdminHelpPage() {
     }
   }
 
-  const dismissQuestion = async (question: HelpQuestionRow) => {
-    try {
-      await call(`/api/admin/help/questions/${question.id}`, { method: "DELETE" })
-      setQuestions((current) => current.filter((row) => row.id !== question.id))
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Could not dismiss")
-    }
-  }
-
-  const handle = async (question: HelpQuestionRow, handled: boolean) => {
-    try {
-      await call(`/api/admin/help/questions/${question.id}`, { method: "PATCH", body: JSON.stringify({ handled }) })
-      await load()
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Could not update the question")
-    }
-  }
-
   if (status === "loading" || loading) return <PageLoading text="Loading help..." />
 
   const words = wordCount(draft.summary)
@@ -297,7 +281,6 @@ export default function AdminHelpPage() {
     (topic) => !knownTopics.includes(topic) && !(stillTyping && topic.toLowerCase() === typing)
   )
   const suggestions = matches.slice(0, MAX_TOPIC_SUGGESTIONS)
-  const openQuestions = questions.filter((question) => !question.handled_at)
 
   return (
     <div className="page-inner max-w-6xl mx-auto">
@@ -344,8 +327,8 @@ export default function AdminHelpPage() {
           <SelectContent>
             <SelectItem value={ANY}>Any audience</SelectItem>
             {AUDIENCES.map((audience) => (
-              <SelectItem key={audience} value={audience}>
-                {audience}
+              <SelectItem key={audience.value} value={audience.value}>
+                {audience.value}
               </SelectItem>
             ))}
           </SelectContent>
@@ -527,37 +510,6 @@ export default function AdminHelpPage() {
               ))}
             </CardContent>
           </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">Questions from people</CardTitle>
-              <CardDescription>{openQuestions.length} open. They are anonymous, so there is nobody to reply to.</CardDescription>
-            </CardHeader>
-            <CardContent className="divide-y">
-              {questions.length === 0 && <p className="text-sm text-muted-foreground">None.</p>}
-              {questions.map((question) => (
-                <div key={question.id} className="flex items-start justify-between gap-2 py-2">
-                  <div className="min-w-0">
-                    <p className={`whitespace-pre-wrap text-sm ${question.handled_at ? "text-muted-foreground line-through" : ""}`}>
-                      {question.text}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      {question.topic ? `${question.topic} · ` : ""}
-                      {format(new Date(question.created_at), "d MMM yyyy")}
-                    </p>
-                  </div>
-                  <div className="flex shrink-0 gap-2">
-                    <Button variant="ghost" size="sm" onClick={() => dismissQuestion(question)}>
-                      Dismiss
-                    </Button>
-                    <Button variant="outline" size="sm" onClick={() => handle(question, !question.handled_at)}>
-                      {question.handled_at ? "Reopen" : "Mark handled"}
-                    </Button>
-                  </div>
-                </div>
-              ))}
-            </CardContent>
-          </Card>
         </div>
       </div>
 
@@ -683,30 +635,22 @@ export default function AdminHelpPage() {
                 </Select>
               </div>
             </div>
-            <fieldset className="space-y-1.5">
-              <Label asChild>
-                <legend>Who it is for</legend>
-              </Label>
-              <div className="flex flex-wrap gap-x-5 gap-y-2">
-                {AUDIENCES.map((audience) => (
-                  <div key={audience} className="flex items-center gap-2">
-                    <Checkbox
-                      id={`help-audience-${audience}`}
-                      checked={draft.audiences.includes(audience)}
-                      onCheckedChange={(checked) =>
-                        setDraft((current) => ({
-                          ...current,
-                          audiences: AUDIENCES.filter((item) => (item === audience ? checked === true : current.audiences.includes(item))),
-                        }))
-                      }
-                    />
-                    <Label htmlFor={`help-audience-${audience}`}>{audience}</Label>
-                  </div>
-                ))}
-              </div>
-              <p className="text-xs text-muted-foreground">Only these readers can open it. Public means anyone, without signing in. The others need a signed-in person with that role at a venue.</p>
-              {draft.audiences.length === 0 && <p className="text-xs text-destructive">Pick at least one.</p>}
-            </fieldset>
+            <div className="space-y-1.5">
+              <Label htmlFor="help-audience">Who can read it</Label>
+              <Select value={draft.audience} onValueChange={(value) => setDraft((current) => ({ ...current, audience: value as Draft["audience"] }))}>
+                <SelectTrigger id="help-audience">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {AUDIENCES.map((audience) => (
+                    <SelectItem key={audience.value} value={audience.value}>
+                      {audience.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <p className="text-xs text-muted-foreground">The lowest role that can open it. Higher roles can open it too, if they are signed in and work at a venue. Public needs no sign-in, so the plugin and anyone not linked can read it. Platform admins read everything.</p>
+            </div>
             <div className="flex items-center gap-2">
               <Checkbox
                 id="help-published"
@@ -739,7 +683,7 @@ export default function AdminHelpPage() {
               </Button>
               <Button
                 onClick={save}
-                disabled={saving || draft.audiences.length === 0 || !draft.title.trim() || !draft.summary.trim() || !draft.body.trim() || (editing === "new" && !draft.slug)}
+                disabled={saving || !draft.title.trim() || !draft.summary.trim() || !draft.body.trim() || (editing === "new" && !draft.slug)}
               >
                 {saving ? "Saving..." : "Save"}
               </Button>

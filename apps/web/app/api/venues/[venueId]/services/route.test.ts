@@ -12,7 +12,10 @@ const m = vi.hoisted(() => ({
 vi.mock("next-auth", () => ({ getServerSession: m.session }))
 vi.mock("@/lib/auth", () => ({ authOptions: {} }))
 vi.mock("@/lib/middleware/with-rate-limit", () => ({ withRateLimit: (handler: unknown) => handler }))
-vi.mock("@/lib/api/venue-access", () => ({ requireMyVenueRole: m.lookup }))
+vi.mock("@/lib/api/venue-access", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/api/venue-access")>()),
+  requireMyVenueRole: m.lookup,
+}))
 vi.mock("@/lib/api/xvm-api-store", async () => {
   const actual = await vi.importActual<typeof import("@/lib/api/xvm-api-store")>("@/lib/api/xvm-api-store")
   return { ...actual, getValidXvmApiToken: m.token, invalidateXvmApiCredential: vi.fn() }
@@ -42,7 +45,18 @@ describe("GET /api/venues/[venueId]/services", () => {
     const res = await GET(new Request("http://localhost/api") as never, context as never)
     expect(await res.json()).toEqual([{ id: 1 }])
     expect(m.lookup).toHaveBeenCalledWith("user-1", "my-venue", "STAFF", expect.any(String), expect.any(String))
-    expect(m.list).toHaveBeenCalledWith("tok", "xv-1")
+    expect(m.list).toHaveBeenCalledWith("tok", "xv-1", { includeInactive: false })
+  })
+
+  it.each([
+    ["OWNER", true],
+    ["MANAGER", true],
+    ["STAFF", false],
+  ])("a %s asks for switched-off services: %s", async (role, includeInactive) => {
+    m.lookup.mockResolvedValue({ ok: true, venue: { id: "xv-1", role } })
+    m.list.mockResolvedValue([])
+    await GET(new Request("http://localhost/api") as never, context as never)
+    expect(m.list).toHaveBeenCalledWith("tok", "xv-1", { includeInactive })
   })
 
   it("refuses a venue the caller is not in without calling xvm-api", async () => {

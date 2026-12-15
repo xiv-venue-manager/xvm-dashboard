@@ -5,7 +5,7 @@ import { z } from "zod"
 import { withRateLimit } from "@/lib/middleware/with-rate-limit"
 import { requireMyVenue } from "@/lib/api/venue-access"
 import { getValidXvmApiToken, xvmApiErrorResponse } from "@/lib/api/xvm-api-store"
-import { listPositions, createPosition, type PositionRow } from "@/lib/api/xvm-api"
+import { listPositions, createPosition, type PositionCreate, type PositionRow } from "@/lib/api/xvm-api"
 import { hexColorToInt, intColorToHex, gilToMinorUnits, minorUnitsToGil } from "@/lib/api/position-convert"
 import { validators } from "@/lib/validation"
 import { requireRoleInGuild } from "@/lib/api/venue-guild"
@@ -16,6 +16,8 @@ const createRoleSchema = z.object({
   color: z.string().optional(),
   hourlyRate: z.number().positive().nullable().optional(),
   discordRoleId: validators.snowflake.nullable().optional(),
+  potPayoutMode: z.enum(["STANDARD", "POT", "CONTRACTOR"]).optional(),
+  contractorSharesPot: z.boolean().optional(),
 })
 
 // Matches the shape staff/roles/page.tsx already expects, so the page needs
@@ -27,7 +29,7 @@ function toRoleShape(position: PositionRow) {
     color: intColorToHex(position.color),
     responsibilities: position.responsibilities,
     hourlyRate: minorUnitsToGil(position.hourly_rate_minor),
-    potPayoutMode: position.pot_payout_mode,
+    potPayoutMode: position.pot_payout_mode.toUpperCase(),
     contractorSharesPot: position.contractor_shares_pot,
     discordRoleId: position.discord_role_id,
     permissions: null,
@@ -116,6 +118,8 @@ export const POST = withRateLimit<{ params: Promise<{ venueId: string }> }>(
         responsibilities: data.responsibilities ?? null,
         hourly_rate_minor: gilToMinorUnits(data.hourlyRate ?? null),
         discord_role_id: data.discordRoleId ?? null,
+        pot_payout_mode: data.potPayoutMode?.toLowerCase() as PositionCreate["pot_payout_mode"],
+        contractor_shares_pot: data.contractorSharesPot,
       })
       return NextResponse.json(toRoleShape(position), { status: 201 })
     } catch (err) {

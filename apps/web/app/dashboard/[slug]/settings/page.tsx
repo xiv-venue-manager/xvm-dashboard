@@ -98,6 +98,7 @@ export default function SettingsPage({ params }: { params: Promise<{ slug: strin
   const [ffxivSyncing, setFfxivSyncing] = useState(false)
   const [ffxivUnlinking, setFfxivUnlinking] = useState(false)
   const [xvmApiVenueId, setXvmApiVenueId] = useState<string | null>(null)
+  const [potEnabled, setPotEnabled] = useState(false)
   const [potTaxPercent, setPotTaxPercent] = useState(0)
   const [potIncludeSalesInPot, setPotIncludeSalesInPot] = useState(false)
   const [potDefaultTipPooled, setPotDefaultTipPooled] = useState(false)
@@ -116,6 +117,7 @@ export default function SettingsPage({ params }: { params: Promise<{ slug: strin
     const r = await fetch(`/api/venues/${id}/pot-settings`, { signal: AbortSignal.timeout(SETTINGS_LOAD_TIMEOUT_MS) })
     if (!r.ok) return
     const data = await r.json()
+    setPotEnabled(data.settings.enabled)
     setPotTaxPercent(data.settings.taxPercent)
     setPotIncludeSalesInPot(data.settings.includeSalesInPot)
     setPotDefaultTipPooled(data.settings.defaultTipPooled)
@@ -176,7 +178,7 @@ export default function SettingsPage({ params }: { params: Promise<{ slug: strin
           })
         }
 
-        fetch(`/api/venues/${slug}/partake-link`)
+        const partakeLoad = fetch(`/api/venues/${slug}/partake-link`)
           .then((r) => (r.ok ? r.json() : null))
           .then((link: { teamId: number | null } | null) => {
             if (!link) return
@@ -204,7 +206,7 @@ export default function SettingsPage({ params }: { params: Promise<{ slug: strin
           })
           .catch(() => {})
 
-        await Promise.all([potLoad, inventoryLoad])
+        await Promise.all([partakeLoad, potLoad, inventoryLoad])
       } catch (error: unknown) {
         setXvmUnavailable(true)
         setError(error instanceof Error ? error.message : "Failed to load settings")
@@ -235,6 +237,7 @@ export default function SettingsPage({ params }: { params: Promise<{ slug: strin
     venueApartment,
     venueBuilding,
     housingType,
+    potEnabled,
     potTaxPercent,
     potIncludeSalesInPot,
     potDefaultTipPooled,
@@ -302,6 +305,7 @@ export default function SettingsPage({ params }: { params: Promise<{ slug: strin
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          enabled: potEnabled,
           taxPercent: potTaxPercent,
           includeSalesInPot: potIncludeSalesInPot,
           defaultTipPooled: potDefaultTipPooled,
@@ -1139,6 +1143,10 @@ export default function SettingsPage({ params }: { params: Promise<{ slug: strin
                   <div className="iname">Pot Payroll</div>
                   <div className="idesc">Nightly revenue/tip pooling instead of (or alongside) hourly pay</div>
                 </div>
+                <Label className="ml-auto shrink-0 cursor-pointer font-normal">
+                  <Switch checked={potEnabled} onCheckedChange={setPotEnabled} />
+                  <span className="text-sm">{potEnabled ? "Enabled" : "Disabled"}</span>
+                </Label>
                 <div className="w-full pl-[54px] space-y-4">
                     <div>
                       <Label htmlFor="pot-tax-percent" className="mb-1">
@@ -1169,11 +1177,17 @@ export default function SettingsPage({ params }: { params: Promise<{ slug: strin
               {/* Finance Categories */}
               {venueId && (
                 <div className="introw" style={{ flexWrap: "wrap", gap: 14 }}>
-                  <div className="iinfo w-full">
+                  <span className="iconbadge ii" style={{ width: 40, height: 40 }}>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" />
+                      <line x1="7" y1="7" x2="7.01" y2="7" />
+                    </svg>
+                  </span>
+                  <div className="iinfo">
                     <div className="iname">Finance Categories</div>
-                    <div className="idesc">Group transactions for reporting — optional, sales work without one</div>
+                    <div className="idesc">Optional labels you can pick when logging a sale, shown in the transaction history</div>
                   </div>
-                  <div className="w-full">
+                  <div className="w-full pl-[54px]">
                     <FinanceCategoriesSettings key={xvmApiVenueId ?? "disconnected"} venueSlug={slug} />
                   </div>
                 </div>

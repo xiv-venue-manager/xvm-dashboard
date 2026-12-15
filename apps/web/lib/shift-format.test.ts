@@ -102,3 +102,53 @@ describe("toShiftRow", () => {
     })
   })
 })
+
+describe("toShiftRow real times", () => {
+  const api: ApiShiftRow = {
+    id: 7,
+    membership_id: 3,
+    position_id: null,
+    event_id: null,
+    event_shift_id: null,
+    scheduled_start: "2026-10-11T19:00:00Z",
+    scheduled_end: "2026-10-11T23:00:00Z",
+    actual_start: "2026-10-11T19:05:00Z",
+    actual_end: "2026-10-11T23:40:00Z",
+    auto_closed_at: "2026-10-12T01:00:00Z",
+    claimed_at: null,
+    approved_at: "2026-10-01T10:00:00Z",
+    approved_by_person_id: null,
+    cancelled_at: null,
+    cancel_reason: null,
+    notes: null,
+    payroll_entry_id: null,
+    worked_minutes: 275,
+    status: "completed",
+    created_at: "2026-10-01T10:00:00Z",
+    updated_at: "2026-10-12T01:00:00Z",
+  }
+
+  it("carries the clock times and whether the end was estimated by the auto-close", () => {
+    expect(toShiftRow(api, null)).toMatchObject({
+      actualStart: "2026-10-11T19:05:00Z",
+      actualEnd: "2026-10-11T23:40:00Z",
+      autoClosed: true,
+    })
+  })
+
+  it("marks a corrected or manually closed shift as not estimated", () => {
+    expect(toShiftRow({ ...api, auto_closed_at: null }, null).autoClosed).toBe(false)
+  })
+
+  it("leaves the clock times empty for a shift nobody clocked into", () => {
+    expect(toShiftRow({ ...api, actual_start: null, actual_end: null, auto_closed_at: null, status: "missed" }, null)).toMatchObject({
+      actualStart: null,
+      actualEnd: null,
+      autoClosed: false,
+    })
+  })
+
+  it("gives an open slot no clock times", () => {
+    expect(toOpenSlot(board, false)).toMatchObject({ actualStart: null, actualEnd: null, autoClosed: false })
+  })
+})

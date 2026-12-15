@@ -2,7 +2,7 @@ import { NextResponse } from "next/server"
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
 import { z } from "zod"
-import { requireMyVenueRole } from "@/lib/api/venue-access"
+import { atLeast, requireMyVenueRole } from "@/lib/api/venue-access"
 import { withRateLimit } from "@/lib/middleware/with-rate-limit"
 import { getValidXvmApiToken, xvmApiErrorResponse } from "@/lib/api/xvm-api-store"
 import { listServices, createService } from "@/lib/api/xvm-api"
@@ -36,7 +36,9 @@ export const GET = withRateLimit<{ params: Promise<{ venueId: string }> }>(
     }
 
     try {
-      const services = await listServices(token, lookup.venue.id)
+      const services = await listServices(token, lookup.venue.id, {
+        includeInactive: atLeast(lookup.venue.role, "MANAGER"),
+      })
       return NextResponse.json(services)
     } catch (err) {
       return xvmApiErrorResponse(err, session.user.id, "[services] GET error")

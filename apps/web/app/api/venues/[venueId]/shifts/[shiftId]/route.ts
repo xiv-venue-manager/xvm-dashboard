@@ -9,6 +9,8 @@ import {
   rejectShift,
   clockInShift,
   clockOutShift,
+  correctShiftEnd,
+  creditScheduledShift,
   type ShiftRow,
 } from "@/lib/api/xvm-api"
 import { z } from "zod"
@@ -35,13 +37,18 @@ function toShiftShape(shift: ShiftRow) {
   }
 }
 
-const patchSchema = z.object({
-  action: z.enum(["clock-in", "clock-out", "withdraw", "approve", "reject"]),
-})
+const patchSchema = z.discriminatedUnion("action", [
+  z.object({ action: z.enum(["clock-in", "clock-out", "withdraw", "approve", "reject", "credit-scheduled"]) }),
+  z.object({
+    action: z.literal("correct-end"),
+    endedAt: z.string().datetime(),
+    note: z.string().min(1).max(150).optional(),
+  }),
+])
 
 /**
  * PATCH /api/venues/[venueId]/shifts/[shiftId]
- * Withdraw/approve/reject/clock a seat. Tier requirements are enforced by xvm-api itself
+ * Withdraw/approve/reject/clock a seat, credit a missed one, or move a closed shift's end. Tier requirements are enforced by xvm-api itself
  * (withdraw/clock-in/clock-out need a member; approve/reject need manager tier) - this route
  * just forwards the action and the resulting 403 if any.
  */
@@ -90,6 +97,12 @@ export async function PATCH(
         break
       case "clock-out":
         shift = await clockOutShift(token, lookup.venue.id, shiftId)
+        break
+      case "credit-scheduled":
+        shift = await creditScheduledShift(token, lookup.venue.id, shiftId)
+        break
+      case "correct-end":
+        shift = await correctShiftEnd(token, lookup.venue.id, shiftId, parsed.data.endedAt, parsed.data.note)
         break
     }
     return NextResponse.json({ success: true, shift: toShiftShape(shift) })

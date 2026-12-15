@@ -1846,6 +1846,26 @@ export async function clockOutShift(personToken: string, venueId: string, shiftI
   return xvmFetch<ShiftRow>(`/venues/${venueId}/shifts/${shiftId}/clock-out`, { method: "POST" }, personToken)
 }
 
+export async function correctShiftEnd(
+  personToken: string,
+  venueId: string,
+  shiftId: number,
+  endedAt: string,
+  note?: string | null
+): Promise<ShiftRow> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<ShiftRow>(
+    `/venues/${venueId}/shifts/${shiftId}/correct-end`,
+    { method: "POST", body: JSON.stringify({ ended_at: endedAt, note: note ?? null }) },
+    personToken
+  )
+}
+
+export async function creditScheduledShift(personToken: string, venueId: string, shiftId: number): Promise<ShiftRow> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<ShiftRow>(`/venues/${venueId}/shifts/${shiftId}/credit-scheduled`, { method: "POST" }, personToken)
+}
+
 export async function getShiftAudit(
   personToken: string,
   venueId: string,
@@ -4603,9 +4623,14 @@ export interface ServiceUpdate {
   sort_order?: number
 }
 
-export async function listServices(personToken: string, venueId: string): Promise<ServiceRow[]> {
+export async function listServices(
+  personToken: string,
+  venueId: string,
+  options: { includeInactive?: boolean } = {}
+): Promise<ServiceRow[]> {
   if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
-  return xvmFetch<ServiceRow[]>(`/venues/${venueId}/services`, {}, personToken)
+  const params = options.includeInactive ? "?include_inactive=true" : ""
+  return xvmFetch<ServiceRow[]>(`/venues/${venueId}/services${params}`, {}, personToken)
 }
 
 export async function getService(personToken: string, venueId: string, serviceId: number): Promise<ServiceRow> {

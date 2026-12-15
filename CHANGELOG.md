@@ -39,6 +39,7 @@ All notable changes to the XIV Venue Manager dashboard are listed here, newest f
 - The Discord role and channel pickers can be searched by typing.
 
 ### Fixed
+- Live Mode's in-game commands panel now labels `/xvm start` and `/xvm end` as "Clock in" and "Clock out" instead of "Start event" and "End event". (#458)
 - Applying or resetting the filters on the Patron Logs log tab no longer sends you back to Patron Profiles. (#452)
 - A service a manager switches off no longer disappears from the Services page, so it can be switched back on. (#451)
 - Logging a sale of a service that a running buyout covers no longer breaks the Sales page. It is confirmed as served under the buyout, left out of revenue, and takes one from stock. (#433)

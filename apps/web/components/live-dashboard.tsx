@@ -531,8 +531,8 @@ export function LiveDashboard({
                 {(
                   [
                     ["/xvm sale <amount>", "Log a sale"],
-                    ["/xvm start", "Start event"],
-                    ["/xvm end", "End event"],
+                    ["/xvm start", "Clock in"],
+                    ["/xvm end", "Clock out"],
                     ["/xvm help", "All commands"],
                   ] as [string, string][]
                 ).map(([cmd, desc]) => (

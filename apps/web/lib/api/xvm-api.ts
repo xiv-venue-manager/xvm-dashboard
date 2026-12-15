@@ -1846,6 +1846,26 @@ export async function clockOutShift(personToken: string, venueId: string, shiftI
   return xvmFetch<ShiftRow>(`/venues/${venueId}/shifts/${shiftId}/clock-out`, { method: "POST" }, personToken)
 }
 
+export async function correctShiftEnd(
+  personToken: string,
+  venueId: string,
+  shiftId: number,
+  endedAt: string,
+  note?: string | null
+): Promise<ShiftRow> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<ShiftRow>(
+    `/venues/${venueId}/shifts/${shiftId}/correct-end`,
+    { method: "POST", body: JSON.stringify({ ended_at: endedAt, note: note ?? null }) },
+    personToken
+  )
+}
+
+export async function creditScheduledShift(personToken: string, venueId: string, shiftId: number): Promise<ShiftRow> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<ShiftRow>(`/venues/${venueId}/shifts/${shiftId}/credit-scheduled`, { method: "POST" }, personToken)
+}
+
 export async function getShiftAudit(
   personToken: string,
   venueId: string,

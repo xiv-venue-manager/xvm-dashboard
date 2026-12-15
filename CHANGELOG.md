@@ -5,6 +5,7 @@ All notable changes to the XIV Venue Manager dashboard are listed here, newest f
 ## [Unreleased]
 
 ### Added
+- Managers can correct a shift's end time and credit a missed shift from the day dialog on the Shifts page. (#457)
 - Pot payroll can be split by hours worked instead of equally: pick the split before generating on a completed event. Each person's share follows the minutes they were clocked in, and anyone with no clocked time gets no share. (#434)
 - Copy a roster from another event: on an event with no roster, managers pick an earlier or later night and its positions and shifts are copied over, moved to the new date. This works for events synced from Partake, which could not copy a roster before.
 - A Discord group in the venue sidebar, and sidebar groups that collapse. Only the group holding the current page starts open, and your choice is remembered in the browser.

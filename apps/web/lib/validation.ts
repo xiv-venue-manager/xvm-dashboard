@@ -35,7 +35,7 @@ export const validators = {
   venuePlot: z.number().int().min(1).max(60).optional().nullable(),
   venueApartment: z.number().int().min(1).max(99).optional().nullable(),
   venueSubdivision: z.boolean().optional().nullable(),
-  eventTitle: z.string().min(1, "Title is required").max(150, "Title too long (max 150 characters)"),
+  eventTitle: z.string().min(1, "Title is required").max(100, "Title too long (max 100 characters)"),
   eventDescription: z.string().max(3000, "Description too long (max 3000 characters)").optional(),
   customerName: z.string().max(100, "Customer name too long (max 100 characters)").optional(),
   transactionNotes: z.string().max(500, "Notes too long (max 500 characters)").optional(),

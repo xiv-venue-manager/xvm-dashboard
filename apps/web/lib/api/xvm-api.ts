@@ -1198,6 +1198,8 @@ export async function listPublicDirectory(options: { dataCenter?: string; limit?
 
 export interface PositionCreate {
   name: string
+  pot_payout_mode?: "standard" | "pot" | "contractor"
+  contractor_shares_pot?: boolean
   color?: number | null
   responsibilities?: string | null
   hourly_rate_minor?: number | null
@@ -1206,6 +1208,8 @@ export interface PositionCreate {
 
 export interface PositionUpdate {
   name?: string | null
+  pot_payout_mode?: "standard" | "pot" | "contractor"
+  contractor_shares_pot?: boolean
   color?: number | null
   responsibilities?: string | null
   hourly_rate_minor?: number | null
@@ -1840,6 +1844,26 @@ export async function clockInShift(personToken: string, venueId: string, shiftId
 export async function clockOutShift(personToken: string, venueId: string, shiftId: number): Promise<ShiftRow> {
   if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
   return xvmFetch<ShiftRow>(`/venues/${venueId}/shifts/${shiftId}/clock-out`, { method: "POST" }, personToken)
+}
+
+export async function correctShiftEnd(
+  personToken: string,
+  venueId: string,
+  shiftId: number,
+  endedAt: string,
+  note?: string | null
+): Promise<ShiftRow> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<ShiftRow>(
+    `/venues/${venueId}/shifts/${shiftId}/correct-end`,
+    { method: "POST", body: JSON.stringify({ ended_at: endedAt, note: note ?? null }) },
+    personToken
+  )
+}
+
+export async function creditScheduledShift(personToken: string, venueId: string, shiftId: number): Promise<ShiftRow> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<ShiftRow>(`/venues/${venueId}/shifts/${shiftId}/credit-scheduled`, { method: "POST" }, personToken)
 }
 
 export async function getShiftAudit(
@@ -4177,6 +4201,7 @@ export async function deletePayrollEntry(personToken: string, venueId: string, e
 // ── Finance API ────────────────────────────────────────────────
 
 export interface FinanceSettingsRow {
+  pot_enabled: boolean
   tax_basis_points: number
   include_sales_in_pot: boolean
   default_tip_pooled: boolean
@@ -4186,6 +4211,7 @@ export interface FinanceSettingsRow {
 }
 
 export interface FinanceSettingsUpdate {
+  pot_enabled?: boolean
   tax_basis_points?: number
   include_sales_in_pot?: boolean
   default_tip_pooled?: boolean
@@ -4365,8 +4391,11 @@ export interface PotRecipient {
   share_minor: number
 }
 
+export type PotSplitBy = "equal" | "hours"
+
 export interface PotPreview {
   event_id: number
+  split_by: PotSplitBy
   tax_basis_points: number
   include_sales_in_pot: boolean
   default_tip_pooled: boolean
@@ -4379,6 +4408,7 @@ export interface PotPreview {
   recipient_count: number
   per_person_share_minor: number
   recipients: PotRecipient[]
+  worked: { membership_id: number; minutes_worked: number }[]
   contractor_payouts: { membership_id: number; gross_minor: number; payout_minor: number }[]
   kept_tips: PotRecipient[]
 }
@@ -4400,15 +4430,25 @@ export interface PotDistributionRow {
   void_reason: string | null
 }
 
-export async function previewPot(personToken: string, venueId: string, eventId: number): Promise<PotPreview> {
+export async function previewPot(
+  personToken: string,
+  venueId: string,
+  eventId: number,
+  splitBy: PotSplitBy = "equal"
+): Promise<PotPreview> {
   if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
-  return xvmFetch<PotPreview>(`/venues/${venueId}/finance/events/${eventId}/pot`, {}, personToken)
+  return xvmFetch<PotPreview>(`/venues/${venueId}/finance/events/${eventId}/pot?split_by=${splitBy}`, {}, personToken)
 }
 
-export async function generatePot(personToken: string, venueId: string, eventId: number): Promise<PotDistributionRow> {
+export async function generatePot(
+  personToken: string,
+  venueId: string,
+  eventId: number,
+  splitBy: PotSplitBy = "equal"
+): Promise<PotDistributionRow> {
   if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
   return xvmFetch<PotDistributionRow>(
-    `/venues/${venueId}/finance/events/${eventId}/pot`,
+    `/venues/${venueId}/finance/events/${eventId}/pot?split_by=${splitBy}`,
     { method: "POST" },
     personToken
   )
@@ -4583,9 +4623,14 @@ export interface ServiceUpdate {
   sort_order?: number
 }
 
-export async function listServices(personToken: string, venueId: string): Promise<ServiceRow[]> {
+export async function listServices(
+  personToken: string,
+  venueId: string,
+  options: { includeInactive?: boolean } = {}
+): Promise<ServiceRow[]> {
   if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
-  return xvmFetch<ServiceRow[]>(`/venues/${venueId}/services`, {}, personToken)
+  const params = options.includeInactive ? "?include_inactive=true" : ""
+  return xvmFetch<ServiceRow[]>(`/venues/${venueId}/services${params}`, {}, personToken)
 }
 
 export async function getService(personToken: string, venueId: string, serviceId: number): Promise<ServiceRow> {

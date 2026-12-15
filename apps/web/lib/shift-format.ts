@@ -74,6 +74,9 @@ export interface ShiftRow {
   payrollEntryId: number | null
   scheduledStart: string
   scheduledEnd: string
+  actualStart: string | null
+  actualEnd: string | null
+  autoClosed: boolean
   status: ShiftUiStatus
   notes: string | null
 }
@@ -100,6 +103,9 @@ export function toShiftRow(shift: ApiShiftRow, roleName: string | null): ShiftRo
     // whole component chain) is a bigger ripple than this one function.
     scheduledStart: shift.scheduled_start ?? shift.actual_start ?? new Date().toISOString(),
     scheduledEnd: shift.scheduled_end ?? shift.actual_end ?? shift.scheduled_start ?? shift.actual_start ?? new Date().toISOString(),
+    actualStart: shift.actual_start,
+    actualEnd: shift.actual_end,
+    autoClosed: shift.auto_closed_at !== null,
     status: SHIFT_STATUS_SHAPE[shift.status],
     notes: shift.notes,
   }
@@ -130,6 +136,9 @@ export function toOpenSlot(shift: BoardShift, heldByMe: boolean): ShiftRow {
     payrollEntryId: null,
     scheduledStart: shift.starts_at,
     scheduledEnd: shift.ends_at,
+    actualStart: null,
+    actualEnd: null,
+    autoClosed: false,
     status: "OPEN",
     notes: null,
   }

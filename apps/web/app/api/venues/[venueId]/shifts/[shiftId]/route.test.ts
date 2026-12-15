@@ -9,6 +9,8 @@ const m = vi.hoisted(() => ({
   reject: vi.fn(),
   clockIn: vi.fn(),
   clockOut: vi.fn(),
+  correctEnd: vi.fn(),
+  credit: vi.fn(),
 }))
 
 vi.mock("next-auth", () => ({ getServerSession: m.session }))
@@ -24,6 +26,8 @@ vi.mock("@/lib/api/xvm-api", () => ({
   rejectShift: m.reject,
   clockInShift: m.clockIn,
   clockOutShift: m.clockOut,
+  correctShiftEnd: m.correctEnd,
+  creditScheduledShift: m.credit,
 }))
 
 import { PATCH, DELETE } from "./route"
@@ -52,7 +56,7 @@ beforeEach(() => {
   m.session.mockResolvedValue({ user: { id: "u1" } })
   m.token.mockResolvedValue("tok")
   m.requireVenue.mockResolvedValue({ ok: true, venue: { id: "ven_1" } })
-  for (const fn of [m.withdraw, m.approve, m.reject, m.clockIn, m.clockOut]) fn.mockResolvedValue(row)
+  for (const fn of [m.withdraw, m.approve, m.reject, m.clockIn, m.clockOut, m.correctEnd, m.credit]) fn.mockResolvedValue(row)
 })
 
 describe("shift actions", () => {
@@ -91,5 +95,35 @@ describe("shift actions", () => {
     expect((await patch({ action: "withdraw" }, "abc")).status).toBe(404)
     expect((await del("abc")).status).toBe(404)
     expect(m.requireVenue).not.toHaveBeenCalled()
+  })
+
+  it("credits a missed shift against the venue resolved from the caller's xvm-api venues", async () => {
+    const res = await patch({ action: "credit-scheduled" })
+    expect(res.status).toBe(200)
+    expect(m.credit).toHaveBeenCalledWith("tok", "ven_1", 5)
+  })
+
+  it("corrects a shift's end and forwards the note", async () => {
+    const res = await patch({ action: "correct-end", endedAt: "2026-10-03T01:30:00.000Z", note: "Stayed to close" })
+    expect(res.status).toBe(200)
+    expect(m.correctEnd).toHaveBeenCalledWith("tok", "ven_1", 5, "2026-10-03T01:30:00.000Z", "Stayed to close")
+  })
+
+  it("corrects a shift's end without a note", async () => {
+    await patch({ action: "correct-end", endedAt: "2026-10-03T01:30:00.000Z" })
+    expect(m.correctEnd).toHaveBeenCalledWith("tok", "ven_1", 5, "2026-10-03T01:30:00.000Z", undefined)
+  })
+
+  it("rejects a correction with a bad time or a note over 150 characters", async () => {
+    expect((await patch({ action: "correct-end", endedAt: "tonight" })).status).toBe(400)
+    expect((await patch({ action: "correct-end" })).status).toBe(400)
+    expect((await patch({ action: "correct-end", endedAt: "2026-10-03T01:30:00.000Z", note: "x".repeat(151) })).status).toBe(400)
+    expect((await patch({ action: "correct-end", endedAt: "2026-10-03T01:30:00.000Z", note: "" })).status).toBe(400)
+    expect(m.correctEnd).not.toHaveBeenCalled()
+  })
+
+  it("hands a refusal from xvm-api to the error response", async () => {
+    m.credit.mockRejectedValue(new Error("refused"))
+    expect((await patch({ action: "credit-scheduled" })).status).toBe(500)
   })
 })

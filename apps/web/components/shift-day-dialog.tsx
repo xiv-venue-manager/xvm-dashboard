@@ -5,6 +5,8 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Badge } from "@/components/ui/badge"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { ClockShiftButton } from "@/components/clock-shift-button"
+import { CorrectEndButton } from "@/components/correct-end-button"
+import { CreditScheduledButton } from "@/components/credit-scheduled-button"
 import { DeleteShiftButton } from "@/components/delete-shift-button"
 import { OpenShiftChip } from "@/components/open-shift-chip"
 import { ClaimedShiftChip } from "@/components/claimed-shift-chip"
@@ -133,6 +135,11 @@ export function ShiftDayDialog({
                   <Badge variant="outline" className={statusBadgeClass[shift.status] ?? ""}>
                     {shift.status}
                   </Badge>
+                  {canManage && shift.status === "COMPLETED" && shift.autoClosed && (
+                    <Badge variant="outline" className="border-amber-500/20 bg-amber-500/10 text-amber-500">
+                      Estimated end
+                    </Badge>
+                  )}
                   {shift.status === "CLAIMED" ? (
                     <ClaimedShiftChip
                       shiftId={shift.id}
@@ -156,6 +163,24 @@ export function ShiftDayDialog({
                           shiftId={shift.id}
                           action="clock-out"
                           staffName={canManage ? staffNameOf(shift.membershipId, staffNames) : "yourself"}
+                        />
+                      )}
+                      {canManage && timeZone && shift.status === "COMPLETED" && shift.actualStart && shift.actualEnd && (
+                        <CorrectEndButton
+                          venueSlug={venueSlug}
+                          shiftId={shift.id}
+                          staffName={staffNameOf(shift.membershipId, staffNames)}
+                          actualStart={shift.actualStart}
+                          actualEnd={shift.actualEnd}
+                          timeZone={timeZone}
+                        />
+                      )}
+                      {canManage && shift.status === "MISSED" && (
+                        <CreditScheduledButton
+                          venueSlug={venueSlug}
+                          shiftId={shift.id}
+                          staffName={staffNameOf(shift.membershipId, staffNames)}
+                          timeLabel={`${hourLabelFor(shift.scheduledStart, timeZone)} to ${hourLabelFor(shift.scheduledEnd, timeZone)}`}
                         />
                       )}
                       {canManage && (

@@ -20,6 +20,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { Badge } from "@/components/ui/badge"
 import { History, Filter, Users, User } from "lucide-react"
 import { formatLocalTime } from "@/components/server-time"
+import { patronLogQuery, PATRON_LOG_RESET_QUERY } from "@/lib/patron-log-query"
 
 type LogRow = {
   id: string
@@ -102,16 +103,8 @@ export function PatronLogsManager({
   }
 
   function applyFilters() {
-    const params = new URLSearchParams()
-    if (filters.eventId) params.set("eventId", filters.eventId)
-    if (!filters.eventId) {
-      if (filters.from) params.set("from", filters.from)
-      if (filters.to) params.set("to", filters.to)
-    }
-    if (filters.character) params.set("character", filters.character)
-    if (filters.classification !== "all") params.set("classification", filters.classification)
     startTransition(() => {
-      router.push(`?${params.toString()}`)
+      router.push(patronLogQuery(filters))
       setSelected(new Set())
     })
   }
@@ -125,7 +118,7 @@ export function PatronLogsManager({
       classification: "all",
     })
     startTransition(() => {
-      router.push("?")
+      router.push(PATRON_LOG_RESET_QUERY)
       setSelected(new Set())
     })
   }

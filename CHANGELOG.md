@@ -48,6 +48,7 @@ All notable changes to the XIV Venue Manager dashboard are listed here, newest f
 - Venue Settings no longer shows the unsaved changes bar when nothing was changed.
 - The icons on the venue Settings cards are all the same size.
 - Ticking a task on the Overview page now saves.
+- Staff members can see the roster on the Staff page again. It was empty for them. (#456)
 - Managers can save venue Settings again. Revenue visibility stays owner-only. (#455)
 - The Payroll page's blocked message no longer lists a personal rate or a primary role rate. Only the role's hourly rate counts. (#454)
 

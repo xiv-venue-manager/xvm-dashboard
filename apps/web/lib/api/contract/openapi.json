@@ -361,6 +361,114 @@
         "title": "AdminFeedbackRow",
         "type": "object"
       },
+      "AdminHelpEntry": {
+        "additionalProperties": false,
+        "properties": {
+          "area": {
+            "$ref": "#/components/schemas/HelpArea"
+          },
+          "audience": {
+            "$ref": "#/components/schemas/HelpAudience"
+          },
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "published": {
+            "title": "Published",
+            "type": "boolean"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "topics": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Topics",
+            "type": "array"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "updated_by_person_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated By Person Id"
+          },
+          "video_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The entry's walkthrough video, an MP4, or null if it has none.",
+            "title": "Video Url"
+          }
+        },
+        "required": [
+          "slug",
+          "title",
+          "summary",
+          "area",
+          "audience",
+          "topics",
+          "position",
+          "updated_at",
+          "body",
+          "published",
+          "created_at",
+          "updated_by_person_id"
+        ],
+        "title": "AdminHelpEntry",
+        "type": "object"
+      },
+      "AdminHelpEntryList": {
+        "additionalProperties": false,
+        "properties": {
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/AdminHelpEntry"
+            },
+            "title": "Entries",
+            "type": "array"
+          }
+        },
+        "required": [
+          "entries"
+        ],
+        "title": "AdminHelpEntryList",
+        "type": "object"
+      },
       "AdminTeamMember": {
         "additionalProperties": false,
         "properties": {
@@ -1495,6 +1603,20 @@
           "file"
         ],
         "title": "Body_add_venue_image_venues__venue_id__images_post",
+        "type": "object"
+      },
+      "Body_admin_set_entry_video_admin_help_entries__slug__video_put": {
+        "properties": {
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "title": "File",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "title": "Body_admin_set_entry_video_admin_help_entries__slug__video_put",
         "type": "object"
       },
       "Body_attach_feedback_screenshot_me_feedback__feedback_id__screenshot_put": {
@@ -5460,7 +5582,8 @@
           "bug_report",
           "feature_request",
           "improvement",
-          "general"
+          "general",
+          "question"
         ],
         "title": "FeedbackCategory",
         "type": "string"
@@ -7225,6 +7348,434 @@
           "ts"
         ],
         "title": "HeadcountLog",
+        "type": "object"
+      },
+      "HelpArea": {
+        "description": "Who owns a help entry. Informational, not enforced.",
+        "enum": [
+          "website",
+          "plugin",
+          "bot"
+        ],
+        "title": "HelpArea",
+        "type": "string"
+      },
+      "HelpAudience": {
+        "description": "The lowest tier a help entry is written for. Higher tiers read it too, and public needs no sign-in.",
+        "enum": [
+          "owner",
+          "manager",
+          "staff",
+          "public"
+        ],
+        "title": "HelpAudience",
+        "type": "string"
+      },
+      "HelpEntry": {
+        "additionalProperties": false,
+        "properties": {
+          "area": {
+            "$ref": "#/components/schemas/HelpArea"
+          },
+          "audience": {
+            "$ref": "#/components/schemas/HelpAudience"
+          },
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "topics": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Topics",
+            "type": "array"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "video_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The entry's walkthrough video, an MP4, or null if it has none.",
+            "title": "Video Url"
+          }
+        },
+        "required": [
+          "slug",
+          "title",
+          "summary",
+          "area",
+          "audience",
+          "topics",
+          "position",
+          "updated_at",
+          "body"
+        ],
+        "title": "HelpEntry",
+        "type": "object"
+      },
+      "HelpEntryCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "area": {
+            "$ref": "#/components/schemas/HelpArea"
+          },
+          "audience": {
+            "$ref": "#/components/schemas/HelpAudience"
+          },
+          "body": {
+            "maxLength": 20000,
+            "minLength": 1,
+            "title": "Body",
+            "type": "string"
+          },
+          "position": {
+            "default": 100,
+            "maximum": 1000000.0,
+            "minimum": 0.0,
+            "title": "Position",
+            "type": "integer"
+          },
+          "published": {
+            "default": false,
+            "title": "Published",
+            "type": "boolean"
+          },
+          "slug": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "title": "Slug",
+            "type": "string"
+          },
+          "summary": {
+            "maxLength": 280,
+            "minLength": 1,
+            "title": "Summary",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "topics": {
+            "items": {
+              "maxLength": 64,
+              "minLength": 1,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)*$",
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Topics",
+            "type": "array"
+          }
+        },
+        "required": [
+          "slug",
+          "title",
+          "summary",
+          "body",
+          "area",
+          "audience"
+        ],
+        "title": "HelpEntryCreate",
+        "type": "object"
+      },
+      "HelpEntryList": {
+        "additionalProperties": false,
+        "properties": {
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/HelpEntrySummary"
+            },
+            "title": "Entries",
+            "type": "array"
+          }
+        },
+        "required": [
+          "entries"
+        ],
+        "title": "HelpEntryList",
+        "type": "object"
+      },
+      "HelpEntrySummary": {
+        "additionalProperties": false,
+        "properties": {
+          "area": {
+            "$ref": "#/components/schemas/HelpArea"
+          },
+          "audience": {
+            "$ref": "#/components/schemas/HelpAudience"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "topics": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Topics",
+            "type": "array"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "video_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The entry's walkthrough video, an MP4, or null if it has none.",
+            "title": "Video Url"
+          }
+        },
+        "required": [
+          "slug",
+          "title",
+          "summary",
+          "area",
+          "audience",
+          "topics",
+          "position",
+          "updated_at"
+        ],
+        "title": "HelpEntrySummary",
+        "type": "object"
+      },
+      "HelpEntryUpdate": {
+        "additionalProperties": false,
+        "description": "Every field optional. The slug is not here: it never changes once an entry exists.",
+        "properties": {
+          "area": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HelpArea"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "audience": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HelpAudience"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "body": {
+            "anyOf": [
+              {
+                "maxLength": 20000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Body"
+          },
+          "position": {
+            "anyOf": [
+              {
+                "maximum": 1000000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Position"
+          },
+          "published": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "maxLength": 280,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "topics": {
+            "anyOf": [
+              {
+                "items": {
+                  "maxLength": 64,
+                  "minLength": 1,
+                  "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)*$",
+                  "type": "string"
+                },
+                "maxItems": 20,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Topics"
+          }
+        },
+        "title": "HelpEntryUpdate",
+        "type": "object"
+      },
+      "HelpOrder": {
+        "additionalProperties": false,
+        "properties": {
+          "slugs": {
+            "items": {
+              "maxLength": 80,
+              "minLength": 1,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            "maxItems": 200,
+            "minItems": 1,
+            "title": "Slugs",
+            "type": "array"
+          }
+        },
+        "required": [
+          "slugs"
+        ],
+        "title": "HelpOrder",
+        "type": "object"
+      },
+      "HelpSearchMiss": {
+        "additionalProperties": false,
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "query": {
+            "title": "Query",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "query",
+          "created_at"
+        ],
+        "title": "HelpSearchMiss",
+        "type": "object"
+      },
+      "HelpSearchMissList": {
+        "additionalProperties": false,
+        "properties": {
+          "misses": {
+            "items": {
+              "$ref": "#/components/schemas/HelpSearchMiss"
+            },
+            "title": "Misses",
+            "type": "array"
+          }
+        },
+        "required": [
+          "misses"
+        ],
+        "title": "HelpSearchMissList",
+        "type": "object"
+      },
+      "HelpSearchResults": {
+        "additionalProperties": false,
+        "properties": {
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/HelpEntrySummary"
+            },
+            "title": "Results",
+            "type": "array"
+          }
+        },
+        "required": [
+          "results"
+        ],
+        "title": "HelpSearchResults",
         "type": "object"
       },
       "HoursCreate": {
@@ -11919,7 +12470,7 @@
         "type": "object"
       },
       "PotSplitBasis": {
-        "description": "How a pot is shared among the people who qualify: the same amount each, or in\nproportion to the minutes each was clocked in on the event.",
+        "description": "How a pot is shared among the people who qualify: the same amount each, or in\nproportion to the minutes each was clocked in at positions that share the pot.",
         "enum": [
           "equal",
           "hours"
@@ -21301,6 +21852,31 @@
         "title": "VenueUpdate",
         "type": "object"
       },
+      "VerifiedMember": {
+        "additionalProperties": false,
+        "description": "Who to give the verified role and nickname, and the character to name them after.",
+        "properties": {
+          "character_name": {
+            "title": "Character Name",
+            "type": "string"
+          },
+          "discord_user_id": {
+            "title": "Discord User Id",
+            "type": "string"
+          },
+          "world": {
+            "title": "World",
+            "type": "string"
+          }
+        },
+        "required": [
+          "discord_user_id",
+          "character_name",
+          "world"
+        ],
+        "title": "VerifiedMember",
+        "type": "object"
+      },
       "VisitLog": {
         "additionalProperties": false,
         "description": "One threshold crossing. ts is when it happened by the client's clock.",
@@ -23719,6 +24295,695 @@
         ]
       }
     },
+    "/admin/help/entries": {
+      "get": {
+        "description": "Every entry, drafts included.",
+        "operationId": "admin_list_entries_admin_help_entries_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminHelpEntryList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, unknown, revoked, or expired credential."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Requires a person credential carrying the platform_admin scope."
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin List Entries",
+        "tags": [
+          "Help"
+        ]
+      },
+      "post": {
+        "description": "A new entry. It is a draft unless `published` is true.",
+        "operationId": "admin_create_entry_admin_help_entries_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HelpEntryCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminHelpEntry"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, unknown, revoked, or expired credential."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Requires a person credential carrying the platform_admin scope."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "An entry already uses that slug."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "A malformed slug, topic or field."
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin Create Entry",
+        "tags": [
+          "Help"
+        ]
+      }
+    },
+    "/admin/help/entries/{slug}": {
+      "delete": {
+        "description": "Deletes the entry. To hide it but keep it, unpublish it instead.",
+        "operationId": "admin_delete_entry_admin_help_entries__slug__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "maxLength": 80,
+              "minLength": 1,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, unknown, revoked, or expired credential."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Requires a person credential carrying the platform_admin scope."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "No entry has that slug."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin Delete Entry",
+        "tags": [
+          "Help"
+        ]
+      },
+      "patch": {
+        "description": "Edits any field except the slug. Passing `topics` replaces the list.",
+        "operationId": "admin_update_entry_admin_help_entries__slug__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "maxLength": 80,
+              "minLength": 1,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HelpEntryUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminHelpEntry"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, unknown, revoked, or expired credential."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Requires a person credential carrying the platform_admin scope."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "No entry has that slug."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "A field that cannot change, such as the slug, or a malformed value."
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin Update Entry",
+        "tags": [
+          "Help"
+        ]
+      }
+    },
+    "/admin/help/entries/{slug}/video": {
+      "delete": {
+        "description": "Removes the entry's video, if it has one.",
+        "operationId": "admin_clear_entry_video_admin_help_entries__slug__video_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "maxLength": 80,
+              "minLength": 1,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, unknown, revoked, or expired credential."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Requires a person credential carrying the platform_admin scope."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "No entry has that slug."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin Clear Entry Video",
+        "tags": [
+          "Help"
+        ]
+      },
+      "put": {
+        "description": "Multipart. An MP4 of at most 8 MB. Replaces the entry's video if it has one.",
+        "operationId": "admin_set_entry_video_admin_help_entries__slug__video_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "maxLength": 80,
+              "minLength": 1,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_admin_set_entry_video_admin_help_entries__slug__video_put"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminHelpEntry"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Not an MP4 video."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, unknown, revoked, or expired credential."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Requires a person credential carrying the platform_admin scope."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "No entry has that slug."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "File exceeds the upload cap."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin Set Entry Video",
+        "tags": [
+          "Help"
+        ]
+      }
+    },
+    "/admin/help/order": {
+      "put": {
+        "description": "Puts the listed entries in that order, numbering them 10, 20, 30. Entries not listed keep their place.",
+        "operationId": "admin_order_entries_admin_help_order_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HelpOrder"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminHelpEntryList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, unknown, revoked, or expired credential."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Requires a person credential carrying the platform_admin scope."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "A slug in the list matches no entry."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "An empty list, a repeated slug or a malformed slug."
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin Order Entries",
+        "tags": [
+          "Help"
+        ]
+      }
+    },
+    "/admin/help/search-misses": {
+      "get": {
+        "description": "Searches that found nothing, newest first.",
+        "operationId": "admin_search_misses_admin_help_search_misses_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HelpSearchMissList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, unknown, revoked, or expired credential."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Requires a person credential carrying the platform_admin scope."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin Search Misses",
+        "tags": [
+          "Help"
+        ]
+      }
+    },
+    "/admin/help/search-misses/{miss_id}": {
+      "delete": {
+        "description": "Removes an empty search from the list, for example a half-typed word. Searching it again records it again.",
+        "operationId": "admin_dismiss_search_miss_admin_help_search_misses__miss_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "miss_id",
+            "required": true,
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Miss Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, unknown, revoked, or expired credential."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Requires a person credential carrying the platform_admin scope."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "No empty search has that id."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin Dismiss Search Miss",
+        "tags": [
+          "Help"
+        ]
+      }
+    },
     "/admin/people/{person_id}/feedback": {
       "delete": {
         "description": "Every report of theirs, images and all.",
@@ -25762,6 +27027,278 @@
           }
         },
         "summary": "Health Deep"
+      }
+    },
+    "/help/entries": {
+      "get": {
+        "description": "Published entries the caller may read, as summaries.\n\nA signed-in person reads the public entries, and the entries for their tier, and every tier below it, at a venue\nwhere they work. Platform admins read everything. An `audience` filter narrows that further. A client that gets\na 401 here reads `GET /public/help/entries` instead.",
+        "operationId": "list_entries_help_entries_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "area",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/HelpArea"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Area"
+            }
+          },
+          {
+            "in": "query",
+            "name": "audience",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/HelpAudience"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Audience"
+            }
+          },
+          {
+            "in": "query",
+            "name": "topic",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "pattern": "^[^\\x00]*$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Topic"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HelpEntryList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, unknown, revoked, or expired credential."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "An unknown area or audience."
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Entries",
+        "tags": [
+          "Help"
+        ]
+      }
+    },
+    "/help/entries/{slug}": {
+      "get": {
+        "description": "One published entry in full. A draft, or an entry the caller may not read, answers 404 the same as an unknown slug.",
+        "operationId": "get_entry_help_entries__slug__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "maxLength": 80,
+              "minLength": 1,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HelpEntry"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, unknown, revoked, or expired credential."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "No published entry has that slug."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Entry",
+        "tags": [
+          "Help"
+        ]
+      }
+    },
+    "/help/search": {
+      "get": {
+        "description": "Published entries matching the query, best first: an exact slug or topic, then close matches in the title, summary\nor topics, then entries whose body has every word of the query.\n\nOnly entries the caller may read are searched, as on the list. `area` and `audience` narrow them further.\nA search that finds nothing within them counts as finding nothing.\n\n`record=true` logs a query that finds nothing, for admins to write answers for. Send it only for a finished search\n(Enter, or the person stopped typing), not while they are still typing. Queries under three characters are never logged.",
+        "operationId": "search_entries_help_search_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": true,
+            "schema": {
+              "maxLength": 200,
+              "pattern": "^[^\\x00]*$",
+              "title": "Q",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "record",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Record",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "area",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/HelpArea"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Area"
+            }
+          },
+          {
+            "in": "query",
+            "name": "audience",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/HelpAudience"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Audience"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HelpSearchResults"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, unknown, revoked, or expired credential."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "A query shorter than two characters once trimmed."
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Search Entries",
+        "tags": [
+          "Help"
+        ]
       }
     },
     "/internal/bot-requests/ack": {
@@ -29303,7 +30840,7 @@
     },
     "/me/shifts": {
       "get": {
-        "description": "Your shifts at every venue where you currently work, overlapping the window, with the ones\nthat overlap each other flagged. When nothing conflicts, one venue is live at any moment.",
+        "description": "Your shifts at every venue where you currently work, overlapping the window, with the ones\nthat overlap each other flagged, seats of one chain aside. When nothing conflicts, one venue is live at any moment.",
         "operationId": "list_my_shifts_me_shifts_get",
         "parameters": [
           {
@@ -30057,6 +31594,231 @@
         "summary": "Exchange Pairing Code",
         "tags": [
           "Authorization"
+        ]
+      }
+    },
+    "/public/help/entries": {
+      "get": {
+        "description": "Published public entries, as summaries. Needs no sign-in.",
+        "operationId": "public_list_entries_public_help_entries_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "area",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/HelpArea"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Area"
+            }
+          },
+          {
+            "in": "query",
+            "name": "topic",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "pattern": "^[^\\x00]*$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Topic"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HelpEntryList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "An unknown area."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Too many requests from this address."
+          }
+        },
+        "summary": "Public List Entries",
+        "tags": [
+          "Help"
+        ]
+      }
+    },
+    "/public/help/entries/{slug}": {
+      "get": {
+        "description": "One published public entry in full. Needs no sign-in. Any other entry answers 404 the same as an unknown slug.",
+        "operationId": "public_get_entry_public_help_entries__slug__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "maxLength": 80,
+              "minLength": 1,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HelpEntry"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "No published entry has that slug."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Too many requests from this address."
+          }
+        },
+        "summary": "Public Get Entry",
+        "tags": [
+          "Help"
+        ]
+      }
+    },
+    "/public/help/search": {
+      "get": {
+        "description": "Published public entries matching the query, best first. Needs no sign-in. Ranks and records as `GET /help/search` does.",
+        "operationId": "public_search_entries_public_help_search_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": true,
+            "schema": {
+              "maxLength": 200,
+              "pattern": "^[^\\x00]*$",
+              "title": "Q",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "record",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Record",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "area",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/HelpArea"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Area"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HelpSearchResults"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "A query shorter than two characters once trimmed."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Too many requests from this address."
+          }
+        },
+        "summary": "Public Search Entries",
+        "tags": [
+          "Help"
         ]
       }
     },
@@ -35939,7 +37701,7 @@
     },
     "/venues/{venue_id}/event-shifts/{event_shift_id}/join": {
       "post": {
-        "description": "Take a seat. It waits for a manager when the venue requires approval, and needs the\nposition when the venue requires qualification.\n\nAny member.",
+        "description": "Take a seat. It waits for a manager when the venue requires approval, unless it overlaps or\ntouches an approved seat of yours in this position at this event. It needs the position when the\nvenue requires qualification.\n\nAny member.",
         "operationId": "join_event_shift_venues__venue_id__event_shifts__event_shift_id__join_post",
         "parameters": [
           {
@@ -39728,7 +41490,7 @@
     },
     "/venues/{venue_id}/finance/events/{event_id}/pot": {
       "get": {
-        "description": "What generate would write, without writing it.\n\nsplit_by is equal (the same share each) or hours (in proportion to the minutes each was\nclocked in on the event, with nobody who clocked no minutes sharing).\n\nManager tier.",
+        "description": "What generate would write, without writing it.\n\nsplit_by is equal (the same share each) or hours (in proportion to the minutes each was\nclocked in at positions that share the pot, with nobody who clocked no minutes sharing).\n\nManager tier.",
         "operationId": "preview_pot_venues__venue_id__finance_events__event_id__pot_get",
         "parameters": [
           {
@@ -51932,16 +53694,7 @@
             "required": true,
             "schema": {
               "enum": [
-                "rooms",
-                "hours",
-                "events",
-                "tasks",
-                "shifts",
-                "services",
-                "sticky",
-                "embeds",
                 "inventory",
-                "contests",
                 "auto_reactor"
               ],
               "title": "Module",
@@ -65262,7 +67015,7 @@
     },
     "/venues/{venue_id}/shifts/{shift_id}/clock-out": {
       "post": {
-        "description": "End work on a clocked in shift.",
+        "description": "End work on a clocked in shift. On a seat that reads an earlier seat's clock in its chain, that clock\nends, and the answer is that seat.",
         "operationId": "clock_out_venues__venue_id__shifts__shift_id__clock_out_post",
         "parameters": [
           {
@@ -65605,7 +67358,7 @@
                 }
               }
             },
-            "description": "Already has clock times, still pending approval, or cancelled.",
+            "description": "Already has clock times, overlaps another of the member's clocks, still pending approval, or cancelled.",
             "x-codes": [
               "already_clocked_in",
               "pending_approval",
@@ -70325,9 +72078,116 @@
         ]
       }
     },
+    "/venues/{venue_id}/verification/members/{person_id}": {
+      "get": {
+        "description": "The member's Discord account and the character to name them after: their primary character\nif it's verified, otherwise their verified character with the lowest Lodestone id.\n\nThe bot only.",
+        "operationId": "get_verified_member_venues__venue_id__verification_members__person_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "person_id",
+            "required": true,
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Person Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "venue_id",
+            "required": true,
+            "schema": {
+              "title": "Venue Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Actor-Discord-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 9223372036854775807,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Actor-Discord-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VerifiedMember"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, unknown, revoked, or expired credential."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "This endpoint is for the bot."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "No Discord account or verified character for that person."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Verified Member",
+        "tags": [
+          "Verification"
+        ]
+      }
+    },
     "/venues/{venue_id}/verification/xivauth": {
       "post": {
-        "description": "Records characters XIV Auth vouched for, for the person the dashboard signed in, through the\nsame rules as a Lodestone check: a verified claim takes a character from an unverified holder\nand never from a verified one. One outcome per character, lowest Lodestone id first, so one\nrefusal doesn't hide the rest. Counts as one record toward the venue's XIV Auth rate, apart from its Lodestone reads.\n\nThe dashboard only, and only for a venue that verifies through XIV Auth. The dashboard's\nservice credential names the person and is trusted with it.",
+        "description": "Records characters XIV Auth vouched for, for the person the dashboard signed in, through the\nsame rules as a Lodestone check: a verified claim takes a character from an unverified holder\nand never from a verified one. One outcome per character, lowest Lodestone id first, so one\nrefusal doesn't hide the rest. Counts as one record toward the venue's XIV Auth rate, apart from its Lodestone reads.\nWhen any character is verified, the bot is asked to give the member the verified role and nickname.\n\nThe dashboard only, and only for a venue that verifies through XIV Auth. The dashboard's\nservice credential names the person and is trusted with it.",
         "operationId": "record_xivauth_venues__venue_id__verification_xivauth_post",
         "parameters": [
           {

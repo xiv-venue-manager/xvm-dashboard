@@ -13,7 +13,7 @@ async function helpReaderHeaders(): Promise<Record<string, string>> {
 }
 
 export async function fetchHelp(path: string, headers: Record<string, string> = {}): Promise<Response | null> {
-  const base = process.env.XVM_HELP_API_URL ?? process.env.XVM_API_BASE_URL
+  const base = process.env.XVM_API_BASE_URL
   if (!base) return null
   const root = base.replace(/\/$/, "")
   const reader = await helpReaderHeaders()

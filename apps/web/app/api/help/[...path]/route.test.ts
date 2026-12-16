@@ -16,7 +16,6 @@ const reply = (status: number) => new Response("{}", { status, headers: { "conte
 beforeEach(() => {
   vi.clearAllMocks()
   process.env.XVM_API_BASE_URL = "http://api.test"
-  delete process.env.XVM_HELP_API_URL
   m.session.mockResolvedValue({ user: { id: "u1" } })
   m.token.mockResolvedValue("tok")
   m.fetch.mockResolvedValue(reply(200))

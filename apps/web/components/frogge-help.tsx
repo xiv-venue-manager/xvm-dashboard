@@ -5,6 +5,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { ArrowRight, Search } from "lucide-react"
 
+import { useHelpLive } from "@/components/help-live"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
@@ -25,7 +26,7 @@ async function getEntries(path: string): Promise<HelpEntry[]> {
   return data.entries ?? data.results
 }
 
-export function FroggeHelp({ topic, header = false }: { topic: string; header?: boolean }) {
+function FroggeHelpPanel({ topic, header = false }: { topic: string; header?: boolean }) {
   const [open, setOpen] = useState(false)
   const [entries, setEntries] = useState<HelpEntry[]>([])
   const [loadFailed, setLoadFailed] = useState(false)
@@ -262,4 +263,8 @@ export function FroggeHelp({ topic, header = false }: { topic: string; header?: 
       </SheetContent>
     </Sheet>
   )
+}
+
+export function FroggeHelp(props: { topic: string; header?: boolean }) {
+  return useHelpLive() ? <FroggeHelpPanel {...props} /> : null
 }

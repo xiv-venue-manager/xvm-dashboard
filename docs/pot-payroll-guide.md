@@ -17,7 +17,7 @@ Save. The rest of the app now shows pot-payroll fields wherever they apply.
 Go to **Staff > Roles**, edit a role, and pick a **Pot Payroll Mode**:
 
 - **Standard**: unaffected. Hourly or fixed pay works like it always has.
-- **Pot**: this role shares equally in the pot split.
+- **Pot**: this role shares in the pot split.
 - **Contractor**: this role sets its own prices and gets paid from its own sales, taxed individually. A contractor's gross sales never enter the shared pot. Only the tax skimmed off them does.
 
 Contractor roles get one more checkbox: **Also shares in the pot split**. Check it and a contractor draws a pot share on top of their own sales payout. Leave it unchecked and they're paid purely from what they sold.
@@ -38,7 +38,7 @@ A shift without an event link, or a role tagged Standard with no event, behaves 
 
 Mark the event **Completed**. A "Generate Pot Payroll" button appears on the event page. Click it once.
 
-The system pulls every completed shift linked to that event, splits sales and tips by each staffer's role and tip preference, taxes what needs taxing, and divides the pot into equal shares among everyone in Pot mode or Contractor-with-share mode who worked. Contractors get their own sales payout on top, if their sales were above zero.
+The system pulls every completed shift linked to that event, splits sales and tips by each staffer's role and tip preference, taxes what needs taxing, and divides the pot among everyone in Pot mode or Contractor-with-share mode who worked, either equally or by hours worked, whichever you choose when you generate. Contractors get their own sales payout on top, if their sales were above zero.
 
 The result lands on the **Payroll** page as one entry per person, with a "Show breakdown" link that expands into the full numbers: regular sales, contractor sales, pooled tips, pot total, recipient count, and per-person share.
 

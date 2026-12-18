@@ -55,6 +55,7 @@ House-specific:
 | `api-fetch` | `apiFetch`, `ApiError` | Client fetch. `ApiError.status` is 0 for a network failure |
 | `poll-until` | `pollUntil` | Poll with an interval and a timeout |
 | `use-mounted` | `useMounted` | Hydration-safe client check |
+| `help-video` | `helpVideoProblem` | Checks a chosen help video against the API's rules (an MP4, not empty, 8 MB at most) in the browser before it is uploaded |
 | `validation` | `SNOWFLAKE_PATTERN`, `validators` | zod validators. Use these for any Discord id. A snowflake is a string, never a number |
 | `format` | `formatGil`, `formatGilCompact` | Gil amounts |
 | `sale-events` | `pickSaleEvents`, `RECENT_SALE_EVENT_LIMIT` | Which events the Log Sale form offers: the live one (the latest-starting `ACTIVE` event that has an id, the same rule the server uses to attach a sale) and up to 10 recent completed ones |

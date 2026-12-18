@@ -47,6 +47,28 @@ describe("proxy", () => {
     expect(frameSrc).toBe("frame-src https://discord.com")
   })
 
+  it("lets a page play videos from the media storage address", async () => {
+    vi.stubEnv("MINIO_PUBLIC_URL", "https://media.example.com")
+    m.getToken.mockResolvedValue({ id: "user-1" })
+
+    const res = await proxy(new NextRequest(deepLink))
+
+    const mediaSrc = res.headers.get("content-security-policy")!.split("; ").find((d) => d.startsWith("media-src"))!
+    expect(mediaSrc).toBe("media-src 'self' https://media.example.com")
+    vi.unstubAllEnvs()
+  })
+
+  it("allows only its own origin for video when no media storage address is set", async () => {
+    vi.stubEnv("MINIO_PUBLIC_URL", "")
+    m.getToken.mockResolvedValue({ id: "user-1" })
+
+    const res = await proxy(new NextRequest(deepLink))
+
+    const mediaSrc = res.headers.get("content-security-policy")!.split("; ").find((d) => d.startsWith("media-src"))!
+    expect(mediaSrc).toBe("media-src 'self'")
+    vi.unstubAllEnvs()
+  })
+
   it("lets a signed-in request through", async () => {
     m.getToken.mockResolvedValue({ id: "user-1" })
 

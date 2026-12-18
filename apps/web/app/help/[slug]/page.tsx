@@ -10,6 +10,7 @@ interface Article {
   title: string
   summary: string
   body: string
+  video_url?: string | null
 }
 
 async function getArticle(slug: string): Promise<Article | null> {
@@ -60,6 +61,15 @@ export default async function HelpArticlePage({ params }: { params: Promise<{ sl
         </div>
       </div>
       <div className="container mx-auto max-w-3xl px-4 py-10">
+        {article.video_url && (
+          <video
+            controls
+            preload="metadata"
+            src={article.video_url}
+            aria-label={`${article.title}, walkthrough video`}
+            className="border-border mb-8 w-full rounded-lg border"
+          />
+        )}
         <Body body={article.body} />
       </div>
       <SiteFooter />

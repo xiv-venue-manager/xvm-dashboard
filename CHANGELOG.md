@@ -4,6 +4,10 @@ All notable changes to the XIV Venue Manager dashboard are listed here, newest f
 
 ## [Unreleased]
 
+### Added
+- A Help button in the top bar of every dashboard page opens answers for that page, with search and a way to ask the team. (#462)
+- Platform admins get a help editor at /admin/help. (#462)
+
 ## [2026-12-15]
 
 ### Added

@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { ServerTime } from "@/components/server-time"
+import { FroggeHelp } from "@/components/frogge-help"
 
 interface LinkedPlugin {
   id: number
@@ -61,7 +62,10 @@ export function PluginLinkCard() {
   return (
     <Card className="mb-6">
       <CardHeader>
-        <CardTitle>Link the plugin</CardTitle>
+        <CardTitle className="flex items-center gap-1.5">
+          Link the plugin
+          <FroggeHelp topic="settings.api-keys" />
+        </CardTitle>
         <CardDescription>
           Generate a one-time code, then enter it in the plugin under Settings, Account link. One link covers every
           venue you work at.

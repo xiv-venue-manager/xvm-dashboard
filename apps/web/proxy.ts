@@ -53,6 +53,8 @@ const PUBLIC_PREFIXES = [
   "/api/feedback",
   "/api/stats",
   "/api/public/",
+  "/api/help/",
+  "/help/",
 ]
 
 export async function proxy(req: NextRequest) {

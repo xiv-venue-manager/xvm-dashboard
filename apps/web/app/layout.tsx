@@ -2,11 +2,13 @@ import type { Metadata } from "next"
 import { Inter, Outfit, Cinzel } from "next/font/google"
 import localFont from "next/font/local"
 import "./globals.css"
+import { HelpLiveProvider } from "@/components/help-live"
 import { Navbar } from "@/components/navbar"
 import { SessionProvider } from "@/components/session-provider"
 import { VenueProvider } from "@/components/venue-context"
 import { SidebarProvider } from "@/components/sidebar-context"
 import { TooltipProvider } from "@/components/ui/tooltip"
+import { helpIsLive } from "@/lib/help-live"
 import { Toaster } from "sonner"
 
 const inter = Inter({
@@ -75,11 +77,12 @@ export const metadata: Metadata = {
   },
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode
 }>) {
+  const helpLive = await helpIsLive()
   return (
     <html lang="en" className={`${inter.variable} ${outfit.variable} ${cinzel.variable} ${jetbrainsMono.variable} ${ffxivGlyphs.variable}`}>
       <body className="antialiased font-sans">
@@ -94,8 +97,10 @@ export default function RootLayout({
                 >
                   Skip to main content
                 </a>
-                <Navbar />
-                <main id="main-content">{children}</main>
+                <HelpLiveProvider live={helpLive}>
+                  <Navbar />
+                  <main id="main-content">{children}</main>
+                </HelpLiveProvider>
               </VenueProvider>
             </SidebarProvider>
           </TooltipProvider>

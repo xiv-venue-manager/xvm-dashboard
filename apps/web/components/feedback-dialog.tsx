@@ -21,7 +21,7 @@ import { MessageSquare, Check } from "lucide-react"
 import { toast } from "sonner"
 import { ApiError, apiRoute } from "@/lib/api-fetch"
 
-export function FeedbackDialog({ iconOnlyBelowLg = false }: { iconOnlyBelowLg?: boolean }) {
+export function FeedbackDialog({ iconOnlyBelowLg = false, className }: { iconOnlyBelowLg?: boolean; className?: string }) {
   const { data: session } = useSession()
   const [isOpen, setIsOpen] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -79,7 +79,7 @@ export function FeedbackDialog({ iconOnlyBelowLg = false }: { iconOnlyBelowLg?: 
 
   const trigger = (
     <DialogTrigger asChild>
-      <Button variant="ghost" size="sm" className="font-medium hover:bg-white/5" aria-label="Feedback">
+      <Button variant="ghost" size="sm" className={className ?? "font-medium hover:bg-white/5"} aria-label="Feedback">
         <MessageSquare className={iconOnlyBelowLg ? "h-4 w-4 lg:mr-2" : "h-4 w-4 sm:mr-2"} />
         <span className={iconOnlyBelowLg ? "hidden lg:inline" : "hidden sm:inline"}>Feedback</span>
       </Button>

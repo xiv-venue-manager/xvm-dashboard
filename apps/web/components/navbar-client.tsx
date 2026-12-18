@@ -12,6 +12,8 @@ import { Menu, Heart, Bell, CheckCheck, LayoutDashboard, Users } from "lucide-re
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { LocalTime } from "@/components/server-time"
+import { FroggeHelp } from "@/components/frogge-help"
+import { pageHelpTopic } from "@/lib/help-topic"
 import type { Session } from "next-auth"
 
 interface NavbarClientProps {
@@ -38,6 +40,7 @@ export function NavbarClient({ session, venues, isPlatformAdmin = false }: Navba
   )
 
   // Current venue context for user chip subtitle
+  const helpTopic = pageHelpTopic(pathname)
   const currentSlug = pathname?.match(/^\/dashboard\/([^/]+)/)?.[1]
   const currentVenue = currentSlug ? venues.find((v) => v.slug === currentSlug) : undefined
 
@@ -230,7 +233,7 @@ export function NavbarClient({ session, venues, isPlatformAdmin = false }: Navba
 
               {teamLink}
 
-              <FeedbackDialog iconOnlyBelowLg />
+              <FeedbackDialog iconOnlyBelowLg className="text-muted-foreground hover:text-foreground hover:bg-[var(--blue-007)]" />
 
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -253,6 +256,8 @@ export function NavbarClient({ session, venues, isPlatformAdmin = false }: Navba
                 </TooltipTrigger>
                 <TooltipContent className="lg:hidden">Support</TooltipContent>
               </Tooltip>
+
+              {helpTopic && <FroggeHelp topic={helpTopic} header />}
 
               <UserMenu
                 user={session.user}

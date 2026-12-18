@@ -105,3 +105,10 @@ describe("validators.world", () => {
     expect(validators.world.safeParse("   ").success).toBe(false)
   })
 })
+
+describe("validators.eventTitle", () => {
+  it("accepts 100 characters and rejects 101, as xvm-api does", () => {
+    expect(validators.eventTitle.safeParse("a".repeat(100)).success).toBe(true)
+    expect(validators.eventTitle.safeParse("a".repeat(101)).success).toBe(false)
+  })
+})

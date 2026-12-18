@@ -4980,6 +4980,7 @@ export interface HelpEntryRow {
   topics: string[]
   position: number
   published: boolean
+  video_url: string | null
   created_at: string
   updated_at: string
 }
@@ -5024,6 +5025,18 @@ export async function updateHelpEntry(personToken: string, slug: string, data: H
 export async function deleteHelpEntry(personToken: string, slug: string): Promise<void> {
   if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
   return xvmFetch<void>(`/admin/help/entries/${slug}`, { method: "DELETE" }, personToken)
+}
+
+export async function setHelpEntryVideo(personToken: string, slug: string, file: File | Blob): Promise<HelpEntryRow> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  const form = new FormData()
+  form.append("file", file)
+  return xvmFetch<HelpEntryRow>(`/admin/help/entries/${slug}/video`, { method: "PUT", body: form }, personToken)
+}
+
+export async function deleteHelpEntryVideo(personToken: string, slug: string): Promise<void> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<void>(`/admin/help/entries/${slug}/video`, { method: "DELETE" }, personToken)
 }
 
 export async function orderHelpEntries(personToken: string, slugs: string[]): Promise<HelpEntryRow[]> {

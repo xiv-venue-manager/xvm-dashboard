@@ -7,6 +7,7 @@ All notable changes to the XIV Venue Manager dashboard are listed here, newest f
 ### Added
 - A Help button in the top bar of every dashboard page opens answers for that page, with search and a way to ask the team. (#462)
 - Platform admins get a help editor at /admin/help. (#462)
+- Platform admins can add a walkthrough video to a help entry, and it plays above the article.
 
 ### Fixed
 - Event titles are limited to 100 characters, as the API already requires. (#459)

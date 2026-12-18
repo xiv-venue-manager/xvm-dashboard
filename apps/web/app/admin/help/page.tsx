@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from "react"
 import { useSession } from "next-auth/react"
 import { useRouter } from "next/navigation"
 import { format } from "date-fns"
@@ -17,6 +17,7 @@ import { PageLoading } from "@/components/ui/loading-spinner"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 import type { HelpEntryRow, HelpEntryWrite, HelpMissRow } from "@/lib/api/xvm-api"
+import { helpVideoProblem } from "@/lib/help-video"
 
 const AREAS: HelpEntryRow["area"][] = ["website", "plugin", "bot"]
 const AUDIENCES: { value: HelpEntryRow["audience"]; label: string }[] = [
@@ -92,6 +93,8 @@ export default function AdminHelpPage() {
   const [editing, setEditing] = useState<string | "new" | null>(null)
   const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT)
   const [saving, setSaving] = useState(false)
+  const [uploading, setUploading] = useState(false)
+  const videoInputRef = useRef<HTMLInputElement>(null)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [search, setSearch] = useState("")
   const [areaFilter, setAreaFilter] = useState<string>(ANY)
@@ -256,6 +259,48 @@ export default function AdminHelpPage() {
     }
   }
 
+  const uploadVideo = async (event: ChangeEvent<HTMLInputElement>) => {
+    const input = event.target
+    const file = input.files?.[0]
+    if (!file) return
+    const problem = helpVideoProblem(file)
+    if (problem) {
+      toast.error(problem)
+      input.value = ""
+      return
+    }
+    setUploading(true)
+    try {
+      const body = new FormData()
+      body.append("file", file)
+      const response = await fetch(`/api/admin/help/entries/${editing}/video`, { method: "PUT", body })
+      if (!response.ok) {
+        const failure = await response.json().catch(() => null)
+        throw new Error(failure?.error ?? "Could not upload the video")
+      }
+      toast.success("Video saved")
+      await load()
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not upload the video")
+    } finally {
+      setUploading(false)
+      input.value = ""
+    }
+  }
+
+  const removeVideo = async () => {
+    setUploading(true)
+    try {
+      await call(`/api/admin/help/entries/${editing}/video`, { method: "DELETE" })
+      toast.success("Video removed")
+      await load()
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not remove the video")
+    } finally {
+      setUploading(false)
+    }
+  }
+
   const dismiss = async (miss: HelpMissRow) => {
     try {
       await call(`/api/admin/help/search-misses/${miss.id}`, { method: "DELETE" })
@@ -267,6 +312,7 @@ export default function AdminHelpPage() {
 
   if (status === "loading" || loading) return <PageLoading text="Loading help..." />
 
+  const entryVideo = entries.find((row) => row.slug === editing)?.video_url ?? null
   const words = wordCount(draft.summary)
   const topicUse = new Map<string, number>()
   for (const entry of entries) for (const topic of entry.topics) topicUse.set(topic, (topicUse.get(topic) ?? 0) + 1)
@@ -662,6 +708,43 @@ export default function AdminHelpPage() {
             <p className="-mt-2 text-xs text-muted-foreground">
               Off keeps it as a draft that only shows here. On makes it readable by the readers above.
             </p>
+            {editing !== "new" && (
+              <div className="space-y-1.5">
+                <Label>Walkthrough video</Label>
+                <div className="flex items-center gap-2">
+                  <input
+                    ref={videoInputRef}
+                    type="file"
+                    accept="video/mp4"
+                    className="hidden"
+                    aria-label="Walkthrough video file"
+                    onChange={uploadVideo}
+                  />
+                  <Button variant="outline-blue" onClick={() => videoInputRef.current?.click()} disabled={uploading}>
+                    {uploading ? "Uploading..." : entryVideo ? "Replace video" : "Choose video"}
+                  </Button>
+                  {entryVideo && (
+                    <Button variant="outline" onClick={removeVideo} disabled={uploading}>
+                      Remove
+                    </Button>
+                  )}
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  {entryVideo ? (
+                    <>
+                      Has a video.{" "}
+                      <a href={entryVideo} target="_blank" rel="noreferrer" className="underline">
+                        Watch it
+                      </a>
+                      . Choosing another file replaces it.
+                    </>
+                  ) : (
+                    "No video yet."
+                  )}{" "}
+                  An MP4 of 8 MB or less. Anyone with the link can watch it, whatever the audience above.
+                </p>
+              </div>
+            )}
           </div>
           <DialogFooter className="gap-2 sm:justify-between">
             {editing !== "new" ? (

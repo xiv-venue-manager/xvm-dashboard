@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { useParams, useRouter } from "next/navigation"
 import { useSession } from "next-auth/react"
 import { Button } from "@/components/ui/button"
@@ -79,7 +79,7 @@ export default function EventTemplatesPage() {
     defaultEndTime: "22:00",
   })
 
-  const fetchTemplates = async () => {
+  const fetchTemplates = useCallback(async () => {
     try {
       const venueResponse = await fetch(`/api/venues`)
       if (!venueResponse.ok) throw new Error("Failed to fetch venue")
@@ -99,7 +99,7 @@ export default function EventTemplatesPage() {
     } finally {
       setLoading(false)
     }
-  }
+  }, [slug])
 
   useEffect(() => {
     if (status === "unauthenticated") {
@@ -113,7 +113,7 @@ export default function EventTemplatesPage() {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       fetchTemplates()
     }
-  }, [session, slug])
+  }, [session, slug, fetchTemplates])
 
   const handleCreate = async () => {
     setIsSubmitting(true)

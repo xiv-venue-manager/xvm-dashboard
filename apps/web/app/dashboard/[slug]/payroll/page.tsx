@@ -1,6 +1,6 @@
 "use client"
 
-import { Fragment, useEffect, useState } from "react"
+import { Fragment, useCallback, useEffect, useState } from "react"
 import { formatHours, minorUnitsToGil } from "@/lib/api/position-convert"
 import { useSession } from "next-auth/react"
 import { useParams, useRouter } from "next/navigation"
@@ -180,7 +180,7 @@ export default function PayrollPage() {
   const [genAllLoading, setGenAllLoading] = useState(false)
   const [genAllCreating, setGenAllCreating] = useState(false)
 
-  const fetchPayrollEntries = async () => {
+  const fetchPayrollEntries = useCallback(async () => {
     try {
       const isPaidQuery = filter === "paid" ? "true" : filter === "unpaid" ? "false" : ""
       const qs = new URLSearchParams({ from: dateFrom, to: dateTo })
@@ -216,9 +216,9 @@ export default function PayrollPage() {
     } finally {
       setLoading(false)
     }
-  }
+  }, [slug, filter, dateFrom, dateTo, router])
 
-  const fetchStaff = async () => {
+  const fetchStaff = useCallback(async () => {
     try {
       const response = await fetch(`/api/venues/${slug}/staff`)
 
@@ -232,7 +232,7 @@ export default function PayrollPage() {
     } catch (error) {
       console.error("Error fetching staff:", error)
     }
-  }
+  }, [slug])
 
   useEffect(() => {
     if (status === "unauthenticated") {
@@ -247,7 +247,7 @@ export default function PayrollPage() {
       fetchPayrollEntries()
       fetchStaff()
     }
-  }, [session, slug, filter, dateFrom, dateTo])
+  }, [session, slug, fetchPayrollEntries, fetchStaff])
 
   const handleCreatePayroll = async () => {
     setIsCreating(true)

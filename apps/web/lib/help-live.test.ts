@@ -1,7 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from "vitest"
 
-const m = vi.hoisted(() => ({ fetchHelp: vi.fn() }))
+const m = vi.hoisted(() => ({ fetchHelp: vi.fn(), getServerSession: vi.fn() }))
 vi.mock("@/lib/help-reader", () => ({ fetchHelp: m.fetchHelp }))
+vi.mock("next-auth", () => ({ getServerSession: m.getServerSession }))
+vi.mock("@/lib/auth", () => ({ authOptions: {} }))
 
 import { helpIsLive } from "./help-live"
 
@@ -12,6 +14,14 @@ function answer(body: unknown, ok = true) {
 describe("helpIsLive", () => {
   beforeEach(() => {
     m.fetchHelp.mockReset()
+    m.getServerSession.mockReset()
+    m.getServerSession.mockResolvedValue({ user: { id: "1" } })
+  })
+
+  it("is dark, without asking the API, when nobody is signed in", async () => {
+    m.getServerSession.mockResolvedValue(null)
+    expect(await helpIsLive()).toBe(false)
+    expect(m.fetchHelp).not.toHaveBeenCalled()
   })
 
   it("is live once the website has an entry the reader can see", async () => {

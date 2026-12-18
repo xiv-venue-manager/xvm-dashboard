@@ -1,3 +1,4 @@
+import { headers as requestHeaders } from "next/headers"
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
 import { getValidXvmApiToken } from "@/lib/api/xvm-api-store"
@@ -12,10 +13,20 @@ async function helpReaderHeaders(): Promise<Record<string, string>> {
   }
 }
 
-export async function fetchHelp(path: string, headers: Record<string, string> = {}): Promise<Response | null> {
+async function visitorAddress(): Promise<Record<string, string>> {
+  try {
+    const forwarded = (await requestHeaders()).get("x-forwarded-for")
+    return forwarded ? { "x-forwarded-for": forwarded } : {}
+  } catch {
+    return {}
+  }
+}
+
+export async function fetchHelp(path: string, extra: Record<string, string> = {}): Promise<Response | null> {
   const base = process.env.XVM_API_BASE_URL
   if (!base) return null
   const root = base.replace(/\/$/, "")
+  const headers = { ...(await visitorAddress()), ...extra }
   const reader = await helpReaderHeaders()
   if (reader.authorization) {
     const response = await fetch(`${root}/help/${path}`, { headers: { ...headers, ...reader }, cache: "no-store" })

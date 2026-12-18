@@ -1,8 +1,12 @@
+import { getServerSession } from "next-auth"
+import { authOptions } from "@/lib/auth"
 import { fetchHelp } from "@/lib/help-reader"
 
 const GIVE_UP_MS = 1500
 
 async function anyEntries(): Promise<boolean> {
+  const session = await getServerSession(authOptions)
+  if (!session?.user?.id) return false
   const response = await fetchHelp("entries?area=website")
   if (!response?.ok) return false
   const data = await response.json()

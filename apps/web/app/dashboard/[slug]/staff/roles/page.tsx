@@ -479,7 +479,7 @@ export default function RolesPage({ params }: { params: Promise<{ slug: string }
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="STANDARD">Standard (unaffected by pot payroll)</SelectItem>
-                    <SelectItem value="POT">Pot (shares equally in the pot split)</SelectItem>
+                    <SelectItem value="POT">Pot (shares in the pot split)</SelectItem>
                     <SelectItem value="CONTRACTOR">Contractor (own priced services)</SelectItem>
                   </SelectContent>
                 </Select>
@@ -646,7 +646,7 @@ export default function RolesPage({ params }: { params: Promise<{ slug: string }
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="STANDARD">Standard (unaffected by pot payroll)</SelectItem>
-                    <SelectItem value="POT">Pot (shares equally in the pot split)</SelectItem>
+                    <SelectItem value="POT">Pot (shares in the pot split)</SelectItem>
                     <SelectItem value="CONTRACTOR">Contractor (own priced services)</SelectItem>
                   </SelectContent>
                 </Select>

@@ -17,7 +17,7 @@ Save. The rest of the app now shows pot-payroll fields wherever they apply.
 Go to **Staff > Roles**, edit a role, and pick a **Pot Payroll Mode**:
 
 - **Standard**: unaffected. Hourly or fixed pay works like it always has.
-- **Pot**: this role shares equally in the pot split.
+- **Pot**: this role shares in the pot split.
 - **Contractor**: this role sets its own prices and gets paid from its own sales, taxed individually. A contractor's gross sales never enter the shared pot. Only the tax skimmed off them does.
 
 Contractor roles get one more checkbox: **Also shares in the pot split**. Check it and a contractor draws a pot share on top of their own sales payout. Leave it unchecked and they're paid purely from what they sold.

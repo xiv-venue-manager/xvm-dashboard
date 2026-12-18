@@ -1,6 +1,6 @@
 "use client"
 
-import { use, useEffect, useState } from "react"
+import { use, useCallback, useEffect, useState } from "react"
 import { useSession, signIn } from "next-auth/react"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
@@ -40,7 +40,7 @@ export default function InvitePage({ params }: { params: Promise<{ token: string
   const [acceptedVenueSlug, setAcceptedVenueSlug] = useState<string | null>(null)
   const [acceptedRole, setAcceptedRole] = useState<string | null>(null)
 
-  async function handleAcceptInvite() {
+  const handleAcceptInvite = useCallback(async () => {
     setAccepting(true)
     setError(null)
 
@@ -69,7 +69,7 @@ export default function InvitePage({ params }: { params: Promise<{ token: string
       setError("Failed to accept invite")
       setAccepting(false)
     }
-  }
+  }, [unwrappedParams.token, router])
 
   // Fetch invite details
   useEffect(() => {
@@ -102,7 +102,7 @@ export default function InvitePage({ params }: { params: Promise<{ token: string
       // eslint-disable-next-line react-hooks/set-state-in-effect
       handleAcceptInvite()
     }
-  }, [session, inviteDetails])
+  }, [session, inviteDetails, accepting, success, error, handleAcceptInvite])
 
   async function handleDiscordSignIn() {
     // Sign in with Discord and return to this page

@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { useSession } from "next-auth/react"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
@@ -77,7 +77,7 @@ export default function AdminFeedbackPage() {
   const [linkedId, setLinkedId] = useState<string | null>(null)
   const linkChecked = useRef(false)
 
-  const fetchFeedback = async () => {
+  const fetchFeedback = useCallback(async () => {
     try {
       const params = new URLSearchParams()
       if (filterStatus !== "all") params.append("status", filterStatus)
@@ -109,7 +109,7 @@ export default function AdminFeedbackPage() {
     } finally {
       setLoading(false)
     }
-  }
+  }, [filterStatus, filterCategory, router])
 
   useEffect(() => {
     if (status === "unauthenticated") {
@@ -123,7 +123,7 @@ export default function AdminFeedbackPage() {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       fetchFeedback()
     }
-  }, [session, filterStatus, filterCategory])
+  }, [session, fetchFeedback])
 
   useEffect(() => {
     if (linkedId) document.getElementById(`report-${linkedId}`)?.scrollIntoView()

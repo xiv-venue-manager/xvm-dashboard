@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { useParams, useRouter } from "next/navigation"
 import { VenueLayoutClient } from "@/components/venue-layout-client"
 import { VenueEyebrow } from "@/components/venue-eyebrow"
@@ -90,7 +90,7 @@ export default function AnalyticsPage() {
   const [error, setError] = useState<string | null>(null)
   const [period, setPeriod] = useState<"30d" | "90d" | "all">("30d")
 
-  const fetchAnalytics = async (p = period) => {
+  const fetchAnalytics = useCallback(async (p = period) => {
     try {
       setError(null)
       setIsLoading(true)
@@ -113,13 +113,13 @@ export default function AnalyticsPage() {
     } finally {
       setIsLoading(false)
     }
-  }
+  }, [period, slug, router])
 
   useEffect(() => {
     // Genuine data fetch (sets analyticsData/loading/error state), not derivable from props/state during render.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (slug) fetchAnalytics(period)
-  }, [slug, period])
+    if (slug) fetchAnalytics()
+  }, [slug, fetchAnalytics])
 
   const exportToCSV = () => {
     if (!analyticsData) return

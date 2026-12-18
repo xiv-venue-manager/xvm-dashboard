@@ -38,7 +38,7 @@ A shift without an event link, or a role tagged Standard with no event, behaves 
 
 Mark the event **Completed**. A "Generate Pot Payroll" button appears on the event page. Click it once.
 
-The system pulls every completed shift linked to that event, splits sales and tips by each staffer's role and tip preference, taxes what needs taxing, and divides the pot into equal shares among everyone in Pot mode or Contractor-with-share mode who worked. Contractors get their own sales payout on top, if their sales were above zero.
+The system pulls every completed shift linked to that event, splits sales and tips by each staffer's role and tip preference, taxes what needs taxing, and divides the pot among everyone in Pot mode or Contractor-with-share mode who worked, either equally or by hours worked, whichever you choose when you generate. Contractors get their own sales payout on top, if their sales were above zero.
 
 The result lands on the **Payroll** page as one entry per person, with a "Show breakdown" link that expands into the full numbers: regular sales, contractor sales, pooled tips, pot total, recipient count, and per-person share.
 

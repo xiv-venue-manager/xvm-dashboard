@@ -66,7 +66,8 @@ export default function AdminVenuesPage() {
   const [busy, setBusy] = useState(false)
   const [now, setNow] = useState(() => Date.now())
 
-  const targetId = found?.id ?? (isVenueRef(ref.trim()) ? ref.trim() : "")
+  const typedId = ref.trim().startsWith("ven_") && isVenueRef(ref.trim()) ? ref.trim() : ""
+  const targetId = found?.id ?? typedId
 
   useEffect(() => {
     if (status === "unauthenticated") router.push("/auth/signin")
@@ -104,9 +105,12 @@ export default function AdminVenuesPage() {
   const lookup = async () => {
     setFound(null)
     setNotice(null)
-    const result = await send("GET", `/api/admin/venues/lookup?ref=${encodeURIComponent(ref.trim())}`)
-    if (result.ok) setFound(result.data as Found)
-    else setNotice({ tone: "error", text: result.error })
+    const requested = ref.trim()
+    const result = await send("GET", `/api/admin/venues/lookup?ref=${encodeURIComponent(requested)}`)
+    if (result.ok) {
+      const venue = result.data as Found
+      if (venue.id === requested || venue.slug === requested) setFound(venue)
+    } else setNotice({ tone: "error", text: result.error })
   }
 
   const openSession = () =>
@@ -203,8 +207,8 @@ export default function AdminVenuesPage() {
           {found
             ? `${found.name} (${found.id})`
             : targetId
-              ? `Acting on ${targetId}. Only an active venue is found by name, so use the id for a deactivated one.`
-              : "Enter a venue id or slug."}
+              ? `Acting on ${targetId}. Not looked up, so this must be the exact id. Find only knows active venues.`
+              : "Enter a venue id, or a slug and press Find."}
         </p>
       </section>
 

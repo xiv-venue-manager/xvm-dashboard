@@ -5,14 +5,16 @@ vi.mock("@/lib/help-reader", () => ({ fetchHelp: m.fetchHelp }))
 vi.mock("next-auth", () => ({ getServerSession: m.getServerSession }))
 vi.mock("@/lib/auth", () => ({ authOptions: {} }))
 
-import { helpIsLive } from "./help-live"
+let helpIsLive: typeof import("./help-live").helpIsLive
 
 function answer(body: unknown, ok = true) {
   return { ok, json: async () => body }
 }
 
 describe("helpIsLive", () => {
-  beforeEach(() => {
+  beforeEach(async () => {
+    vi.resetModules()
+    ;({ helpIsLive } = await import("./help-live"))
     m.fetchHelp.mockReset()
     m.getServerSession.mockReset()
     m.getServerSession.mockResolvedValue({ user: { id: "1" } })
@@ -62,5 +64,37 @@ describe("helpIsLive", () => {
     } finally {
       vi.useRealTimers()
     }
+  })
+
+  it("asks the API once for two checks inside half a minute, and again after", async () => {
+    vi.useFakeTimers()
+    try {
+      m.fetchHelp.mockResolvedValue(answer({ entries: [{ slug: "pot-payroll-mode" }] }))
+      expect(await helpIsLive()).toBe(true)
+      await vi.advanceTimersByTimeAsync(29_000)
+      expect(await helpIsLive()).toBe(true)
+      expect(m.fetchHelp).toHaveBeenCalledTimes(1)
+      await vi.advanceTimersByTimeAsync(2_000)
+      expect(await helpIsLive()).toBe(true)
+      expect(m.fetchHelp).toHaveBeenCalledTimes(2)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it("keeps each reader's answer apart", async () => {
+    m.fetchHelp.mockResolvedValueOnce(answer({ entries: [{ slug: "manager-only" }] }))
+    expect(await helpIsLive()).toBe(true)
+    m.getServerSession.mockResolvedValue({ user: { id: "2" } })
+    m.fetchHelp.mockResolvedValueOnce(answer({ entries: [] }))
+    expect(await helpIsLive()).toBe(false)
+    expect(m.fetchHelp).toHaveBeenCalledTimes(2)
+  })
+
+  it("does not keep a refusal", async () => {
+    m.fetchHelp.mockResolvedValueOnce(answer({ detail: "no" }, false))
+    expect(await helpIsLive()).toBe(false)
+    m.fetchHelp.mockResolvedValueOnce(answer({ entries: [{ slug: "pot-payroll-mode" }] }))
+    expect(await helpIsLive()).toBe(true)
   })
 })

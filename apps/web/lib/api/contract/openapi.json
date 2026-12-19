@@ -32,6 +32,7 @@
           "forms",
           "inventory",
           "memberships",
+          "platform",
           "profiles",
           "quoteboard",
           "rooms",
@@ -2706,7 +2707,8 @@
           "plugin",
           "bot",
           "worker",
-          "dashboard"
+          "dashboard",
+          "support"
         ],
         "title": "ClientKind",
         "type": "string"
@@ -2715,6 +2717,7 @@
         "description": "Why a 409 refused, on a route that can refuse for more than one reason.",
         "enum": [
           "account_deleted",
+          "already_active",
           "already_approved",
           "already_clocked_in",
           "already_held",
@@ -2798,6 +2801,7 @@
           "unknown_role",
           "unpaid_payroll",
           "vip_ended",
+          "venue_suspended",
           "voided",
           "work_started"
         ],
@@ -7778,6 +7782,119 @@
         "title": "HelpSearchResults",
         "type": "object"
       },
+      "HelperSessionCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "standing": {
+            "$ref": "#/components/schemas/HelperStanding"
+          }
+        },
+        "required": [
+          "standing",
+          "reason"
+        ],
+        "title": "HelperSessionCreate",
+        "type": "object"
+      },
+      "HelperSessionOpened": {
+        "additionalProperties": false,
+        "description": "The key's secret is shown only this once.",
+        "properties": {
+          "secret": {
+            "title": "Secret",
+            "type": "string"
+          },
+          "session": {
+            "$ref": "#/components/schemas/HelperSessionRow"
+          }
+        },
+        "required": [
+          "session",
+          "secret"
+        ],
+        "title": "HelperSessionOpened",
+        "type": "object"
+      },
+      "HelperSessionRow": {
+        "additionalProperties": false,
+        "properties": {
+          "closed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          },
+          "ends_at": {
+            "format": "date-time",
+            "title": "Ends At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "opened_at": {
+            "format": "date-time",
+            "title": "Opened At",
+            "type": "string"
+          },
+          "opened_by_person_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opened By Person Id"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "standing": {
+            "$ref": "#/components/schemas/HelperStanding"
+          },
+          "venue_id": {
+            "title": "Venue Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "venue_id",
+          "opened_by_person_id",
+          "standing",
+          "reason",
+          "opened_at",
+          "ends_at",
+          "closed_at"
+        ],
+        "title": "HelperSessionRow",
+        "type": "object"
+      },
+      "HelperStanding": {
+        "description": "What a platform admin's helper session may do in its venue.",
+        "enum": [
+          "view",
+          "manager"
+        ],
+        "title": "HelperStanding",
+        "type": "string"
+      },
       "HoursCreate": {
         "additionalProperties": false,
         "properties": {
@@ -9958,6 +10075,9 @@
           "shift.claim_approved",
           "shift.claim_rejected",
           "venue.opened",
+          "venue.suspended",
+          "venue.suspension_lifted",
+          "support.session_opened",
           "event.reminder",
           "character.reassigned"
         ],
@@ -21580,6 +21700,22 @@
         "title": "VenueRow",
         "type": "object"
       },
+      "VenueSuspensionCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "VenueSuspensionCreate",
+        "type": "object"
+      },
       "VenueUpdate": {
         "additionalProperties": false,
         "properties": {
@@ -23893,6 +24029,96 @@
         ]
       }
     },
+    "/admin/credentials/{credential_id}/revoke": {
+      "post": {
+        "description": "Revokes anyone's credential.",
+        "operationId": "revoke_credential_admin_credentials__credential_id__revoke_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "credential_id",
+            "required": true,
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Credential Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Credential"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, unknown, revoked, or expired credential."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Requires a person credential carrying the platform_admin scope."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "No such credential."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Already revoked."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Revoke Credential",
+        "tags": [
+          "Platform"
+        ]
+      }
+    },
     "/admin/feedback": {
       "get": {
         "description": "The triage queue, newest first.",
@@ -24981,6 +25207,147 @@
         "summary": "Admin Dismiss Search Miss",
         "tags": [
           "Help"
+        ]
+      }
+    },
+    "/admin/helper-sessions": {
+      "get": {
+        "description": "The helper sessions still open, at every venue, newest first.",
+        "operationId": "list_helper_sessions_admin_helper_sessions_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/HelperSessionRow"
+                  },
+                  "title": "Response List Helper Sessions Admin Helper Sessions Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, unknown, revoked, or expired credential."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Requires a person credential carrying the platform_admin scope."
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Helper Sessions",
+        "tags": [
+          "Platform"
+        ]
+      }
+    },
+    "/admin/helper-sessions/{session_id}/close": {
+      "post": {
+        "description": "Ends a helper session early and revokes its key.",
+        "operationId": "close_helper_session_admin_helper_sessions__session_id__close_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Session Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HelperSessionRow"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, unknown, revoked, or expired credential."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Requires a person credential carrying the platform_admin scope."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "No such helper session."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "The session has already ended."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Close Helper Session",
+        "tags": [
+          "Platform"
         ]
       }
     },
@@ -26924,6 +27291,359 @@
         ]
       }
     },
+    "/admin/venues/{venue_id}": {
+      "delete": {
+        "description": "Deletes a deactivated venue and everything under it.",
+        "operationId": "remove_venue_admin_venues__venue_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "venue_id",
+            "required": true,
+            "schema": {
+              "title": "Venue Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, unknown, revoked, or expired credential."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Requires a person credential carrying the platform_admin scope."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "No such venue."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "The venue is still active."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Remove Venue",
+        "tags": [
+          "Platform"
+        ]
+      }
+    },
+    "/admin/venues/{venue_id}/helper-sessions": {
+      "post": {
+        "description": "Opens an hour-long helper session at the venue, and tells its owners.",
+        "operationId": "open_helper_session_admin_venues__venue_id__helper_sessions_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "venue_id",
+            "required": true,
+            "schema": {
+              "title": "Venue Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HelperSessionCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HelperSessionOpened"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, unknown, revoked, or expired credential."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Requires a person credential carrying the platform_admin scope."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "No such venue."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictDetail"
+                }
+              }
+            },
+            "description": "Your account is scheduled for deletion, or was deleted.",
+            "x-codes": [
+              "account_deleted",
+              "deletion_pending"
+            ]
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Open Helper Session",
+        "tags": [
+          "Platform"
+        ]
+      }
+    },
+    "/admin/venues/{venue_id}/suspension": {
+      "delete": {
+        "description": "Puts the venue back as it was before the suspension, and tells its owners.",
+        "operationId": "lift_venue_suspension_admin_venues__venue_id__suspension_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "venue_id",
+            "required": true,
+            "schema": {
+              "title": "Venue Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, unknown, revoked, or expired credential."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Requires a person credential carrying the platform_admin scope."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "No such venue."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "The venue isn't suspended."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Lift Venue Suspension",
+        "tags": [
+          "Platform"
+        ]
+      },
+      "put": {
+        "description": "Deactivates the venue until an admin lifts the suspension, and tells its owners.",
+        "operationId": "suspend_venue_admin_venues__venue_id__suspension_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "venue_id",
+            "required": true,
+            "schema": {
+              "title": "Venue Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VenueSuspensionCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, unknown, revoked, or expired credential."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Requires a person credential carrying the platform_admin scope."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "No such venue."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "The venue is already suspended."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Suspend Venue",
+        "tags": [
+          "Platform"
+        ]
+      }
+    },
     "/ffxivvenues/mine": {
       "get": {
         "description": "The listings FFXIV Venues has verified the caller as a manager of - what the link\npicker offers. Empty for a person with no Discord account here.",
@@ -27031,7 +27751,7 @@
     },
     "/help/entries": {
       "get": {
-        "description": "Published entries the caller may read, as summaries.\n\nA signed-in person reads the public entries, and the entries for their tier, and every tier below it, at a venue\nwhere they work. Platform admins read everything. An `audience` filter narrows that further. A client that gets\na 401 here reads `GET /public/help/entries` instead.",
+        "description": "Published entries the caller may read, as summaries.\n\nA signed-in person reads the public entries, and the entries for their tier, and every tier below it, at a venue\nwhere they work. Platform admins read everything. An `audience` filter narrows that further. A client that gets\na 401 here reads `GET /public/help/entries` instead.\n\nThe bot reads as the Discord user it names in `X-Actor-Discord-Id`, or reads only public entries if XVM doesn't\nknow them.",
         "operationId": "list_entries_help_entries_get",
         "parameters": [
           {
@@ -27082,6 +27802,24 @@
                 }
               ],
               "title": "Topic"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Actor-Discord-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 9223372036854775807,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Actor-Discord-Id"
             }
           }
         ],
@@ -27143,6 +27881,24 @@
               "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
               "title": "Slug",
               "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Actor-Discord-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 9223372036854775807,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Actor-Discord-Id"
             }
           }
         ],
@@ -27255,6 +28011,24 @@
                 }
               ],
               "title": "Audience"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Actor-Discord-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 9223372036854775807,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Actor-Discord-Id"
             }
           }
         ],
@@ -62352,11 +63126,15 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorDetail"
+                  "$ref": "#/components/schemas/ConflictDetail"
                 }
               }
             },
-            "description": "This venue is already active."
+            "description": "This venue is already active, or XVM has suspended it.",
+            "x-codes": [
+              "already_active",
+              "venue_suspended"
+            ]
           },
           "422": {
             "content": {

@@ -3,6 +3,7 @@ import {
   ACTIVITY_MODULES,
   ACTIVITY_MODULE_LABELS,
   ACTIVITY_PAGE_SIZE,
+  ACTIVITY_SOURCE_LABELS,
   appendOlder,
   dayEndIso,
   dayStartIso,
@@ -16,9 +17,15 @@ const row = (id: number, created_at: string) => ({ id, created_at })
 describe("activity modules", () => {
   it("lists exactly the modules xvm-api has, each with a label", () => {
     expect([...ACTIVITY_MODULES].sort()).toEqual(
-      ["events", "finance", "forms", "inventory", "memberships", "profiles", "quoteboard", "rooms", "shifts"].sort()
+      ["events", "finance", "forms", "inventory", "memberships", "platform", "profiles", "quoteboard", "rooms", "shifts"].sort()
     )
     for (const name of ACTIVITY_MODULES) expect(ACTIVITY_MODULE_LABELS[name]).toBeTruthy()
+  })
+})
+
+describe("activity sources", () => {
+  it("labels a helper session's changes as XVM support", () => {
+    expect(ACTIVITY_SOURCE_LABELS.support).toBe("XVM support")
   })
 })
 

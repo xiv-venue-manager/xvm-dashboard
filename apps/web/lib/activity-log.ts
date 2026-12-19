@@ -6,6 +6,7 @@ export const ACTIVITY_MODULES = [
   "forms",
   "inventory",
   "memberships",
+  "platform",
   "profiles",
   "quoteboard",
   "rooms",
@@ -20,6 +21,7 @@ export const ACTIVITY_MODULE_LABELS: Record<ActivityModule, string> = {
   forms: "Forms",
   inventory: "Inventory",
   memberships: "Staff",
+  platform: "XVM",
   profiles: "Profiles",
   quoteboard: "Quote board",
   rooms: "Rooms",
@@ -31,6 +33,7 @@ export const ACTIVITY_SOURCE_LABELS: Record<string, string> = {
   bot: "Discord bot",
   plugin: "Plugin",
   worker: "Automatic",
+  support: "XVM support",
 }
 
 function parseDay(day: string): [number, number, number] {

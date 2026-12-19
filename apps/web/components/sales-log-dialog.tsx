@@ -33,7 +33,7 @@ interface SalesLogDialogProps {
   venueId: string
   services: Service[]
   canPickEvent: boolean
-  onLogged: (transaction: Transaction) => void
+  onLogged: (transaction: Transaction, type: string) => void
   onServed: (serviceId: number | null) => void
 }
 
@@ -135,7 +135,7 @@ export function SalesLogDialog({ venueId, services, canPickEvent, onLogged, onSe
         categoryName: categories.find((c) => String(c.id) === formData.categoryId)?.name ?? null,
         notes: created.notes,
         createdAt: created.createdAt,
-      })
+      }, formData.type)
 
       setIsOpen(false)
       setFormData({ serviceId: "", categoryId: "", type: "SALE", amount: "", customerName: "", notes: "" })

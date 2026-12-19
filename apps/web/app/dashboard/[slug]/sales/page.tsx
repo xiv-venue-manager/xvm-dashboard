@@ -245,9 +245,9 @@ export default function SalesPage({ params }: { params: Promise<{ slug: string }
                 venueId={slug}
                 services={services}
                 canPickEvent={canPickEvent}
-                onLogged={(t) => {
+                onLogged={(t, type) => {
                   setTransactions((prev) => [t, ...prev])
-                  takeStock(t.serviceId)
+                  if (type === "SALE") takeStock(t.serviceId)
                 }}
                 onServed={takeStock}
               />

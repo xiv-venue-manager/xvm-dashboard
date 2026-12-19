@@ -1,7 +1,7 @@
 import { getServerSession } from "next-auth"
 import { redirect } from "next/navigation"
 import Link from "next/link"
-import { ChevronRight, CircleHelp, ImageOff, MessageSquare, Megaphone, ShieldCheck, SmilePlus, Users, type LucideIcon } from "lucide-react"
+import { Building2, ChevronRight, CircleHelp, ImageOff, MessageSquare, Megaphone, ShieldCheck, SmilePlus, Users, type LucideIcon } from "lucide-react"
 import { authOptions } from "@/lib/auth"
 import { isPlatformAdmin } from "@/lib/admin-access"
 
@@ -19,6 +19,7 @@ const ADMIN_PAGES: AdminPage[] = [
   { href: "/admin/reaction-role-templates", title: "Reaction Role Templates", description: "The shared catalog every venue picks from under Reaction Roles.", icon: SmilePlus },
   { href: "/admin/help", title: "Help", description: "The answers behind the Frogge helper: write, order and publish them.", icon: CircleHelp },
   { href: "/admin/team", title: "Team", description: "Who is on the Meet the team page, and how they are grouped.", icon: Users },
+  { href: "/admin/venues", title: "Venues", description: "Suspend, lift or remove a venue, open a helper session at one, and revoke a key.", icon: Building2 },
 ]
 
 export default async function AdminHomePage() {

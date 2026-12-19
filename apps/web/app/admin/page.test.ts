@@ -30,7 +30,7 @@ const render = async () => renderToStaticMarkup(await AdminHomePage())
 describe("/admin landing page", () => {
   it("lists every admin page for a platform admin", async () => {
     const html = await render()
-    for (const href of ["/admin/announcements", "/admin/feedback", "/admin/reaction-role-templates", "/admin/team"]) {
+    for (const href of ["/admin/announcements", "/admin/feedback", "/admin/reaction-role-templates", "/admin/team", "/admin/venues"]) {
       expect(html).toContain(`href="${href}"`)
     }
     expect(m.isAdmin).toHaveBeenCalledWith("u1")

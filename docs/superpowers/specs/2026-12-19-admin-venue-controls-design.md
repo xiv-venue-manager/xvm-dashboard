@@ -11,7 +11,7 @@ Status: designed 2026-12-19.
 1. **Controls first, acting at the venue second.** The admin page works on its own and carries none of the risk of changing how the dashboard picks a venue and a key.
 2. **No admin venue list exists in the API.** The only venue lists are public and show active venues. A deactivated or suspended venue, the kind an admin lifts or removes, cannot be browsed. The page takes a venue id or slug, and an xvm-api issue asks for `GET /admin/venues`.
 3. **A session's key is shown once.** The page holds it in memory, never stores it, and never logs it.
-4. **Removal asks for the venue's name.** The API only refuses an active venue, so the page adds the typed confirmation.
+4. **Removal asks for the venue's id.** The API only refuses an active venue, so the page adds the typed confirmation. It asks for the id, not the name, because a deactivated or suspended venue is not in any public list and its name may be unknown.
 
 ## Pieces
 
@@ -24,7 +24,7 @@ Status: designed 2026-12-19.
 - **Route handlers.** Under `app/api/admin/`, each behind `requirePlatformAdmin()` and `withRateLimit`, with the body checked by zod and API errors passed through `xvmApiErrorResponse`. The key returned by opening a session passes straight back to the page.
 - **Page.** `/admin/venues`, and a card for it on the admin home.
   - A box takes a venue id or slug and shows the venue's name when it resolves.
-  - Actions on that venue: open a helper session (standing and reason), suspend (reason), lift, and remove (typed name).
+  - Actions on that venue: open a helper session (standing and reason), suspend (reason), lift, and remove (typed id).
   - A table of live sessions, with an end button on each row.
   - The key appears once with a copy button and a notice that it will not be shown again.
   - The API's 409 messages read as plain text: `venue_suspended`, already suspended, not suspended, still active.
@@ -34,7 +34,7 @@ Status: designed 2026-12-19.
 
 - Each route handler: refuses a signed-out caller, refuses a caller without `platform_admin`, rejects a bad body, and passes the API's errors and status through.
 - The client functions are covered by the contract test.
-- The page's confirmation rule (remove needs the exact name) and the once-only key display are tested as small pure helpers.
+- The page's id check, the removal confirmation and the minutes-left rule are tested as small pure helpers. The once-only key display and the page's flows are checked by hand in the browser.
 
 ## Out of scope
 

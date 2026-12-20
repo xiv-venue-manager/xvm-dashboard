@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { useSession } from "next-auth/react"
 import { useRouter } from "next/navigation"
 import { Building2, Copy } from "lucide-react"
@@ -102,15 +102,16 @@ export default function AdminVenuesPage() {
     setNotice({ tone: "ok", text: success })
   }
 
+  const latest = useRef("")
+
   const lookup = async () => {
     setFound(null)
     setNotice(null)
     const requested = ref.trim()
     const result = await send("GET", `/api/admin/venues/lookup?ref=${encodeURIComponent(requested)}`)
-    if (result.ok) {
-      const venue = result.data as Found
-      if (venue.id === requested || venue.slug === requested) setFound(venue)
-    } else setNotice({ tone: "error", text: result.error })
+    if (requested !== latest.current) return
+    if (result.ok) setFound(result.data as Found)
+    else setNotice({ tone: "error", text: result.error })
   }
 
   const openSession = () =>
@@ -198,7 +199,7 @@ export default function AdminVenuesPage() {
       <section className="xiv-card rounded-xl p-5 space-y-3">
         <Label htmlFor="venue-ref">Venue id or slug</Label>
         <div className="flex gap-2">
-          <Input id="venue-ref" value={ref} onChange={(event) => { setRef(event.target.value); setFound(null) }} placeholder="ven_... or velvet-chord" />
+          <Input id="venue-ref" value={ref} onChange={(event) => { setRef(event.target.value); latest.current = event.target.value.trim(); setFound(null) }} placeholder="ven_... or velvet-chord" />
           <Button type="button" variant="outline" onClick={lookup} disabled={!isVenueRef(ref.trim())}>
             Find
           </Button>

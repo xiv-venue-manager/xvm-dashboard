@@ -12,6 +12,7 @@ All notable changes to the XIV Venue Manager dashboard are listed here, newest f
 ### Fixed
 - Event titles are limited to 100 characters, as the API already requires. (#459)
 - The Pot option for a role no longer says the pot is shared equally, because it can also be split by hours worked. (#469)
+- The stock count in the sales picker only goes down for a Sale, matching what the API takes. (#471)
 
 ## [2026-12-15]
 

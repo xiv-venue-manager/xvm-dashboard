@@ -2432,6 +2432,9 @@ export type NotificationKind =
   | "shift.claim_approved"
   | "shift.claim_rejected"
   | "venue.opened"
+  | "venue.suspended"
+  | "venue.suspension_lifted"
+  | "support.session_opened"
   | "event.reminder"
 
 // link is null for the kinds xvm-api emits on its own; the dashboard builds links from kind and venue_slug.
@@ -5380,4 +5383,78 @@ export async function updateGlyphMessage(
 export async function deleteGlyphMessage(personToken: string, venueId: string, messageId: number): Promise<void> {
   if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
   return xvmFetch<void>(`/venues/${venueId}/glyph-messages/${messageId}`, { method: "DELETE" }, personToken)
+}
+
+export type HelperStanding = "view" | "manager"
+
+export interface HelperSessionCreate {
+  standing: HelperStanding
+  reason: string
+}
+
+export interface HelperSessionRow {
+  id: number
+  venue_id: string
+  opened_by_person_id: number | null
+  standing: HelperStanding
+  reason: string
+  opened_at: string
+  ends_at: string
+  closed_at: string | null
+}
+
+export interface HelperSessionOpened {
+  session: HelperSessionRow
+  secret: string
+}
+
+export interface VenueSuspensionCreate {
+  reason: string
+}
+
+export async function openHelperSession(
+  personToken: string,
+  venueId: string,
+  data: HelperSessionCreate
+): Promise<HelperSessionOpened> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<HelperSessionOpened>(
+    `/admin/venues/${venueId}/helper-sessions`,
+    { method: "POST", body: JSON.stringify(data) },
+    personToken
+  )
+}
+
+export async function listHelperSessions(personToken: string): Promise<HelperSessionRow[]> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<HelperSessionRow[]>("/admin/helper-sessions", {}, personToken)
+}
+
+export async function closeHelperSession(personToken: string, sessionId: number): Promise<HelperSessionRow> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<HelperSessionRow>(`/admin/helper-sessions/${sessionId}/close`, { method: "POST" }, personToken)
+}
+
+export async function suspendVenue(personToken: string, venueId: string, data: VenueSuspensionCreate): Promise<void> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<void>(
+    `/admin/venues/${venueId}/suspension`,
+    { method: "PUT", body: JSON.stringify(data) },
+    personToken
+  )
+}
+
+export async function liftVenueSuspension(personToken: string, venueId: string): Promise<void> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<void>(`/admin/venues/${venueId}/suspension`, { method: "DELETE" }, personToken)
+}
+
+export async function removeVenue(personToken: string, venueId: string): Promise<void> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<void>(`/admin/venues/${venueId}`, { method: "DELETE" }, personToken)
+}
+
+export async function adminRevokeCredential(personToken: string, credentialId: number): Promise<Credential> {
+  if (!process.env.XVM_API_BASE_URL) throw new Error("XVM_API_BASE_URL is not set")
+  return xvmFetch<Credential>(`/admin/credentials/${credentialId}/revoke`, { method: "POST" }, personToken)
 }
